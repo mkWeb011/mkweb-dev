@@ -2,6 +2,9 @@ import type { Metadata, Viewport } from 'next';
 import { Inter_Tight, Instrument_Serif, JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
 import { site } from '@/content/site';
+import { siteConfig } from '@/site.config';
+import { Analytics, CONSENT_DEFAULTS } from '@/components/analytics/Analytics';
+import { PageTransition } from '@/components/motion/PageTransition';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
 import { SmoothScroll } from '@/components/motion/SmoothScroll';
@@ -24,39 +27,19 @@ const serif = Instrument_Serif({
 });
 const mono = JetBrains_Mono({ subsets: ['latin', 'latin-ext'], variable: '--font-mono', display: 'swap' });
 
-/** Default <head> metadata for every page; pages can override any field. */
+/** Defaults for every page; each page sets its own title, description and canonical (lib/seo.ts). */
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
-  title: { default: `${site.name} — ${site.role}`, template: `%s — ${site.name}` },
+  title: { default: site.title, template: `%s | ${site.name}` },
   description: site.description,
-  openGraph: {
-    type: 'website',
-    siteName: site.name,
-    title: `${site.name} — ${site.role}`,
-    description: site.description,
-    url: '/',
-  },
+  openGraph: { type: 'website', siteName: site.name, images: [{ url: '/og-default.png', width: 1200, height: 630 }] },
   twitter: { card: 'summary_large_image' },
-  alternates: { canonical: '/' },
+  robots: siteConfig.allowIndexing ? { index: true, follow: true } : { index: false, follow: true },
 };
 
 export const viewport: Viewport = {
   themeColor: '#131313',
   colorScheme: 'dark',
-};
-
-/** Structured data: tells search and AI engines who this site is about. */
-const personJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Person',
-  name: site.name,
-  jobTitle: site.role,
-  url: site.url,
-  image: `${site.url}/images/marko-kostic.webp`,
-  email: `mailto:${site.email}`,
-  address: { '@type': 'PostalAddress', addressLocality: 'Belgrade', addressCountry: 'RS' },
-  sameAs: [site.linkedin, site.github].filter(Boolean),
-  knowsAbout: ['WordPress', 'WooCommerce', 'Webflow', 'Next.js', 'Headless CMS', 'Sanity', 'CI/CD', 'Technical SEO', 'Programmatic SEO', 'Website migrations'],
 };
 
 /*
@@ -73,7 +56,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" className={`${sans.variable} ${serif.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionGuard }} />
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }} />
+        {/* Consent Mode v2 defaults: must run before any Google tag. */}
+        <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULTS }} />
       </head>
       <body>
         <a className="skip" href="#main">
@@ -84,6 +68,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <main id="main">{children}</main>
           <Footer />
         </SmoothScroll>
+        <PageTransition />
+        <Analytics />
       </body>
     </html>
   );

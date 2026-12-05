@@ -24,7 +24,7 @@ export function ProjectIndex({ projects }: { projects: Project[] }) {
 
   return (
     <section className={styles.section} id="archive" aria-labelledby="arc-h">
-      <SectionHead index="02 / Index" title="Every" accent="project" aside={`${projects.length} projects`} id="arc-h" />
+      <SectionHead index="Work" title="Every" accent="project" aside={`${projects.length} projects`} id="arc-h" />
 
       <div className={styles.filters} role="group" aria-label="Filter projects by platform">
         {tags.map(({ tag: t, count }) => (

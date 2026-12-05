@@ -6,7 +6,13 @@ import { findProject, getNextProject, projectNumber } from '@/lib/projects';
 import { getProjects } from '@/lib/project-repository';
 import { ProjectVisual } from '@/components/ui/ProjectVisual';
 import { ToConfirm } from '@/components/ui/ToConfirm';
-import { AvailablePill } from '@/components/ui/AvailablePill';
+import { BookLink } from '@/components/analytics/TrackedLinks';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { metaFor } from '@/content/work';
+import { breadcrumbNode, graph, PERSON_ID } from '@/lib/schema';
+import { pageMeta } from '@/lib/seo';
+import { siteConfig } from '@/site.config';
+import type { Project } from '@/lib/types';
 
 /*
  * Dynamic route: one file → one page per project.
@@ -29,12 +35,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = findProject(await getProjects(), slug);
   if (!project) return {};
-  return {
-    title: `${project.name} — case study`,
-    description: project.summary,
-    alternates: { canonical: `/work/${project.slug}/` },
-    openGraph: { title: `${project.name} — case study`, description: project.summary, type: 'article' },
-  };
+  return pageMeta({
+    title: `${project.name} — ${project.tags.slice(0, 2).join(' & ')} | Case Study`,
+    absoluteTitle: true,
+    description: project.summary.slice(0, 155),
+    path: `/work/${project.slug}/`,
+    type: 'article',
+  });
+}
+
+/** The call to action that matches the kind of project. */
+function ctaFor(project: Project): string {
+  if (project.tags.includes('Migration')) return 'Planning a migration to WordPress? Book a 20-min review.';
+  if (project.tags.includes('WooCommerce')) return 'Store with a similar problem? Book a 20-min intro.';
+  if (metaFor(project.slug).badge === 'Via agency') return 'Agency with similar work in the queue? Book a 20-min intro.';
+  return 'Similar project in mind? Book a 20-min intro.';
 }
 
 /** Small layout helper: a labelled row of the case study. */
@@ -55,13 +70,33 @@ export default async function CaseStudyPage({ params }: Props) {
 
   const next = getNextProject(project, all);
 
+  const path = `/work/${project.slug}/`;
+  const creativeWork = {
+    '@type': 'CreativeWork',
+    name: project.name,
+    description: project.summary,
+    url: `${siteConfig.url}${path}`,
+    author: { '@id': PERSON_ID },
+    about: project.tags,
+  };
+
   return (
-    <article className="case">
+    <article className="case" data-platform={project.tags.join(',')}>
+      <JsonLd
+        json={graph(
+          creativeWork,
+          breadcrumbNode([
+            { name: 'Home', path: '/' },
+            { name: 'Work', path: '/work/' },
+            { name: project.name, path },
+          ]),
+        )}
+      />
       <div className="case-top">
         <span className="mono muted">
           Case {projectNumber(project, all)} / {all.length}
         </span>
-        <Link className="pill" href="/#work">
+        <Link className="pill" href="/work/">
           ← All work
         </Link>
       </div>
@@ -70,6 +105,7 @@ export default async function CaseStudyPage({ params }: Props) {
       <h1>{project.name}</h1>
       <p className="case-sub">{project.summary}</p>
 
+      {metaFor(project.slug).badge && <p className="role-badge case-badge mono">{metaFor(project.slug).badge}</p>}
       <dl className="cs-meta">
         <div>
           <dt className="mono">Client</dt>
@@ -175,8 +211,8 @@ export default async function CaseStudyPage({ params }: Props) {
       </div>
 
       <div className="case-cta">
-        <p className="mono muted">Similar project in mind?</p>
-        <AvailablePill />
+        <p>{ctaFor(project)}</p>
+        <BookLink location={`case-${project.slug}`} className="btn btn-primary" />
       </div>
     </article>
   );

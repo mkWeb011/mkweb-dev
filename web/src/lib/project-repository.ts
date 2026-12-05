@@ -1,4 +1,5 @@
 import { projects as localProjects } from '@/content/projects';
+import { applyDisclosure } from '@/content/work';
 import { normalizeProject } from '@/lib/projects';
 import type { Project } from '@/lib/types';
 import { getSanityProjects } from '@/sanity/api';
@@ -27,7 +28,8 @@ export function getProjects(): Promise<Project[]> {
 async function loadProjects(): Promise<Project[]> {
   const raw = await getSanityProjects();
   const fromSanity = raw.map(normalizeProject).filter((p): p is Project => p !== null);
-  return fromSanity.length > 0 ? fromSanity : localProjects;
+  // Disclosure rules (content/work.ts) apply whatever the source is.
+  return applyDisclosure(fromSanity.length > 0 ? fromSanity : localProjects);
 }
 
 /** Test helper: forget the memoised list so the next call loads again. */

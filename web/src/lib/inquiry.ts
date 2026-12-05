@@ -17,6 +17,7 @@ export type InquiryField =
       kind: 'text' | 'email' | 'url' | 'textarea';
       label: string;
       hint?: string;
+      placeholder?: string;
       required?: boolean;
       autoComplete?: string;
     };
@@ -43,9 +44,32 @@ export const MESSAGE_MIN = 20;
 export function emptyValues(steps: InquiryStep[]): InquiryValues {
   const values: InquiryValues = {};
   for (const step of steps) {
-    for (const field of step.fields) values[field.name] = field.kind === 'multi' ? [] : '';
+    for (const field of step.fields) values[field.name] ??= field.kind === 'multi' ? [] : '';
   }
   return values;
+}
+
+/** First-touch attribution sent with the brief as hidden fields (never logged). */
+export const ATTRIBUTION_KEYS = [
+  'utm_source',
+  'utm_medium',
+  'utm_campaign',
+  'utm_content',
+  'utm_term',
+  'gclid',
+  'fbclid',
+  'landing_page',
+  'referrer',
+] as const;
+
+/** Pure: keep only known attribution keys, trimmed and capped. */
+export function parseAttribution(form: FormLike): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const key of ATTRIBUTION_KEYS) {
+    const raw = form.getAll(key).find((v): v is string => typeof v === 'string');
+    if (raw && raw.trim()) out[key] = raw.trim().slice(0, 300);
+  }
+  return out;
 }
 
 /** Validate one field. Returns an error message or null. */

@@ -10,10 +10,12 @@ const env: Env = {
 };
 
 const valid = {
+  audience: 'A business / store owner',
   services: 'Migration, Headless / Next.js',
   platform: 'Webflow',
   pages: '6–15',
-  budget: '€3k–8k',
+  currency: 'GBP',
+  budget: '3k–8k',
   timeline: 'Flexible',
   name: 'Ana Petrović',
   email: 'ana@studio.rs',
@@ -45,16 +47,50 @@ test('valid brief → email sent, JSON ok', async () => {
   assert.equal(sent.length, 1);
   assert.equal(sent[0]!.reply_to, 'ana@studio.rs');
   assert.deepEqual(sent[0]!.to, ['me@example.com']);
-  assert.match(sent[0]!.subject, /Ana Petrović — Migration, Headless \/ Next\.js/);
-  assert.match(sent[0]!.text, /Budget range: €3k–8k/);
+  assert.match(sent[0]!.subject, /business brief: Ana Petrović — Migration, Headless \/ Next\.js/);
+  assert.match(sent[0]!.text, /Budget range: 3k–8k/);
+  assert.match(sent[0]!.text, /Currency: GBP/);
   assert.match(sent[0]!.text, /Message:\nMove our Webflow site/);
 });
 
-test('no-JS form post → 303 redirect to /thanks/', async () => {
+test('no-JS form post → 303 redirect to /thank-you/?type=business', async () => {
   const { send } = fakeSend();
   const res = await handleInquiry(post(valid, false), env, send);
   assert.equal(res.status, 303);
-  assert.equal(res.headers.get('Location'), '/thanks/');
+  assert.equal(res.headers.get('Location'), '/thank-you/?type=business');
+});
+
+test('agency path: short brief accepted, agency named in subject', async () => {
+  const { sent, send } = fakeSend();
+  const res = await handleInquiry(
+    post({
+      audience: 'An agency (white-label work)',
+      needs: 'Overflow capacity, Drupal legacy / migration',
+      monthlyHours: '10–20',
+      start: 'ASAP',
+      name: 'Tom Hale',
+      email: 'tom@north.studio',
+      company: 'North Studio',
+      message: 'Mostly WooCommerce tickets, we use Jira and GitHub.',
+      utm_source: 'coldemail',
+      utm_campaign: 'agency-overflow-dec26',
+    }),
+    env,
+    send,
+  );
+  assert.equal(res.status, 200);
+  assert.match(sent[0]!.subject, /agency brief: Tom Hale — Overflow capacity/);
+  assert.match(sent[0]!.text, /utm_source: coldemail/);
+});
+
+test('Turnstile: checked when the secret is set; a failed check sends nothing', async () => {
+  const { sent, send } = fakeSend();
+  const secured = { ...env, TURNSTILE_SECRET_KEY: 'secret' };
+  const denied = await handleInquiry(post(valid), secured, send, async () => false);
+  assert.equal(denied.status, 403);
+  assert.equal(sent.length, 0);
+  const ok = await handleInquiry(post({ ...valid, 'cf-turnstile-response': 't' }), secured, send, async (token) => token === 't');
+  assert.equal(ok.status, 200);
 });
 
 test('missing answers → 422 with the first invalid step', async () => {
@@ -62,7 +98,7 @@ test('missing answers → 422 with the first invalid step', async () => {
   const res = await handleInquiry(post({ ...valid, budget: '', email: 'nope' }), env, send);
   assert.equal(res.status, 422);
   const body = (await res.json()) as { step: number; errors: Record<string, string> };
-  assert.equal(body.step, 2);
+  assert.equal(body.step, 3); // step 0 is "who are you", budget is step 3
   assert.ok(body.errors.budget);
   assert.equal(sent.length, 0);
 });

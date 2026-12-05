@@ -24,11 +24,20 @@ Tražio si Gatsby, i to je razumna želja — radio si headless WordPress sa Gat
 
 ## Kako je priručnik organizovan
 
-Ovo je **drugo izdanje**. Prvo je pokrivalo sajt i blog; ovo dodaje istorijat ekosistema, projekte u Sanity-ju, formu za upite, plavu paletu i portret, poređenje hostinga i paralele sa drugim stackovima.
+Ovo je **treće izdanje** (v1.6.0). Ima dva dela:
+
+- **Deo I — od nule do v1.4.1** (faze 0–10 i završno poglavlje). Kako je sajt nastao, redom kucanja. Kod u ovom delu je tačno onakav kakav je bio u verziji **v1.4.1** — svaki fajl u zaglavlju nosi oznaku `v1.4.1`.
+- **Deo II — lead-gen nadogradnja do v1.6.0** (poglavlja 13–21). Šta smo promenili da sajt donosi klijente: nova početna, analitika, SEO, meni sa tranzicijama, ocene klijenata, nova forma. Ovde je **konačni kod** — svaki fajl nosi oznaku `v1.6.0`.
+
+:::senior Pravilo za kopiranje
+Ako se fajl pojavljuje u oba dela, **kopiraj verziju iz Dela II** — ona je ono što je sada u repou. Deo I čitaj da razumeš kako je nastao.
+:::
 
 Lekcije idu **redom kucanja**: tačno onim redom kojim bi gradio projekat od praznog foldera. Svaka faza se završava radnim stanjem koje možeš da pokreneš i commit-uješ.
 
-Svaki fajl je prikazan **ceo**, sa brojevima linija, a ispod njega je objašnjenje blok po blok. Ispod fajlova iz `web/src` stoji automatski generisana linija **„Zavisi od / Koriste ga"** — tako uvek vidiš gde fajl stoji u grafu projekta. Tri velika fajla sa podacima i stilovima (`projects.ts`, `globals.css` i stilovi forme) prikazana su kao izvodi, jer bi celi zauzeli desetine strana istog obrasca.
+**Kod se može kopirati.** U ovom izdanju kod nema brojeve linija ni oznake preloma: označiš ga u PDF-u, kopiraš i nalepiš u VS Code — uvlačenje ostaje. Predugačke linije su odštampane sitnijim slovima umesto da se prelome, pa je i svaka linija koju kopiraš cela. Izuzetak je nekoliko linija sa dugim tekstom (opisi projekata, GTM snippet) koje ne staju ni sitnim slovima: njihov nastavak ima **plavu crtu na levoj ivici**. Crta se ne kopira — kad nalepiš, spoji taj red sa prethodnim, ili uzmi taj fajl iz ZIP-a. Ako PDF čitač ipak pokvari uvlačenje (neki čitači na telefonu to rade), uzmi fajl direktno iz ZIP-a — putanja piše u tamnom zaglavlju iznad koda.
+
+Svaki fajl je prikazan **ceo**, a ispod njega je objašnjenje blok po blok. Ispod fajlova iz `web/src` stoji automatski generisana linija **„Zavisi od / Koriste ga"** — tako uvek vidiš gde fajl stoji u grafu projekta. Tri velika fajla sa podacima i stilovima (`projects.ts`, `globals.css` i stilovi forme) prikazana su kao izvodi, jer bi celi zauzeli desetine strana istog obrasca.
 
 Obojene kutije imaju stalno značenje:
 

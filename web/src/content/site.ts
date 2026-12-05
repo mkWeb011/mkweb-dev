@@ -1,52 +1,51 @@
 /**
- * Site-wide settings. One place to change contact details, the Meet link
- * and SEO defaults — like WordPress "Settings → General", but in code.
+ * Site-wide copy and navigation. Contact data, prices and IDs live in
+ * src/site.config.ts — this file only adds the words around them.
  */
-export const site = {
-  name: 'Marko Kostić',
-  role: 'Independent Web Engineer',
-  location: 'Belgrade, Serbia — Remote, CET',
-  timeZone: 'Europe/Belgrade',
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'https://mkweb-dev.com',
-  description:
-    'Independent web engineer in Belgrade. 9+ years building WordPress and Webflow sites, headless CMS on Next.js, and the CI/CD and hosting behind them — for agencies and clients in the US, EU, UK, Canada and the UAE.',
+import { siteConfig } from '@/site.config';
 
-  /** Your permanent Google Meet link (Calendar → event → copy Meet link). */
-  meetUrl: 'https://meet.google.com/',
-  available: true,
-  currently: 'IT Consultant at Zignify',
+/**
+ * Menu entries. `kind` decides the transition:
+ *  - 'page'    → a new page slides in from the right (a new chapter)
+ *  - 'section' → the menu slides out to the left and the home page scrolls there
+ */
+export interface MenuItem {
+  href: string;
+  label: string;
+  accent?: string;
+  kind: 'page' | 'section';
+  note?: string;
+}
+
+export const site = {
+  name: siteConfig.name,
+  role: siteConfig.roleLine,
+  location: siteConfig.location,
+  timeZone: siteConfig.timeZone,
+  url: siteConfig.url,
+  title: 'Marko Kostić — Senior WordPress & WooCommerce Engineer',
+  description:
+    'White-label WordPress and WooCommerce engineering for agencies and growing stores. 9+ years, UK hours, NDA by default.',
+  email: siteConfig.email,
+  linkedin: siteConfig.linkedin,
+  github: siteConfig.github,
+  upwork: siteConfig.upwork,
 
   /**
    * Where the "Start a project" form POSTs: the Cloudflare Worker in
-   * web/worker/index.ts. Every other URL is served as a static file.
-   * Locally: `npm run build && npx wrangler dev` (plain `next dev` has no Worker).
+   * web/worker/index.ts. Locally: `npm run build && npx wrangler dev`.
    */
   inquiryEndpoint: '/api/inquiry',
 
-  email: 'mk011web@gmail.com',
-  linkedin: 'https://www.linkedin.com/in/mkweb/',
-  github: '',
-
-  nav: [
-    { href: '/#work', label: 'Work' },
-    { href: '/#capabilities', label: 'Capabilities' },
-    { href: '/#about', label: 'About' },
-    { href: '/#experience', label: 'Experience' },
-    { href: '/blog/', label: 'Writing' },
-    { href: '/#contact', label: 'Contact' },
-  ],
-
   menu: [
-    { href: '/#top', label: 'Home' },
-    { href: '/#work', label: 'Selected', accent: 'work' },
-    { href: '/#archive', label: 'Index' },
-    { href: '/#capabilities', label: 'Capabilities' },
-    { href: '/#about', label: 'About' },
-    { href: '/#experience', label: 'Experience' },
-    { href: '/blog/', label: '', accent: 'Writing' },
-    { href: '/#start', label: 'Start a', accent: 'project' },
-    { href: '/#contact', label: 'Contact' },
-  ],
+    { href: '/', label: 'Home', kind: 'page' },
+    { href: '/work/', label: 'Work', kind: 'page', note: 'Case studies' },
+    { href: '/for-agencies/', label: 'For', accent: 'agencies', kind: 'page', note: 'White-label' },
+    { href: '/woocommerce-health-check/', label: 'WooCommerce', kind: 'page', note: 'Health check' },
+    { href: '/blog/', label: 'Writing', kind: 'page' },
+    { href: '/#about', label: 'About', kind: 'section' },
+    { href: '/#start', label: 'Start a', accent: 'project', kind: 'section' },
+  ] satisfies MenuItem[],
 } as const;
 
 export type Site = typeof site;

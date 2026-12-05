@@ -5,6 +5,9 @@ import { formatDate } from '@/lib/format';
 import { getPostBySlug, getPostSlugs, PLACEHOLDER_SLUG } from '@/sanity/api';
 import { urlFor } from '@/sanity/image';
 import { PostBody } from '@/components/blog/PostBody';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { breadcrumbNode, graph, PERSON_ID } from '@/lib/schema';
+import { siteConfig } from '@/site.config';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -55,8 +58,28 @@ export default async function PostPage({ params }: Props) {
   const post = await getPostBySlug(slug);
   if (!post) notFound();
 
+  const blogPosting = {
+    '@type': 'BlogPosting',
+    headline: post.title,
+    datePublished: post.publishedAt ?? undefined,
+    dateModified: post.publishedAt ?? undefined,
+    author: { '@id': PERSON_ID },
+    url: `${siteConfig.url}/blog/${post.slug}/`,
+    ...(post.mainImage ? { image: urlFor(post.mainImage).width(1200).height(630).url() } : {}),
+  };
+
   return (
     <article className="post-page">
+      <JsonLd
+        json={graph(
+          blogPosting,
+          breadcrumbNode([
+            { name: 'Home', path: '/' },
+            { name: 'Writing', path: '/blog/' },
+            { name: post.title, path: `/blog/${post.slug}/` },
+          ]),
+        )}
+      />
       <Link className="pill" href="/blog/">
         ← All writing
       </Link>

@@ -468,3 +468,29 @@ textarea.input {
     transition: none;
   }
 }
+
+/* ---- Brief layout: form LEFT, "Prefer to talk?" RIGHT (desktop) ------- */
+@media (min-width: 861px) {
+  .swap .form,
+  .swap .done {
+    grid-column: 1 / 8;
+    grid-row: 1;
+  }
+  .swap .rail {
+    grid-column: 9 / 13;
+    grid-row: 1;
+  }
+}
+.altLink {
+  color: var(--ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.altLink:hover {
+  color: var(--ink);
+}
+@media (max-width: 860px) {
+  .steps {
+    grid-template-columns: repeat(auto-fit, minmax(60px, 1fr)) !important;
+  }
+}

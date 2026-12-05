@@ -106,7 +106,7 @@ export const jobs: Job[] = [
 
 export const credentials: Credential[] = [
   { title: 'Certified Web Professional — Site Designer (CWP)', meta: 'LINK group · 2019 · ID 021277' },
-  { title: 'Certified Developer for Microsoft Web Technologies', meta: 'LINK group · 2017 · ID 018400' },
+  { title: 'Full-Stack Web Development', meta: 'LINK group · 2017 · ID 018400' },
   { title: 'Web Development Program', meta: 'ITAcademy, LINK group · Belgrade' },
   { title: 'High School of Computer Construction', meta: 'Belgrade · 2007 — 2011' },
 ];

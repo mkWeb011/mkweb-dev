@@ -1,4 +1,7 @@
 # Response headers for static files on Cloudflare (Workers static assets).
+# Indexing is controlled per page with <meta name="robots"> (lib/seo.ts and
+# NEXT_PUBLIC_ALLOW_INDEXING) — NOT here, so the switch lives in one place.
+
 # Hashed build files never change → cache for a year.
 /_next/static/*
   Cache-Control: public, max-age=31536000, immutable
@@ -7,9 +10,10 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=()
+  Strict-Transport-Security: max-age=31536000
 
-/*
+/thank-you/*
   X-Robots-Tag: noindex
-  X-Content-Type-Options: nosniff
-  Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+/thanks/*
+  X-Robots-Tag: noindex

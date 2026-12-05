@@ -1,28 +1,16 @@
-import type { Metadata } from 'next';
-import Link from 'next/link';
+import ThankYouPage from '../thank-you/page';
+import { pageMeta } from '@/lib/seo';
 
 /**
- * Landing page for the no-JavaScript path of the "Start a project" form:
- * the browser POSTs natively to the Worker (/api/inquiry), which sends the
- * email and answers with a 303 redirect here. With JS the success message
- * shows inline instead.
+ * v1.4 used /thanks/. Since v1.5.0 the real page is /thank-you/.
+ * This route only keeps old links and bookmarks working: same content,
+ * canonical points to /thank-you/, never indexed. Safe to delete later.
  */
-export const metadata: Metadata = {
-  title: 'Brief received',
-  robots: { index: false },
-};
+export const metadata = pageMeta({
+  title: 'Thanks — brief received',
+  description: 'Your brief has been received.',
+  path: '/thank-you/',
+  noindex: true,
+});
 
-export default function ThanksPage() {
-  return (
-    <section className="post-page">
-      <p className="mono muted">Start a project</p>
-      <h1>
-        Thanks — <span className="serif">brief received.</span>
-      </h1>
-      <p className="post-lead">
-        I&apos;ll read it properly and reply by email with questions and a suggested next step.{' '}
-        <Link href="/#work">Back to the work</Link>.
-      </p>
-    </section>
-  );
-}
+export default ThankYouPage;

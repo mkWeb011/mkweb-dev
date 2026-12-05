@@ -33,7 +33,7 @@ export const plannedPosts: PlannedPost[] = [
     title: 'Building a booking system on WooCommerce from scratch',
     mark: 'Wc',
     hue: 24,
-    related: 'mc-adventure',
+    related: 'osenity',
     topics: ['WooCommerce', 'PHP'],
     excerpt:
       "When a booking plugin isn't the right fit, and what it takes to sell experiences through a normal store checkout.",

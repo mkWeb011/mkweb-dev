@@ -7,15 +7,21 @@
  * receive the "Start a project" brief and email it via Resend.
  *
  *   POST /api/inquiry
- *     Accept: application/json  → { ok: true } | { ok: false, errors }   (fetch from StartProject)
- *     otherwise                  → 303 redirect to /thanks/              (no-JS browser form post)
+ *     Accept: application/json  → { ok: true } | { ok: false, errors }        (fetch from StartProject)
+ *     otherwise                  → 303 redirect to /thank-you/?type=…        (no-JS browser form post)
+ *
+ * Protection: honeypot field + Cloudflare Turnstile (verified here when the
+ * TURNSTILE_SECRET_KEY secret is set) + server-side validation.
+ * Personal data is never written to logs.
  */
-import { INQUIRY_FORM_NAME, inquirySteps } from '../src/content/inquiry';
+import { INQUIRY_FORM_NAME, audienceOf, audienceStep, stepsFor } from '../src/content/inquiry';
 import {
   firstInvalidStep,
+  parseAttribution,
   parseInquiry,
   summarizeInquiry,
   validateStep,
+  type InquiryStep,
   type InquiryValues,
 } from '../src/lib/inquiry';
 
@@ -29,7 +35,11 @@ export interface Env {
   INQUIRY_TO: string;
   /** Sender on your verified Resend domain, e.g. "mkweb-dev <inquiry@mkweb-dev.com>". */
   INQUIRY_FROM: string;
+  /** Secret: Turnstile secret key. Unset → Turnstile is not checked (local dev). */
+  TURNSTILE_SECRET_KEY?: string;
 }
+
+export type VerifyHuman = (token: string, secret: string, ip: string | null) => Promise<boolean>;
 
 export interface Email {
   from: string;
@@ -65,7 +75,12 @@ export default worker;
  * The whole request → response flow. `send` is injectable so tests can
  * replace Resend with a fake and inspect the email instead of sending it.
  */
-export async function handleInquiry(request: Request, env: Env, send: SendEmail = sendWithResend): Promise<Response> {
+export async function handleInquiry(
+  request: Request,
+  env: Env,
+  send: SendEmail = sendWithResend,
+  verifyHuman: VerifyHuman = verifyTurnstile,
+): Promise<Response> {
   const wantsJson = (request.headers.get('Accept') ?? '').includes('application/json');
 
   if (request.method !== 'POST') {
@@ -87,52 +102,78 @@ export async function handleInquiry(request: Request, env: Env, send: SendEmail 
   // Pretend success so the bot learns nothing — but send nothing.
   const bot = form.get('bot-field');
   if (typeof bot === 'string' && bot.trim() !== '') {
-    return success(wantsJson);
+    return success(wantsJson, 'business');
   }
 
   // Same rules as the browser — imported from the same file.
-  const values = parseInquiry(inquirySteps, form);
-  const invalid = firstInvalidStep(inquirySteps, values);
+  // Step 0 (agency or business) decides which steps the rest must follow.
+  const audience = parseInquiry([audienceStep], form);
+  const steps = stepsFor(audience);
+  const values = parseInquiry(steps, form);
+  const invalid = firstInvalidStep(steps, values);
   if (invalid !== -1) {
-    const errors = validateStep(inquirySteps[invalid]!, values);
+    const errors = validateStep(steps[invalid]!, values);
     return wantsJson
       ? json({ ok: false, step: invalid, errors }, 422)
       : html('Some answers are missing. Please go back and complete the form.', 422);
   }
 
+  if (env.TURNSTILE_SECRET_KEY) {
+    const token = form.get('cf-turnstile-response');
+    const human = await verifyHuman(
+      typeof token === 'string' ? token : '',
+      env.TURNSTILE_SECRET_KEY,
+      request.headers.get('CF-Connecting-IP'),
+    );
+    if (!human) {
+      return wantsJson
+        ? json({ ok: false, error: 'Verification failed' }, 403)
+        : html('The security check failed. Please go back and try again.', 403);
+    }
+  }
+
   try {
-    await send(buildEmail(values, env), env);
+    await send(buildEmail(values, env, steps, parseAttribution(form)), env);
   } catch (error) {
-    console.error('[inquiry] email failed:', error);
+    // The error text, never the form data (it holds personal details).
+    console.error('[inquiry] email failed:', error instanceof Error ? error.message : 'unknown');
     return wantsJson
       ? json({ ok: false, error: 'Could not send' }, 502)
       : html(`The brief could not be sent. Please email ${env.INQUIRY_TO} instead.`, 502);
   }
 
-  return success(wantsJson);
+  return success(wantsJson, audienceOf(values));
 }
 
 /** Plain-text email: easy to read on a phone, impossible to break with HTML injection. */
-export function buildEmail(values: InquiryValues, env: Env): Email {
+export function buildEmail(
+  values: InquiryValues,
+  env: Env,
+  steps: InquiryStep[] = stepsFor(values),
+  attribution: Record<string, string> = {},
+): Email {
   const text = (name: string) => {
     const v = values[name];
     return Array.isArray(v) ? v.join(', ') : (v ?? '');
   };
   const name = text('name');
-  const services = text('services');
+  const services = text('services') || text('needs');
   return {
     from: env.INQUIRY_FROM,
     to: [env.INQUIRY_TO],
     // "Reply" in your mail app goes straight to the client.
     reply_to: text('email'),
-    subject: `New project brief: ${name}${services ? ` — ${services}` : ''}`.slice(0, 180),
+    subject: `New ${audienceOf(values)} brief: ${name}${services ? ` — ${services}` : ''}`.slice(0, 180),
     text: [
       `New "${INQUIRY_FORM_NAME}" brief from mkweb-dev.com`,
       '',
-      summarizeInquiry(inquirySteps, { ...values, message: '' }),
+      summarizeInquiry(steps, { ...values, message: '' }),
       '',
       'Message:',
       text('message'),
+      ...(Object.keys(attribution).length
+        ? ['', 'Source:', ...Object.entries(attribution).map(([k, v]) => `${k}: ${v}`)]
+        : []),
     ].join('\n'),
   };
 }
@@ -153,9 +194,31 @@ export const sendWithResend: SendEmail = async (email, env) => {
 
 // ---------------------------------------------------------------------------
 
-function success(wantsJson: boolean): Response {
-  return wantsJson ? json({ ok: true }, 200) : new Response(null, { status: 303, headers: { Location: '/thanks/' } });
+function success(wantsJson: boolean, type: 'agency' | 'business'): Response {
+  return wantsJson
+    ? json({ ok: true }, 200)
+    : new Response(null, { status: 303, headers: { Location: `/thank-you/?type=${type}` } });
 }
+
+/** Turnstile siteverify — fails closed (no answer = not human). */
+export const verifyTurnstile: VerifyHuman = async (token, secret, ip) => {
+  if (!token || token.length > 2048) return false;
+  const body = new FormData();
+  body.append('secret', secret);
+  body.append('response', token);
+  if (ip) body.append('remoteip', ip);
+  try {
+    const res = await fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'POST',
+      body,
+      signal: AbortSignal.timeout(5000),
+    });
+    const data = (await res.json()) as { success?: unknown };
+    return data.success === true;
+  } catch {
+    return false;
+  }
+};
 
 function json(body: unknown, status: number, headers: Record<string, string> = {}): Response {
   return new Response(JSON.stringify(body), {

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { inquirySteps } from '../src/content/inquiry';
+import { AGENCY, BUSINESS, agencySteps, audienceOf, inquirySteps, stepsFor } from '../src/content/inquiry';
 import {
   emptyValues,
   encodeInquiry,
@@ -13,11 +13,35 @@ import {
   type InquiryField,
 } from '../src/lib/inquiry';
 
-const allFields = inquirySteps.flatMap((s) => s.fields);
+test('field names are unique within each path', () => {
+  for (const audience of [AGENCY, BUSINESS]) {
+    const names = stepsFor({ audience }).flatMap((s) => s.fields.map((f) => f.name));
+    assert.equal(new Set(names).size, names.length, audience);
+  }
+});
 
-test('field names are unique across steps', () => {
-  const names = allFields.map((f) => f.name);
-  assert.equal(new Set(names).size, names.length);
+test('step 0 decides the path: agency = 3 steps, business = 5 steps', () => {
+  assert.equal(stepsFor({ audience: AGENCY }).length, 1 + agencySteps.length);
+  assert.equal(stepsFor({ audience: AGENCY }).length, 3);
+  assert.equal(stepsFor({ audience: BUSINESS }).length, 5);
+  assert.equal(audienceOf({ audience: AGENCY }), 'agency');
+  assert.equal(audienceOf({}), 'business');
+});
+
+test('agency path: complete answers are valid, agency name is required', () => {
+  const steps = stepsFor({ audience: AGENCY });
+  const values = {
+    ...emptyValues(steps),
+    audience: AGENCY,
+    needs: ['Overflow capacity'],
+    start: 'ASAP',
+    name: 'Tom',
+    email: 'tom@agency.co.uk',
+    company: '',
+    message: 'Mostly WooCommerce tickets, Jira and GitHub.',
+  };
+  assert.equal(firstInvalidStep(steps, values), 2);
+  assert.equal(firstInvalidStep(steps, { ...values, company: 'North Studio' }), -1);
 });
 
 test('required multi-select needs one option', () => {
@@ -46,17 +70,18 @@ test('a fresh form is invalid at step 0; a complete one is valid', () => {
   const values = emptyValues(inquirySteps);
   assert.equal(firstInvalidStep(inquirySteps, values), 0);
   Object.assign(values, {
+    audience: BUSINESS,
     services: ['Migration'],
     platform: 'WordPress',
     pages: '6–15',
-    budget: '€3k–8k',
+    budget: '1k–3k',
     timeline: 'Flexible',
     name: 'Ana Petrović',
     email: 'ana@studio.rs',
     message: 'Move our Wix site to WordPress without losing rankings.',
   });
   assert.equal(firstInvalidStep(inquirySteps, values), -1);
-  assert.deepEqual(validateStep(inquirySteps[1]!, values), {});
+  assert.deepEqual(validateStep(inquirySteps[2]!, values), {});
 });
 
 test('encodeInquiry joins checkbox groups and adds form-name', () => {
@@ -109,7 +134,7 @@ test('parseInquiry caps long text', () => {
 test('browser encoding → server parsing round trip', () => {
   const values = {
     ...emptyValues(inquirySteps),
-    services: ['Headless / Next.js', 'Hosting & care'],
+    services: ['Headless / Next.js', 'Ongoing care plan'],
     platform: 'Not sure — recommend one',
     name: 'Ana',
   };

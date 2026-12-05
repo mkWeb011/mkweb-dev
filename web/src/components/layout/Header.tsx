@@ -2,19 +2,16 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { site } from '@/content/site';
+import { siteConfig } from '@/site.config';
 import { cx } from '@/lib/format';
-import { AvailablePill } from '@/components/ui/AvailablePill';
+import { BookLink } from '@/components/analytics/TrackedLinks';
 import { Menu } from './Menu';
 import styles from './Header.module.css';
 
 /**
- * Fixed header: brand, desktop nav, availability pill and the menu button.
- *
- * State lives here because two children need it:
- *  - the button shows "Menu" / "Close" (aria-expanded)
- *  - <Menu> opens and closes
- * "Lift state up to the closest common parent" — core React rule.
+ * Fixed header: brand · availability · "Book a 20-min intro" · Menu.
+ * No horizontal nav on any screen size: the big Menu button opens the
+ * full-screen menu, which is where the story's chapters live.
  */
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -37,34 +34,30 @@ export function Header() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
+  const status = siteConfig.availability;
+
   return (
     <>
       <header
-        className={cx(
-          styles.header,
-          scrolled && styles.scrolled,
-          hidden && !menuOpen && styles.hidden,
-          menuOpen && styles.menuOpen,
-        )}
+        className={cx(styles.header, scrolled && styles.scrolled, hidden && !menuOpen && styles.hidden, menuOpen && styles.menuOpen)}
       >
-        <Link className={styles.brand} href="/" aria-label={`${site.name} — home`}>
-          <b>{site.name}</b>
-          <span className="mono">Web Engineer</span>
+        <Link className={styles.brand} href="/" aria-label={`${siteConfig.name} — home`}>
+          <b>{siteConfig.name}</b>
+          <span className="mono">WordPress · WooCommerce</span>
         </Link>
 
-        <nav className={styles.nav} aria-label="Primary">
-          {site.nav.map((item) => (
-            <Link key={item.href} href={item.href}>
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-
         <div className={styles.right}>
-          <AvailablePill>
-            <span className={styles.long}>Available — start a call</span>
-            <span className={styles.short}>Available</span>
-          </AvailablePill>
+          {status !== 'booked' && (
+            <span className={cx(styles.status, 'mono')}>
+              <span className="dot" aria-hidden="true" />
+              <span className={styles.long}>{siteConfig.availabilityText[status]}</span>
+            </span>
+          )}
+
+          <BookLink location="header" className={styles.book}>
+            <span className={styles.long}>{siteConfig.bookingLabel}</span>
+            <span className={styles.short}>Book intro</span>
+          </BookLink>
 
           <button
             ref={buttonRef}
@@ -82,7 +75,7 @@ export function Header() {
               <i />
               <i />
             </span>
-            <span className="sr-only">Menu</span>
+            <span className="sr-only">{menuOpen ? 'Close menu' : 'Open menu'}</span>
           </button>
         </div>
       </header>

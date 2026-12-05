@@ -174,44 +174,6 @@ export const projects: Project[] = [
     links: [],
   },
   {
-    slug: 'mc-adventure',
-    name: 'MC Adventure',
-    hue: 24,
-    mark: 'MC',
-    featured: true,
-    tags: ['WordPress', 'WooCommerce'],
-    summary:
-      'A fully custom WordPress and WooCommerce theme with a booking system built from scratch for an outdoor adventure company in Malta.',
-    client: 'MC Adventure — outdoor adventure sports, Malta',
-    engagement: null,
-    period: null,
-    role: 'Theme and booking system development',
-    overview:
-      'MC Adventure runs guided outdoor activities in Malta — climbing, kayaking, abseiling, ziplines and more. Their shop needed to sell experiences, not just products, so I built a fully custom WordPress and WooCommerce theme and a booking system written from scratch.',
-    challenge:
-      'WooCommerce is designed around products in a cart. Experiences behave differently: they are booked rather than shipped. Instead of bending a generic booking plugin to fit, the booking logic was built specifically for how MC Adventure sells.',
-    approach: [
-      {
-        title: 'A theme built for this brand',
-        description:
-          'Developed a fully custom WordPress/WooCommerce theme rather than adapting an off-the-shelf one, so layout and checkout follow the business instead of a template.',
-      },
-      {
-        title: 'Booking logic from scratch',
-        description:
-          'Wrote the booking system from the ground up on top of WooCommerce, so activities are booked through the same store and checkout.',
-      },
-    ],
-    delivered: [
-      'Fully custom WordPress and WooCommerce theme',
-      'Booking system developed from scratch',
-      'Front-end implementation',
-    ],
-    stack: ['WordPress', 'WooCommerce', 'PHP', 'JavaScript', 'Custom theme'],
-    outcome: null,
-    links: [{ label: 'shop.mcadventure.com.mt', url: 'https://shop.mcadventure.com.mt/' }],
-  },
-  {
     slug: 'social-hype',
     name: 'Social Hype',
     hue: 330,
@@ -387,32 +349,6 @@ export const projects: Project[] = [
     stack: ['WordPress', 'WooCommerce', 'PHP', 'Custom plugin', 'Payment gateway'],
     outcome: ['Launched and handed over for ongoing maintenance'],
     links: [],
-  },
-  {
-    slug: 'diamond-rose-sanctuary',
-    name: 'Diamond Rose Sanctuary',
-    hue: 345,
-    mark: 'Dr',
-    featured: false,
-    tags: ['Webflow'],
-    summary: 'A Figma to Webflow redesign with front-end build, animations and ongoing maintenance.',
-    client: null,
-    engagement: null,
-    period: null,
-    role: 'Webflow development — redesign, front end, animations, maintenance',
-    overview:
-      'A redesign delivered in Webflow: I took the new design from Figma into a production Webflow site, built the front end and its animations, and continued to maintain it.',
-    challenge:
-      'Redesigns in Webflow live or die on how faithfully the Figma design survives the build — spacing, type and motion — while staying editable by the client afterwards.',
-    approach: [
-      { title: 'Figma to Webflow', description: 'Translated the Figma redesign into a structured Webflow build.' },
-      { title: 'Motion', description: "Implemented the site's animations with Webflow Interactions." },
-      { title: 'Maintain', description: 'Stayed on for maintenance after launch.' },
-    ],
-    delivered: ['Figma → Webflow redesign', 'Front-end development', 'Animations', 'Maintenance'],
-    stack: ['Webflow', 'Figma', 'Webflow Interactions'],
-    outcome: null,
-    links: [{ label: 'diamondrosesanctuary.com', url: 'https://diamondrosesanctuary.com/' }],
   },
   {
     slug: 'kudanil',

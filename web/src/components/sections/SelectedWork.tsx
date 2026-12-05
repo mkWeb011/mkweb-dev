@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRef, useState } from 'react';
 import { gsap, useGSAP, MQ } from '@/lib/gsap';
 import type { Project } from '@/lib/types';
+import { metaFor } from '@/content/work';
 import { ProjectVisual } from '@/components/ui/ProjectVisual';
 import { SectionHead } from '@/components/ui/SectionHead';
 
@@ -14,7 +15,7 @@ import { SectionHead } from '@/components/ui/SectionHead';
  * Data comes in as a prop from the (server) page — this component does not
  * import the content itself. Props in, UI out: easy to reuse and to test.
  */
-export function SelectedWork({ projects }: { projects: Project[] }) {
+export function SelectedWork({ projects, total }: { projects: Project[]; total: number }) {
   const [active, setActive] = useState<Project | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const scope = useRef<HTMLElement>(null);
@@ -63,9 +64,9 @@ export function SelectedWork({ projects }: { projects: Project[] }) {
   return (
     <section className="work" id="work" aria-labelledby="work-h" ref={scope}>
       <SectionHead
-        index="01 / Selected work"
-        title="Selected"
-        accent="case studies"
+        index="02 / Selected work"
+        title="Proof that matches"
+        accent="the job"
         aside="Client work · 2017—now"
         id="work-h"
       />
@@ -82,6 +83,7 @@ export function SelectedWork({ projects }: { projects: Project[] }) {
               <h3>{project.name}</h3>
               <span className="what">{project.summary}</span>
               <span className="tag mono">
+                {metaFor(project.slug).badge && <span className="role-badge">{metaFor(project.slug).badge}</span>}
                 Case study{' '}
                 <span className="arr" aria-hidden="true">
                   →
@@ -91,6 +93,11 @@ export function SelectedWork({ projects }: { projects: Project[] }) {
           </li>
         ))}
       </ol>
+      <p className="work-all">
+        <Link className="btn btn-ghost" href="/work/">
+          All {total} projects <span aria-hidden="true">→</span>
+        </Link>
+      </p>
       <div className="preview" ref={previewRef} aria-hidden="true">
         {active && <ProjectVisual project={active} />}
       </div>

@@ -22,7 +22,8 @@ test('project repository falls back to the local seed without Sanity', async () 
   const { getProjects } = await import('../src/lib/project-repository');
   const { projects } = await import('../src/content/projects');
   const list = await getProjects();
-  assert.equal(list, projects);
+  // Same projects as the seed (disclosure rules only drop 'hidden' ones).
+  assert.deepEqual(list.map((p) => p.slug), projects.map((p) => p.slug));
   assert.equal(await getProjects(), list, 'second call reuses the memoised promise');
 });
 

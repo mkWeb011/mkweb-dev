@@ -1,9 +1,12 @@
 'use client';
 
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type MouseEvent, type RefObject } from 'react';
-import { site } from '@/content/site';
+import { site, type MenuItem } from '@/content/site';
+import { siteConfig } from '@/site.config';
 import { gsap } from '@/lib/gsap';
+import { labelForPath, startPageTransition } from '@/lib/transition';
+import { BookLink, EmailLink, SocialLink } from '@/components/analytics/TrackedLinks';
 import { useLocalTime } from '@/hooks/useLocalTime';
 import { scrollToHash, useLenis } from '@/components/motion/SmoothScroll';
 import styles from './Menu.module.css';
@@ -16,18 +19,24 @@ interface MenuProps {
 }
 
 /**
- * Fullscreen menu overlay.
+ * Fullscreen menu overlay — the table of contents of the story.
+ *
+ * Two kinds of entries (content/site.ts):
+ *  - 'page'    → the page-transition curtain slides in from the right over
+ *                the menu; the menu disappears behind it, the new page arrives.
+ *  - 'section' → the menu slides out to the LEFT, then the home page
+ *                scrolls to that section (or the curtain takes you home first).
  *
  * `open` is the *wish* (from the parent). `rendered` is the *reality*:
  * on close we keep the overlay in the DOM until the exit animation ends,
- * then unmount it. That is the classic "animate out before unmount" pattern.
+ * then unmount it ("animate out before unmount").
  */
 export function Menu({ open, onClose, returnFocusTo }: MenuProps) {
   const [rendered, setRendered] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const pendingHref = useRef<string | null>(null);
+  const instantClose = useRef(false);
   const lenis = useLenis();
-  const router = useRouter();
   const pathname = usePathname();
   const time = useLocalTime(site.timeZone);
 
@@ -39,8 +48,8 @@ export function Menu({ open, onClose, returnFocusTo }: MenuProps) {
   // An arrow function is not hoisted, so order matters here.
   const navigate = (href: string) => {
     const url = new URL(href, window.location.origin);
-    if (url.pathname === pathname && url.hash) scrollToHash(url.hash, lenis);
-    else router.push(href);
+    if (url.pathname === pathname) scrollToHash(url.hash || '#top', lenis);
+    else startPageTransition({ href, label: labelForPath(url.pathname) });
   };
 
   // Enter / exit animation + side effects (scroll lock, focus).
@@ -81,15 +90,24 @@ export function Menu({ open, onClose, returnFocusTo }: MenuProps) {
       if (href) navigate(href);
       else returnFocusTo.current?.focus({ preventScroll: true });
     };
-    if (reduce) {
+    if (reduce || instantClose.current) {
+      instantClose.current = false;
       finish();
       return;
     }
-    const tl = gsap
-      .timeline({ onComplete: finish })
-      .to(labels, { yPercent: -110, duration: 0.5, stagger: 0.025, ease: 'power3.in' }, 0)
-      .to(side, { opacity: 0, duration: 0.3 }, 0)
-      .to(root, { clipPath: 'inset(100% 0 0 0)', duration: 0.8, ease: 'expo.inOut' }, 0.2);
+    // Leaving for a section: the whole menu slides away to the left.
+    const toSection = pendingHref.current !== null;
+    const tl = toSection
+      ? gsap
+          .timeline({ onComplete: finish })
+          .to(labels, { xPercent: -30, opacity: 0, duration: 0.5, stagger: 0.02, ease: 'power3.in' }, 0)
+          .to(root, { xPercent: -100, duration: 0.85, ease: 'expo.inOut' }, 0.1)
+          .set(root, { xPercent: 0 })
+      : gsap
+          .timeline({ onComplete: finish })
+          .to(labels, { yPercent: -110, duration: 0.5, stagger: 0.025, ease: 'power3.in' }, 0)
+          .to(side, { opacity: 0, duration: 0.3 }, 0)
+          .to(root, { clipPath: 'inset(100% 0 0 0)', duration: 0.8, ease: 'expo.inOut' }, 0.2);
     return () => {
       tl.kill();
     };
@@ -125,9 +143,22 @@ export function Menu({ open, onClose, returnFocusTo }: MenuProps) {
     return () => document.removeEventListener('keydown', onKey);
   }, [open, onClose, returnFocusTo]);
 
-  function onLinkClick(e: MouseEvent<HTMLAnchorElement>, href: string) {
+  function onLinkClick(e: MouseEvent<HTMLAnchorElement>, item: MenuItem) {
     e.preventDefault();
-    pendingHref.current = href; // navigate after the exit animation
+    const url = new URL(item.href, window.location.origin);
+    if (item.kind === 'page' && url.pathname !== pathname) {
+      // The curtain covers the menu first; then the menu just vanishes behind it.
+      startPageTransition({
+        href: item.href,
+        label: labelForPath(url.pathname),
+        onCovered: () => {
+          instantClose.current = true;
+          onClose();
+        },
+      });
+      return;
+    }
+    pendingHref.current = item.href; // section: slide out left, then scroll
     onClose();
   }
 
@@ -147,19 +178,20 @@ export function Menu({ open, onClose, returnFocusTo }: MenuProps) {
       <div className={styles.inner}>
         <nav className={styles.nav} aria-label="Sections">
           <ol>
-            {site.menu.map((item, i) => (
-              <li key={item.href}>
-                <a href={item.href} onClick={(e) => onLinkClick(e, item.href)}>
+            {site.menu.map((item: MenuItem, i) => (
+              <li key={item.href} data-kind={item.kind}>
+                <a href={item.href} onClick={(e) => onLinkClick(e, item)}>
                   <span className={`${styles.num} mono`}>{String(i).padStart(2, '0')}</span>
                   <span className={styles.mask}>
                     <span className={styles.label} data-menu-label>
                       {item.label}
-                      {item.label && 'accent' in item ? ' ' : ''}
-                      {'accent' in item ? <em>{item.accent}</em> : null}
+                      {item.accent ? ' ' : ''}
+                      {item.accent ? <em>{item.accent}</em> : null}
                     </span>
                   </span>
+                  {item.note && <span className={`${styles.note} mono`}>{item.note}</span>}
                   <span className={styles.arrow} aria-hidden="true">
-                    →
+                    {item.kind === 'page' ? '→' : '↓'}
                   </span>
                 </a>
               </li>
@@ -171,10 +203,14 @@ export function Menu({ open, onClose, returnFocusTo }: MenuProps) {
           <div data-menu-side>
             <dt className="mono">Status</dt>
             <dd>
-              <a href={site.meetUrl} target="_blank" rel="noopener noreferrer">
-                <span className="dot" style={{ marginRight: 10 }} aria-hidden="true" />
-                Available — start a call
-              </a>
+              <span className="dot" style={{ marginRight: 10 }} aria-hidden="true" />
+              {siteConfig.availabilityText[siteConfig.availability]}
+            </dd>
+          </div>
+          <div data-menu-side>
+            <dt className="mono">Next step</dt>
+            <dd>
+              <BookLink location="menu" className={styles.menuBook} />
             </dd>
           </div>
           <div data-menu-side>
@@ -184,17 +220,17 @@ export function Menu({ open, onClose, returnFocusTo }: MenuProps) {
             </dd>
           </div>
           <div data-menu-side>
-            <dt className="mono">Currently</dt>
-            <dd>{site.currently}</dd>
-          </div>
-          <div data-menu-side>
             <dt className="mono">Elsewhere</dt>
             <dd>
-              <a href={`mailto:${site.email}`}>{site.email}</a>
+              <EmailLink location="menu" />
               <br />
-              <a href={site.linkedin} target="_blank" rel="noopener noreferrer">
+              <SocialLink network="linkedin" href={siteConfig.linkedin} location="menu">
                 LinkedIn ↗
-              </a>
+              </SocialLink>
+              {siteConfig.upwork && <br />}
+              <SocialLink network="upwork" href={siteConfig.upwork} location="menu">
+                Upwork ↗
+              </SocialLink>
             </dd>
           </div>
         </dl>
@@ -203,6 +239,7 @@ export function Menu({ open, onClose, returnFocusTo }: MenuProps) {
           <span>
             {site.name} — {site.role}
           </span>
+          <span>→ new page · ↓ section</span>
           <span>Esc to close</span>
         </div>
       </div>

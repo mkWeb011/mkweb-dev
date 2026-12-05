@@ -1,13 +1,5 @@
-/** Big scroll-scrubbed statement (words light up as you scroll — see SiteMotion). */
-export function Statement() {
-  return (
-    <section className="statement" aria-label="Approach">
-      <p id="statement">
-        For nine years I&apos;ve built websites for agencies and businesses across the US, EU, UK, Canada and the UAE —
-        built properly, migrated safely, and kept <span className="serif">fast, secure and findable</span> long after
-        launch.
-      </p>
-      <p className="sig mono muted">Since 2017 — agencies, product teams, contract &amp; freelance</p>
-    </section>
-  );
-}
+// Removed in v1.5.0 — nothing imports this file any more.
+// It is kept as an empty module so that copying a release over an older
+// checkout overwrites the old component instead of leaving it behind.
+// Safe to delete.
+export {};

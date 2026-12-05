@@ -1,43 +1,49 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { site } from '@/content/site';
+import { hero } from '@/content/home';
+import { siteConfig } from '@/site.config';
+import { BookLink } from '@/components/analytics/TrackedLinks';
 import { HeroCanvas } from '@/components/motion/HeroCanvas';
 
-const CORE = ['9+ years', 'WordPress', 'Webflow', 'Next.js', 'Headless CMS', 'CI/CD & hosting', 'Technical SEO'];
-
 /**
- * Server Component. The only interactive piece, <HeroCanvas>, is a Client
- * Component — React sends JavaScript just for that island, not for the text.
+ * Job: make an agency owner think "this is for me" in 5 seconds.
+ * Server Component; the canvas is the only client island.
+ * The portrait is the LCP image: fixed size, eager, high priority.
  */
 export function Hero() {
   return (
-    <section className="hero" id="top" aria-labelledby="hero-name">
+    <section className="hero hero-v2" id="top" aria-labelledby="hero-h">
       <HeroCanvas />
-      <div className="hero-top">
-        <p className="hero-role mono muted">
-          {site.role}
-          <br />
-          {site.location}
-        </p>
-        <p className="hero-intro">
-          I build, migrate and run websites and web apps where engineering meets <em>design</em> — WordPress and
-          Webflow, headless CMS on Next.js, and the CI/CD, hosting and SEO behind them.
-        </p>
-      </div>
-      <div>
-        <h1 className="hero-name" id="hero-name">
-          {site.name}
-        </h1>
-        <div className="hero-foot">
-          <ul className="mono muted" aria-label="Core areas">
-            {CORE.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
-          <Link className="scroll-cue mono muted" href="/#work">
-            <i aria-hidden="true" />
-            Selected work
-          </Link>
+      <div className="hero-grid">
+        <div className="hero-copy">
+          <p className="hero-role mono muted">{hero.eyebrow}</p>
+          <h1 className="hero-title" id="hero-h">
+            {hero.title} <span className="serif">{hero.accent}</span>
+          </h1>
+          <p className="hero-sub">{hero.sub}</p>
+          <div className="hero-ctas">
+            <BookLink location="hero" className="btn btn-primary" />
+            <Link className="btn btn-ghost" href="/for-agencies/">
+              How I work with agencies <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+          <p className="hero-proof mono muted">
+            Usually replies within {siteConfig.responseHours} working hours · NDA and white-label by default
+          </p>
         </div>
+        <figure className="hero-portrait">
+          <Image
+            src="/images/marko-kostic.webp"
+            alt="Marko Kostić, senior WordPress and WooCommerce engineer"
+            width={720}
+            height={900}
+            sizes="(max-width: 860px) 200px, 360px"
+            priority
+          />
+          <figcaption className="mono">
+            <span className="dot" aria-hidden="true" /> {siteConfig.availabilityText[siteConfig.availability]}
+          </figcaption>
+        </figure>
       </div>
     </section>
   );

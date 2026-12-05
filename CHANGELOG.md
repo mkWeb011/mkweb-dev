@@ -3,6 +3,33 @@
 All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [1.6.0] — 2026-12-05
+
+### Changed
+- **Copy-over upgrade:** the release can be unzipped over an older checkout and pasted with "replace". Files removed in v1.5.0 are kept as empty modules (`export {}`) so the old versions get overwritten; `/thanks/` renders the `/thank-you/` page (noindex, canonical to `/thank-you/`).
+- Removed ~280 lines of unused CSS from the v1.4 hero, Statement, Lab, Contact, Experience and About-portrait sections.
+- Pricing section aside text; consent banner sits below the open menu; smaller hero portrait on mobile.
+- Handbook rebuilt as edition 3 (copy-friendly code: no line numbers, no wrap markers, real spaces).
+
+## [1.5.0] — 2026-12-05
+
+### Added
+- Lead-gen homepage: hero for agencies, proof strip, "who I help", agency process (sticky, two viewports), client feedback (Upwork + LinkedIn), capabilities by outcome, pricing, merged about/experience, FAQ, two-path brief form.
+- Pages: `/for-agencies/`, `/woocommerce-health-check/`, `/work/` (full index), `/privacy/`, `/thank-you/`.
+- Analytics: GTM with Consent Mode v2 defaults, own consent banner, Cloudflare Web Analytics beacon, dataLayer event contract, UTM attribution sent with briefs.
+- SEO: `pageMeta()` (canonical, OG, robots), JSON-LD graph (WebSite, Person, ProfessionalService, FAQPage, BreadcrumbList, CreativeWork, BlogPosting), `llms.txt`, default OG image.
+- Menu-only navigation with page curtain transition (in from the right, out to the left).
+- Turnstile verification in the inquiry Worker (when `TURNSTILE_SECRET_KEY` is set).
+- `FOUNDER_TODO.md`, `docs/analytics-setup.md`, `docs/utm.md`, `docs/launch-checklist.md`, `docs/deploy.md`, `docs/gtm-container.json`, `web/scripts/utm.ts`.
+
+### Changed
+- Global `X-Robots-Tag: noindex` removed; indexing controlled by `NEXT_PUBLIC_ALLOW_INDEXING`.
+- `/thanks/` replaced by `/thank-you/` (noindex).
+
+### Removed
+- MC Adventure and Diamond Rose Sanctuary from the portfolio.
+- Statement, Lab, Contact and standalone Experience sections; header nav links.
+
 ## [1.4.1] — 2026-11-27
 
 ### Fixed

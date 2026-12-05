@@ -1,6 +1,6 @@
 # Status projekta — gde smo stali
 
-Poslednje ažuriranje: 27. 11. 2026. Ovaj fajl je „predaja smene": šta je urađeno, šta je otvoreno i koje odluke važe.
+Poslednje ažuriranje: 5. 12. 2026 (v1.6.0 — lead-gen redizajn, zip za kopiranje preko starog; otvorene odluke su u `FOUNDER_TODO.md`). Ovaj fajl je „predaja smene": šta je urađeno, šta je otvoreno i koje odluke važe.
 Claude Code ga čita na početku rada (vidi `CLAUDE.md`). Ažuriraj ga kad završiš veći korak.
 
 ## Infrastruktura — urađeno

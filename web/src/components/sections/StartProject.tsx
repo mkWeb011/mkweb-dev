@@ -2,7 +2,12 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { site } from '@/content/site';
-import { INQUIRY_FORM_NAME, inquirySteps as steps } from '@/content/inquiry';
+import { siteConfig } from '@/site.config';
+import { AGENCY, INQUIRY_FORM_NAME, allInquirySteps, audienceOf, stepsFor } from '@/content/inquiry';
+import { getAttribution, track } from '@/lib/analytics';
+import { startPageTransition } from '@/lib/transition';
+import { BookLink, EmailLink, SocialLink } from '@/components/analytics/TrackedLinks';
+import { Turnstile } from '@/components/form/Turnstile';
 import {
   emptyValues,
   encodeInquiry,
@@ -14,7 +19,6 @@ import {
   type InquiryValues,
 } from '@/lib/inquiry';
 import { SectionHead } from '@/components/ui/SectionHead';
-import { AvailablePill } from '@/components/ui/AvailablePill';
 import styles from './StartProject.module.css';
 
 type Status = 'idle' | 'sending' | 'sent' | 'error';
@@ -27,18 +31,36 @@ const noopSubscribe = () => () => {};
  *
  * Progressive enhancement:
  *  - Server HTML (no JS): every step is visible, native `required` checks,
- *    the browser POSTs to the Worker, which answers with a redirect to /thanks/.
+ *    the browser POSTs to the Worker, which answers with a redirect to /thank-you/.
  *  - After hydration (`enhanced`): one step at a time, our own validation,
  *    fetch() to the same endpoint asking for JSON, success screen in place.
  * `enhanced` comes from useSyncExternalStore: false on the server and during
  * hydration, true right after, so server and first
  * client render are identical — no hydration mismatch.
  */
-export function StartProject() {
+export function StartProject({
+  formPath = 'home',
+  audience,
+  index = '10 / Start a project',
+}: {
+  /** Reported with form events: which page the form sits on. */
+  formPath?: string;
+  /** Pre-select step 0 (the /for-agencies/ page uses 'agency'). */
+  audience?: 'agency';
+  index?: string;
+} = {}) {
   // false on the server and during hydration, true right after it.
   const enhanced = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const [current, setCurrent] = useState(0);
-  const [values, setValues] = useState<InquiryValues>(() => emptyValues(steps));
+  const [values, setValues] = useState<InquiryValues>(() => ({
+    ...emptyValues(allInquirySteps),
+    ...(audience === 'agency' ? { audience: AGENCY } : {}),
+  }));
+  const [token, setToken] = useState<string | null>(null);
+  const [attempt, setAttempt] = useState(0); // new Turnstile widget after a failed send
+  const started = useRef(false);
+  // The path (agency / business) decides the steps — derived, never stored.
+  const steps = stepsFor(values);
   const [errors, setErrors] = useState<InquiryErrors>({});
   const [status, setStatus] = useState<Status>('idle');
   const [botField, setBotField] = useState('');
@@ -63,6 +85,10 @@ export function StartProject() {
   const isLast = current === steps.length - 1;
 
   function update(name: string, value: string | string[]) {
+    if (!started.current) {
+      started.current = true;
+      track('form_start', { form_path: formPath });
+    }
     setValues((v) => ({ ...v, [name]: value }));
     // Clear the error as soon as the user fixes the field.
     if (errors[name]) {
@@ -91,6 +117,7 @@ export function StartProject() {
   function goTo(index: number) {
     moved.current = true;
     setCurrent(index);
+    track('form_step', { step: index + 1, form_path: formPath });
   }
 
   function next() {
@@ -122,13 +149,27 @@ export function StartProject() {
           // Tells the Worker to answer with JSON instead of a redirect.
           Accept: 'application/json',
         },
-        body: encodeInquiry(INQUIRY_FORM_NAME, values, { 'bot-field': botField }),
+        body: encodeInquiry(INQUIRY_FORM_NAME, values, {
+          'bot-field': botField,
+          'cf-turnstile-response': token ?? '',
+          ...getAttribution(),
+        }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const type = audienceOf(values);
+      track('generate_lead', {
+        lead_type: type,
+        form_path: formPath,
+        budget_range: typeof values.budget === 'string' ? values.budget : undefined,
+        currency: typeof values.currency === 'string' && values.currency ? values.currency : undefined,
+      });
       setStatus('sent');
+      startPageTransition({ href: `/thank-you/?type=${type}`, label: 'Thank you' });
     } catch (error) {
       console.warn('[inquiry] send failed:', error);
       setStatus('error');
+      setToken(null); // a Turnstile token works once…
+      setAttempt((a) => a + 1); // …so render a fresh widget
     }
   }
 
@@ -139,14 +180,14 @@ export function StartProject() {
   return (
     <section className={styles.start} id="start" aria-labelledby="start-h">
       <SectionHead
-        index="08 / Start a project"
+        index={index}
         title="Tell me about the"
-        accent="build"
-        aside="Not ready for a call? · ~3 min"
+        accent="work"
+        aside="Not ready for a call? · ~2 min"
         id="start-h"
       />
 
-      <div className={styles.layout}>
+      <div className={`${styles.layout} ${styles.swap}`}>
         {/* ---- Left: progress rail ---------------------------------------- */}
         <aside className={styles.rail} aria-label="Form progress">
           <p className={styles.lead}>
@@ -278,6 +319,10 @@ export function StartProject() {
               )}
             </div>
 
+            {enhanced && isLast && (
+              <Turnstile key={attempt} siteKey={siteConfig.turnstileSiteKey} onToken={setToken} />
+            )}
+
             {status === 'error' && (
               <p className={styles.error} role="alert">
                 The brief didn&apos;t send — my fault, not yours. <a href={mailto}>Send it by email instead</a> (your
@@ -300,7 +345,12 @@ function PreferToTalk({ mobile = false }: { mobile?: boolean }) {
   return (
     <div className={mobile ? styles.altMobile : styles.alt}>
       <span className="mono muted">Prefer to talk?</span>
-      <AvailablePill />
+      <BookLink location="start" className="btn btn-primary" />
+      <span className="muted">Usually replies within {siteConfig.responseHours} working hours (CET).</span>
+      <EmailLink location="start" className={styles.altLink} />
+      <SocialLink network="linkedin" href={siteConfig.linkedin} location="start" className={styles.altLink}>
+        LinkedIn ↗
+      </SocialLink>
     </div>
   );
 }
@@ -384,6 +434,7 @@ function Field({ field, id, value, error, native, onText, onToggle }: FieldProps
     'aria-invalid': error ? true : undefined,
     'aria-describedby': describedBy,
     'data-field': id,
+    placeholder: 'placeholder' in field ? field.placeholder : undefined,
     className: styles.input,
   } as const;
 
