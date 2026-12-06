@@ -17,7 +17,7 @@ export const post = defineType({
     defineField({
       name: 'slug',
       type: 'slug',
-      description: 'URL part: /blog/<slug>/. Click "Generate" after writing the title.',
+      description: 'URL part: /writing/<slug>/. Click "Generate" after writing the title.',
       options: { source: 'title', maxLength: 80 },
       validation: (rule) => rule.required(),
     }),
@@ -27,6 +27,34 @@ export const post = defineType({
       rows: 3,
       description: 'One or two sentences. Used on cards and as the meta description.',
       validation: (rule) => rule.required().max(200),
+    }),
+    defineField({
+      name: 'answerFirst',
+      title: 'Answer first',
+      type: 'text',
+      rows: 4,
+      description: '40–60 words that answer the article’s main question. Shown at the top and used as the meta description.',
+      validation: (rule) => rule.max(500),
+    }),
+    defineField({
+      name: 'cluster',
+      type: 'string',
+      description: 'Topic cluster (research section 44), used in analytics.',
+      options: {
+        list: ['wordpress', 'migrations', 'headless', 'woocommerce', 'white-label', 'technical-seo', 'accessibility', 'integrations'],
+      },
+    }),
+    defineField({
+      name: 'relatedService',
+      title: 'Related service (slug)',
+      type: 'string',
+      description: 'e.g. white-label-wordpress-development — the CTA block at the end links here.',
+    }),
+    defineField({
+      name: 'updatedAt',
+      title: 'Updated at',
+      type: 'datetime',
+      description: 'Set when you review the article. Shown as “Updated …”.',
     }),
     defineField({
       name: 'publishedAt',

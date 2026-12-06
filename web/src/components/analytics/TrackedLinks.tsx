@@ -1,61 +1,130 @@
 'use client';
 
 /**
- * Links that report a click to the dataLayer: booking, email, social.
- * They render plain <a> tags, so they work without JavaScript too.
+ * The shared CTA components (research D-07). Every call-to-action on the
+ * site is one of these, so every click reaches the dataLayer the same way:
+ *   cta_click { cta_id, cta_text, location, target }
+ * They render plain <a> tags and work without JavaScript.
  */
 import type { ReactNode } from 'react';
 import { track } from '@/lib/analytics';
-import { bookingHref, siteConfig } from '@/site.config';
+import { callCta, profileUrl, type CallKind } from '@/lib/settings';
+import { useSettings } from '@/components/providers/SettingsProvider';
+import type { SocialProfile } from '@/site.config';
 
-interface BaseProps {
-  /** Where on the site the link sits: header, hero, pricing, thank-you… */
+type Variant = 'primary' | 'ghost' | 'link';
+
+const variantClass: Record<Variant, string> = {
+  primary: 'btn btn-primary',
+  ghost: 'btn btn-ghost',
+  link: 'text-link',
+};
+
+interface CtaProps {
+  /** Stable id for analytics, e.g. "hero-call", "case-related-service". */
+  id: string;
+  href: string;
+  /** Where on the page: header, hero, inline, footer, menu… */
   location: string;
+  variant?: Variant;
   className?: string;
-  children?: ReactNode;
+  children: ReactNode;
+  /** Text sent as cta_text when children is not plain text. */
+  text?: string;
 }
 
-export function BookLink({ location, className, children }: BaseProps) {
-  const href = bookingHref();
-  const external = href.startsWith('http');
+export function Cta({ id, href, location, variant = 'primary', className, children, text }: CtaProps) {
+  const external = /^https?:\/\//.test(href);
   return (
     <a
-      className={className}
+      className={className ?? variantClass[variant]}
       href={href}
-      // Same tab, as the brief asks: the booking page keeps the UTM trail.
-      onClick={() => track('book_call_click', { cta_location: location })}
-      data-external={external || undefined}
+      {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+      onClick={() =>
+        track('cta_click', {
+          cta_id: id,
+          cta_text: text ?? (typeof children === 'string' ? children : undefined),
+          location,
+          target: href,
+        })
+      }
     >
-      {children ?? siteConfig.bookingLabel}
+      {children}
     </a>
   );
 }
 
-export function EmailLink({ location, className, children }: BaseProps) {
+interface CallProps {
+  location: string;
+  kind?: CallKind;
+  variant?: Variant;
+  className?: string;
+}
+
+/** "Book a 20-min call" when a calendar exists, otherwise "Send a project brief". */
+export function CallCta({ location, kind = 'intro', variant = 'primary', className }: CallProps) {
+  const settings = useSettings();
+  const { label, href } = callCta(settings, kind);
   return (
-    <a className={className} href={`mailto:${siteConfig.email}`} onClick={() => track('email_click', { cta_location: location })}>
-      {children ?? siteConfig.email}
+    <Cta id={`${location}-${kind === 'partner' ? 'partner-call' : 'call'}`} href={href} location={location} variant={variant} className={className}>
+      {label}
+    </Cta>
+  );
+}
+
+/**
+ * The two contact options side by side (research X-01): calendar + brief.
+ * Without a calendar only one button is shown, so both never lead to the same place.
+ */
+export function CtaPair({ location, kind = 'intro' }: { location: string; kind?: CallKind }) {
+  const settings = useSettings();
+  const { hasCalendar } = callCta(settings, kind);
+  return (
+    <>
+      <CallCta location={location} kind={kind} />
+      {hasCalendar && (
+        <Cta
+          id={`${location}-brief`}
+          href={kind === 'partner' ? '/book/?type=agency#brief' : '/book/#brief'}
+          location={location}
+          variant="ghost"
+        >
+          {kind === 'partner' ? 'Send an agency brief' : 'Send a project brief'}
+        </Cta>
+      )}
+    </>
+  );
+}
+
+export function EmailLink({ location, className, children }: { location: string; className?: string; children?: ReactNode }) {
+  const { contactEmail } = useSettings();
+  return (
+    <a
+      className={className}
+      href={`mailto:${contactEmail}`}
+      onClick={() => track('contact_email_click', { location })}
+    >
+      {children ?? contactEmail}
     </a>
   );
 }
 
 export function SocialLink({
   network,
-  href,
   location,
   className,
   children,
-}: BaseProps & { network: 'linkedin' | 'github' | 'upwork'; href: string }) {
+}: {
+  network: SocialProfile['network'];
+  location: string;
+  className?: string;
+  children?: ReactNode;
+}) {
+  const href = profileUrl(useSettings(), network);
   if (!href) return null;
   return (
-    <a
-      className={className}
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer"
-      onClick={() => track('social_click', { network, cta_location: location })}
-    >
-      {children}
-    </a>
+    <Cta id={`social-${network}`} href={href} location={location} className={className ?? ''} text={network}>
+      {children ?? network}
+    </Cta>
   );
 }

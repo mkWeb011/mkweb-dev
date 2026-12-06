@@ -5,97 +5,66 @@
 import type { FaqItem } from '@/lib/schema';
 
 export const hero = {
-  eyebrow: 'Senior WordPress & WooCommerce engineer · Belgrade (CET)',
-  title: 'Senior WordPress & WooCommerce engineering for agencies —',
-  accent: 'white-label, on UK hours.',
-  // A/B candidates for later:
-  // "Your overflow WordPress developer. Senior code, your brand, on UK hours."
-  // "WordPress and WooCommerce work your agency can hand off — and stop worrying about."
-  sub: 'I build, fix and maintain WordPress and WooCommerce sites for agencies and growing stores. 9+ years, clients across the UK, US, EU, Canada and the UAE.',
+  eyebrow: 'mkweb-dev · Marko Kostić · Technical development partner',
+  // Research section 38 / D-16 — no Webflow in the H1, title or description.
+  title: 'Senior WordPress & headless engineering',
+  accent: 'for agencies and growing businesses.',
+  sub: 'Builds, migrations and the pipeline behind them — from one accountable engineer. White-label when you need it.',
 };
 
-export const proofStrip = [
-  '9+ years',
-  'UK · US · EU · Canada · UAE',
-  'WordPress',
-  'WooCommerce',
-  'Webflow',
-  'Drupal',
-  'Next.js',
-  'Drupal → WordPress migrations (100+ page sites)',
-];
-
+/** Research section 38 #2 — three audiences, each to its own page. */
 export const buyers = [
   {
     id: 'agencies',
     title: 'Agencies',
-    text: 'Overflow development, white-label maintenance, technical SEO implementation, Drupal legacy support.',
-    href: '/for-agencies/',
-    cta: 'How I work with agencies',
+    text: 'White-label builds, overflow and ongoing capacity — NDA first, invisible to your client.',
+    href: '/white-label-wordpress-development/',
+    cta: 'White-label for agencies',
   },
   {
     id: 'stores',
     title: 'WooCommerce stores',
-    text: 'Slow pages, checkout issues, plugin conflicts, custom features and integrations.',
-    href: '/woocommerce-health-check/',
-    cta: 'The Health Check',
+    text: 'Slow checkout, plugin conflicts, custom features, accessibility — audit first, then a fix sprint.',
+    href: '/woocommerce-development/',
+    cta: 'WooCommerce development',
+  },
+  {
+    id: 'companies',
+    title: 'Companies with a build or migration',
+    text: 'A new WordPress or Next.js site, or a move off Drupal, Wix or Webflow without losing structure.',
+    href: '/wordpress-migration/',
+    cta: 'Builds and migrations',
   },
 ];
 
-export const agencySteps = [
-  { title: '20-min intro', text: 'Your stack, your workflow, the kind of tickets you have.' },
-  { title: 'Paid test task', text: 'One real ticket from your backlog, 1–2 days, from $150.' },
-  { title: 'Monthly capacity', text: 'Reserved hours at $30/h. Slack and your Git, staging first.' },
-  { title: 'Monthly summary', text: 'What shipped, hours used, what comes next.' },
+/** The 3-line about on the home page (the full story is on /about/). */
+export const aboutTeaser = [
+  'I’m Marko Kostić, a senior web engineer in Belgrade. mkweb-dev is the name I work under.',
+  'Nine years of WordPress, WooCommerce and custom builds — three of them inside a Washington, DC agency team, the rest with agencies and businesses in the UK, US, EU, Canada and the UAE.',
+  'I build the site, move it when it needs to move, and run the pipeline behind it.',
 ];
 
-export const workingTerms = [
-  'NDA by default',
-  'Your brand, never mine',
-  'Your repo, your hosting',
-  'Staging before production',
-  'CET hours: full UK overlap, US East afternoons',
-  'Invoiced monthly in EUR, USD or GBP',
-];
-
-export const capabilityGroups = [
-  { title: 'Build', items: ['Custom themes', 'Gutenberg blocks', 'Plugins', 'Webflow from Figma', 'Headless WordPress / Next.js'] },
-  { title: 'Commerce', items: ['WooCommerce custom features', 'Payment gateways', 'Booking', 'Product import and filters'] },
+/** General FAQ (used on /process/). Prices are not public: no numbers here. */
+export const generalFaq: FaqItem[] = [
   {
-    title: 'Migrate & maintain',
-    items: ['Drupal / Wix → WordPress', 'Performance', 'Security', 'Updates on staging', 'Hosting, DNS, Cloudflare'],
-  },
-  { title: 'Grow', items: ['Technical SEO', 'Schema (JSON-LD)', 'Core Web Vitals', 'GA4 / GTM tracking'] },
-];
-
-export const homeFaq: FaqItem[] = [
-  {
-    q: 'Do you work white-label and sign NDAs?',
-    a: 'Yes. White-label is the default: I work under your brand, in your tools, and I never contact your clients unless you ask me to. I sign your NDA before we start.',
+    q: 'How do you price work?',
+    a: 'Each project gets a fixed, written price for an agreed scope, within one working day of your brief. Agencies can also book monthly capacity. I do not publish a rate card; I share it after a short call.',
   },
   {
     q: 'What time zone do you work in, and how fast do you reply?',
-    a: 'I work from Belgrade (CET), which covers the full UK working day and US East Coast afternoons. I usually reply within 4 working hours.',
-  },
-  {
-    q: 'How does a paid test task work?',
-    a: 'You pick one real ticket from your backlog. I deliver it in 1–2 days to your staging site or Git, at a fixed price from $150. You see how I communicate and how I code before you commit to anything bigger.',
-  },
-  {
-    q: 'How do you price work?',
-    a: 'Agency overflow is $30 per hour, billed monthly for reserved hours. A WooCommerce Health Check starts at €250 and a care plan at €300 per month. Fixed-scope projects are quoted after a short call.',
+    a: 'I work from Belgrade (CET): the full UK and EU working day and US East Coast mornings. I usually reply within 4 working hours.',
   },
   {
     q: 'Can you take over a site another developer built?',
     a: 'Yes. I start with a review of the code, plugins, hosting and backups, tell you what is risky, and fix the urgent problems first.',
   },
   {
-    q: 'Do you work directly with businesses, or only agencies?',
-    a: 'Both. Most of my work is with agencies, and I also work directly with WooCommerce stores and small businesses.',
+    q: 'What happens if you are sick or unavailable?',
+    a: 'You hear from me the same day with a realistic new date. Your code, credentials and notes are always in your repository and password manager, so another developer can continue if they have to.',
   },
   {
     q: 'What do you need from us to start?',
-    a: 'Access to a staging site or repository, the ticket or brief, and one contact person. For a retainer, also how many hours a month you want reserved.',
+    a: 'Access to a staging site or repository, the brief or ticket, and one contact person.',
   },
 ];
 

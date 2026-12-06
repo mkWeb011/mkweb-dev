@@ -104,6 +104,11 @@ export interface Post {
   mainImage: SanityImage | null;
   /** Portable Text — an array of blocks. Only loaded on the post page. */
   body?: PortableTextBlock[];
+  /** v1.7 article template (all optional; older posts work without them). */
+  answerFirst?: string | null;
+  updatedAt?: string | null;
+  cluster?: string | null;
+  relatedService?: string | null;
 }
 
 /** Minimal shape of an image field coming from Sanity. */

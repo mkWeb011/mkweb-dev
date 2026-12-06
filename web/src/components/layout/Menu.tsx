@@ -3,10 +3,12 @@
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState, type MouseEvent, type RefObject } from 'react';
 import { site, type MenuItem } from '@/content/site';
-import { siteConfig } from '@/site.config';
+import { availabilityText } from '@/site.config';
+import { coreServices } from '@/content/services';
 import { gsap } from '@/lib/gsap';
 import { labelForPath, startPageTransition } from '@/lib/transition';
-import { BookLink, EmailLink, SocialLink } from '@/components/analytics/TrackedLinks';
+import { CallCta, EmailLink, SocialLink } from '@/components/analytics/TrackedLinks';
+import { useSettings } from '@/components/providers/SettingsProvider';
 import { useLocalTime } from '@/hooks/useLocalTime';
 import { scrollToHash, useLenis } from '@/components/motion/SmoothScroll';
 import styles from './Menu.module.css';
@@ -39,6 +41,7 @@ export function Menu({ open, onClose, returnFocusTo }: MenuProps) {
   const lenis = useLenis();
   const pathname = usePathname();
   const time = useLocalTime(site.timeZone);
+  const settings = useSettings();
 
   // Mount as soon as the parent asks to open.
   // (Unmounting happens in the exit animation below.)
@@ -201,22 +204,27 @@ export function Menu({ open, onClose, returnFocusTo }: MenuProps) {
 
         <dl className={styles.side}>
           <div data-menu-side>
-            <dt className="mono">Status</dt>
-            <dd>
-              <span className="dot" style={{ marginRight: 10 }} aria-hidden="true" />
-              {siteConfig.availabilityText[siteConfig.availability]}
+            <dt className="mono">Core services</dt>
+            <dd className={styles.services}>
+              {coreServices.map((s) => (
+                <a key={s.slug} href={`/${s.slug}/`} onClick={(e) => onLinkClick(e, { href: `/${s.slug}/`, label: s.navLabel, kind: 'page' })}>
+                  {s.navLabel}
+                </a>
+              ))}
             </dd>
           </div>
           <div data-menu-side>
             <dt className="mono">Next step</dt>
             <dd>
-              <BookLink location="menu" className={styles.menuBook} />
+              <CallCta location="menu" className={styles.menuBook} />
             </dd>
           </div>
           <div data-menu-side>
             <dt className="mono">Belgrade, local time</dt>
             <dd>
               {time} <span className="mono muted">CET</span>
+              <br />
+              <span className="muted">{availabilityText[settings.availability]}</span>
             </dd>
           </div>
           <div data-menu-side>
@@ -224,12 +232,8 @@ export function Menu({ open, onClose, returnFocusTo }: MenuProps) {
             <dd>
               <EmailLink location="menu" />
               <br />
-              <SocialLink network="linkedin" href={siteConfig.linkedin} location="menu">
+              <SocialLink network="linkedin" location="menu">
                 LinkedIn ↗
-              </SocialLink>
-              {siteConfig.upwork && <br />}
-              <SocialLink network="upwork" href={siteConfig.upwork} location="menu">
-                Upwork ↗
               </SocialLink>
             </dd>
           </div>
@@ -237,7 +241,7 @@ export function Menu({ open, onClose, returnFocusTo }: MenuProps) {
 
         <div className={`${styles.foot} mono`} data-menu-side>
           <span>
-            {site.name} — {site.role}
+            {site.name} — {site.line}
           </span>
           <span>→ new page · ↓ section</span>
           <span>Esc to close</span>

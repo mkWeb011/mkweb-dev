@@ -21,7 +21,7 @@
         "variableId": "30"
       },
       {
-        "name": "DLV - lead_type",
+        "name": "DLV - page_type",
         "type": "v",
         "variableId": "31",
         "parameter": [
@@ -33,12 +33,12 @@
           {
             "type": "TEMPLATE",
             "key": "name",
-            "value": "lead_type"
+            "value": "page_type"
           }
         ]
       },
       {
-        "name": "DLV - cta_location",
+        "name": "DLV - page_path",
         "type": "v",
         "variableId": "32",
         "parameter": [
@@ -50,12 +50,12 @@
           {
             "type": "TEMPLATE",
             "key": "name",
-            "value": "cta_location"
+            "value": "page_path"
           }
         ]
       },
       {
-        "name": "DLV - form_path",
+        "name": "DLV - service_slug",
         "type": "v",
         "variableId": "33",
         "parameter": [
@@ -67,12 +67,12 @@
           {
             "type": "TEMPLATE",
             "key": "name",
-            "value": "form_path"
+            "value": "service_slug"
           }
         ]
       },
       {
-        "name": "DLV - budget_range",
+        "name": "DLV - service_tier",
         "type": "v",
         "variableId": "34",
         "parameter": [
@@ -84,12 +84,12 @@
           {
             "type": "TEMPLATE",
             "key": "name",
-            "value": "budget_range"
+            "value": "service_tier"
           }
         ]
       },
       {
-        "name": "DLV - currency",
+        "name": "DLV - case_slug",
         "type": "v",
         "variableId": "35",
         "parameter": [
@@ -101,14 +101,184 @@
           {
             "type": "TEMPLATE",
             "key": "name",
-            "value": "currency"
+            "value": "case_slug"
+          }
+        ]
+      },
+      {
+        "name": "DLV - related_service",
+        "type": "v",
+        "variableId": "36",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "related_service"
+          }
+        ]
+      },
+      {
+        "name": "DLV - article_slug",
+        "type": "v",
+        "variableId": "37",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "article_slug"
+          }
+        ]
+      },
+      {
+        "name": "DLV - cluster",
+        "type": "v",
+        "variableId": "38",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "cluster"
+          }
+        ]
+      },
+      {
+        "name": "DLV - percent",
+        "type": "v",
+        "variableId": "39",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "percent"
+          }
+        ]
+      },
+      {
+        "name": "DLV - cta_id",
+        "type": "v",
+        "variableId": "40",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "cta_id"
+          }
+        ]
+      },
+      {
+        "name": "DLV - cta_text",
+        "type": "v",
+        "variableId": "41",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "cta_text"
+          }
+        ]
+      },
+      {
+        "name": "DLV - location",
+        "type": "v",
+        "variableId": "42",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "location"
+          }
+        ]
+      },
+      {
+        "name": "DLV - target",
+        "type": "v",
+        "variableId": "43",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "target"
+          }
+        ]
+      },
+      {
+        "name": "DLV - form_id",
+        "type": "v",
+        "variableId": "44",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "form_id"
+          }
+        ]
+      },
+      {
+        "name": "DLV - segment",
+        "type": "v",
+        "variableId": "45",
+        "parameter": [
+          {
+            "type": "INTEGER",
+            "key": "dataLayerVersion",
+            "value": "2"
+          },
+          {
+            "type": "TEMPLATE",
+            "key": "name",
+            "value": "segment"
           }
         ]
       },
       {
         "name": "DLV - step",
         "type": "v",
-        "variableId": "36",
+        "variableId": "46",
         "parameter": [
           {
             "type": "INTEGER",
@@ -123,9 +293,9 @@
         ]
       },
       {
-        "name": "DLV - slug",
+        "name": "DLV - budget_band",
         "type": "v",
-        "variableId": "37",
+        "variableId": "47",
         "parameter": [
           {
             "type": "INTEGER",
@@ -135,14 +305,14 @@
           {
             "type": "TEMPLATE",
             "key": "name",
-            "value": "slug"
+            "value": "budget_band"
           }
         ]
       },
       {
-        "name": "DLV - platform",
+        "name": "DLV - service",
         "type": "v",
-        "variableId": "38",
+        "variableId": "48",
         "parameter": [
           {
             "type": "INTEGER",
@@ -152,14 +322,14 @@
           {
             "type": "TEMPLATE",
             "key": "name",
-            "value": "platform"
+            "value": "service"
           }
         ]
       },
       {
-        "name": "DLV - network",
+        "name": "DLV - event_type",
         "type": "v",
-        "variableId": "39",
+        "variableId": "49",
         "parameter": [
           {
             "type": "INTEGER",
@@ -169,24 +339,7 @@
           {
             "type": "TEMPLATE",
             "key": "name",
-            "value": "network"
-          }
-        ]
-      },
-      {
-        "name": "DLV - page",
-        "type": "v",
-        "variableId": "40",
-        "parameter": [
-          {
-            "type": "INTEGER",
-            "key": "dataLayerVersion",
-            "value": "2"
-          },
-          {
-            "type": "TEMPLATE",
-            "key": "name",
-            "value": "page"
+            "value": "event_type"
           }
         ]
       }
@@ -207,7 +360,7 @@
               {
                 "type": "TEMPLATE",
                 "key": "arg1",
-                "value": "^(generate_lead|book_call_click|email_click|form_start|form_step|pricing_view|case_study_view|social_click)$"
+                "value": "^(page_view|service_page_view|case_study_view|article_scroll|article_read|cta_click|contact_email_click|form_start|form_step|form_submit|booking_started|meeting_booked)$"
               }
             ]
           }
@@ -224,6 +377,27 @@
             "type": "TEMPLATE",
             "key": "tagId",
             "value": "{{GA4 ID}}"
+          },
+          {
+            "type": "LIST",
+            "key": "configSettingsTable",
+            "list": [
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "send_page_view"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "false"
+                  }
+                ]
+              }
+            ]
           }
         ],
         "firingTriggerId": [
@@ -255,12 +429,12 @@
                   {
                     "type": "TEMPLATE",
                     "key": "parameter",
-                    "value": "lead_type"
+                    "value": "page_type"
                   },
                   {
                     "type": "TEMPLATE",
                     "key": "parameterValue",
-                    "value": "{{DLV - lead_type}}"
+                    "value": "{{DLV - page_type}}"
                   }
                 ]
               },
@@ -270,12 +444,12 @@
                   {
                     "type": "TEMPLATE",
                     "key": "parameter",
-                    "value": "cta_location"
+                    "value": "page_path"
                   },
                   {
                     "type": "TEMPLATE",
                     "key": "parameterValue",
-                    "value": "{{DLV - cta_location}}"
+                    "value": "{{DLV - page_path}}"
                   }
                 ]
               },
@@ -285,12 +459,12 @@
                   {
                     "type": "TEMPLATE",
                     "key": "parameter",
-                    "value": "form_path"
+                    "value": "service_slug"
                   },
                   {
                     "type": "TEMPLATE",
                     "key": "parameterValue",
-                    "value": "{{DLV - form_path}}"
+                    "value": "{{DLV - service_slug}}"
                   }
                 ]
               },
@@ -300,12 +474,12 @@
                   {
                     "type": "TEMPLATE",
                     "key": "parameter",
-                    "value": "budget_range"
+                    "value": "service_tier"
                   },
                   {
                     "type": "TEMPLATE",
                     "key": "parameterValue",
-                    "value": "{{DLV - budget_range}}"
+                    "value": "{{DLV - service_tier}}"
                   }
                 ]
               },
@@ -315,12 +489,162 @@
                   {
                     "type": "TEMPLATE",
                     "key": "parameter",
-                    "value": "currency"
+                    "value": "case_slug"
                   },
                   {
                     "type": "TEMPLATE",
                     "key": "parameterValue",
-                    "value": "{{DLV - currency}}"
+                    "value": "{{DLV - case_slug}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "related_service"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - related_service}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "article_slug"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - article_slug}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "cluster"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - cluster}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "percent"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - percent}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "cta_id"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - cta_id}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "cta_text"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - cta_text}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "location"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - location}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "target"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - target}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "form_id"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - form_id}}"
+                  }
+                ]
+              },
+              {
+                "type": "MAP",
+                "map": [
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameter",
+                    "value": "segment"
+                  },
+                  {
+                    "type": "TEMPLATE",
+                    "key": "parameterValue",
+                    "value": "{{DLV - segment}}"
                   }
                 ]
               },
@@ -345,12 +669,12 @@
                   {
                     "type": "TEMPLATE",
                     "key": "parameter",
-                    "value": "slug"
+                    "value": "budget_band"
                   },
                   {
                     "type": "TEMPLATE",
                     "key": "parameterValue",
-                    "value": "{{DLV - slug}}"
+                    "value": "{{DLV - budget_band}}"
                   }
                 ]
               },
@@ -360,12 +684,12 @@
                   {
                     "type": "TEMPLATE",
                     "key": "parameter",
-                    "value": "platform"
+                    "value": "service"
                   },
                   {
                     "type": "TEMPLATE",
                     "key": "parameterValue",
-                    "value": "{{DLV - platform}}"
+                    "value": "{{DLV - service}}"
                   }
                 ]
               },
@@ -375,27 +699,12 @@
                   {
                     "type": "TEMPLATE",
                     "key": "parameter",
-                    "value": "network"
+                    "value": "event_type"
                   },
                   {
                     "type": "TEMPLATE",
                     "key": "parameterValue",
-                    "value": "{{DLV - network}}"
-                  }
-                ]
-              },
-              {
-                "type": "MAP",
-                "map": [
-                  {
-                    "type": "TEMPLATE",
-                    "key": "parameter",
-                    "value": "page"
-                  },
-                  {
-                    "type": "TEMPLATE",
-                    "key": "parameterValue",
-                    "value": "{{DLV - page}}"
+                    "value": "{{DLV - event_type}}"
                   }
                 ]
               }

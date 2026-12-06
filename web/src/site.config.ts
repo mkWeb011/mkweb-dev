@@ -1,114 +1,123 @@
 /**
- * site.config.ts — the ONE file with contact data, links, availability,
- * prices and tracking IDs. Every component reads from here.
- * Change a price or a link here and the whole site (and the JSON-LD) follows.
+ * site.config.ts — build-time defaults for everything site-wide.
  *
- * Values marked FOUNDER_TODO are placeholders until Marko sets them.
+ * Since v1.7.0 the same values can be edited in Sanity (document
+ * "Site settings"). lib/settings.ts merges Sanity over these defaults, so
+ * the site still builds — with these values — when Sanity is empty or
+ * unreachable.
+ *
+ * Prices are NOT public (owner decision, 6 Dec 2026): quotes are fixed per
+ * scope and the rate card is shared after a call. Nothing in here may
+ * render a price.
+ *
+ * Values marked FOUNDER_TODO are waiting for Marko.
  */
 
 export type Availability = 'available' | 'limited' | 'booked';
 
-export interface Offer {
-  id: 'test-task' | 'retainer' | 'health-check' | 'care-plan';
-  name: string;
-  forWho: string;
-  /** Shown as "from $150", "$30/h", "from €300/mo". */
-  priceLabel: string;
-  /** For JSON-LD (schema.org Offer). */
-  price: number;
-  currency: 'USD' | 'EUR';
-  unit?: 'HOUR' | 'MONTH';
-  includes: string[];
-  cta: { label: string; href: string };
+export interface PartnerPromise {
+  id: string;
+  title: string;
+  text: string;
 }
 
-const BOOKING_URL = process.env.NEXT_PUBLIC_BOOKING_URL ?? ''; // FOUNDER_TODO: Cal.com 20-min event
+export interface ProcessStep {
+  title: string;
+  text: string;
+  /** Shown as a small label, e.g. "within 1 working day". */
+  responseTime?: string;
+}
 
-export const siteConfig = {
-  name: 'Marko Kostić',
-  roleLine: 'Senior WordPress & WooCommerce engineer',
-  jobTitle: 'Senior Web Engineer',
-  location: 'Belgrade, Serbia (CET)',
+export interface SocialProfile {
+  network: 'linkedin' | 'github' | 'upwork' | 'clutch' | 'goodfirms' | 'wordpress';
+  url: string;
+}
+
+export interface LegalEntity {
+  /** Legal name of the business, or the person's name while there is no company. */
+  name: string;
+  address: string;
+  registration: string;
+  vat: string;
+}
+
+export interface SiteSettings {
+  contactEmail: string;
+  /** Cal.com links. Empty = no calendar yet: call buttons become "Send a project brief". */
+  bookingUrlIntro: string;
+  bookingUrlPartner: string;
+  workingHoursText: string;
+  availability: Availability;
+  /** Optional banner. Hidden after `expiresAt` (ISO date). */
+  availabilityBanner: { text: string; expiresAt: string } | null;
+  socialProfiles: SocialProfile[];
+  legalEntity: LegalEntity;
+  promises: PartnerPromise[];
+  processSteps: ProcessStep[];
+}
+
+export const brand = {
+  /** The brand woven through titles, schema and footer. */
+  name: 'mkweb-dev',
+  person: 'Marko Kostić',
+  line: 'Senior WordPress & headless engineering',
+  descriptor: 'Technical development partner',
+  location: 'Belgrade, Serbia',
   timeZone: 'Europe/Belgrade',
   url: (process.env.NEXT_PUBLIC_SITE_URL ?? 'https://mkweb-dev.com').replace(/\/$/, ''),
+} as const;
 
-  email: 'marko@mkweb-dev.com',
-  linkedin: 'https://www.linkedin.com/in/mkweb/',
-  github: '', // FOUNDER_TODO: GitHub profile URL
-  upwork: '', // FOUNDER_TODO: Upwork profile URL
+/**
+ * Defaults for the Sanity "Site settings" document.
+ * Only promises Marko confirmed on 6 Dec 2026 are listed (no DPA/SCC claim yet).
+ */
+export const defaultSettings: SiteSettings = {
+  contactEmail: 'marko@mkweb-dev.com',
+  bookingUrlIntro: process.env.NEXT_PUBLIC_BOOKING_URL ?? '', // FOUNDER_TODO: Cal.com "20-min intro"
+  bookingUrlPartner: process.env.NEXT_PUBLIC_BOOKING_URL_PARTNER ?? '', // FOUNDER_TODO: Cal.com "20-min partner call"
+  workingHoursText: 'Belgrade, CET · overlaps UK/EU all day and US East mornings',
+  availability: 'limited',
+  availabilityBanner: { text: 'Taking 2 new clients for January', expiresAt: '2027-01-31' },
+  socialProfiles: [
+    { network: 'linkedin', url: 'https://www.linkedin.com/in/mkweb/' },
+    // FOUNDER_TODO: GitHub, Upwork, Clutch, GoodFirms profile URLs
+  ],
+  legalEntity: {
+    name: 'Marko Kostić',
+    address: '', // FOUNDER_TODO: postal address (GDPR controller identity)
+    registration: '',
+    vat: '',
+  },
+  promises: [
+    { id: 'nda', title: 'NDA before details', text: 'I sign your NDA before you share anything about the project or your client.' },
+    { id: 'no-contact', title: 'No contact with your client', text: 'Your client never hears from me unless you ask me to join a call — under your brand.' },
+    { id: 'ownership', title: 'Code and logins are yours', text: 'Everything I build and every access I get belongs to you or your client. Handed back at the end.' },
+    { id: 'staging', title: 'Staging first, in your tools', text: 'I work on staging and in your Git, Slack, Teams or ClickUp. Production only when you approve.' },
+    { id: 'quote', title: 'Written quote in 1 working day', text: 'Send a brief and you get a fixed, written scope and price within one working day.' },
+    { id: 'warranty', title: '30 days of fixes', text: 'Bugs in my code found within 30 days of handover are fixed at no cost.' },
+  ],
+  processSteps: [
+    { title: 'Brief', text: 'You send the brief or we talk for 20 minutes. NDA first if you need one.', responseTime: 'reply within 4 working hours' },
+    { title: 'Written scope and fixed price', text: 'What is in, what is out, deliverables, timeline and price — in writing.', responseTime: 'within 1 working day' },
+    { title: 'Build on staging', text: 'Work happens in your repository and on staging. Short written updates, in your channel.', responseTime: 'updates at least weekly' },
+    { title: 'Review and handover', text: 'You review on staging. Handover notes, credentials list and a short video walkthrough.' },
+    { title: 'Warranty, then optional care', text: '30 days of fixes on my code. After that, a monthly capacity block or maintenance if you want one.' },
+  ],
+};
 
-  /** Empty until Cal.com is set: booking buttons then fall back to the brief form. */
-  bookingUrl: BOOKING_URL,
-  bookingLabel: 'Book a 20-min intro',
-  responseHours: 4,
-
-  availability: 'limited' as Availability,
-  availabilityText: {
-    available: 'Available for new work',
-    limited: 'Taking 2 new clients for January',
-    booked: 'Fully booked — join the waitlist',
-  } satisfies Record<Availability, string>,
-
-  /** Company line in the footer (legal name of the business). */
-  companyName: '', // FOUNDER_TODO: legal company name
-
-  defaultCurrency: 'EUR' as const,
-
-  offers: [
-    {
-      id: 'test-task',
-      name: 'Paid test task',
-      forWho: 'Agencies trying me out',
-      priceLabel: 'from $150',
-      price: 150,
-      currency: 'USD',
-      includes: ['One real ticket from your backlog', '1–2 days, delivered to your Git or staging', 'A short written handover'],
-      cta: { label: 'Book a 20-min intro', href: '#book' },
-    },
-    {
-      id: 'retainer',
-      name: 'Overflow retainer',
-      forWho: 'Agencies with more WordPress work than people',
-      priceLabel: '$30/h, billed monthly',
-      price: 30,
-      currency: 'USD',
-      unit: 'HOUR',
-      includes: ['Reserved monthly hours', 'Your Slack and your Git, staging first', 'Monthly summary of what shipped'],
-      cta: { label: 'How it works', href: '/for-agencies/' },
-    },
-    {
-      id: 'health-check',
-      name: 'WooCommerce Health Check',
-      forWho: 'Stores with a visible technical problem',
-      priceLabel: 'from €250',
-      price: 250,
-      currency: 'EUR',
-      includes: ['Speed, checkout, plugins and tracking reviewed', '10–15 min video walkthrough', 'Prioritised fix list with effort estimates'],
-      cta: { label: 'See what I check', href: '/woocommerce-health-check/' },
-    },
-    {
-      id: 'care-plan',
-      name: 'Care plan',
-      forWho: 'Stores and small businesses',
-      priceLabel: 'from €300/mo',
-      price: 300,
-      currency: 'EUR',
-      unit: 'MONTH',
-      includes: ['Updates tested on staging first', 'Backups and uptime monitoring', 'Small fixes included every month'],
-      cta: { label: 'Send a brief', href: '/#start' },
-    },
-  ] satisfies Offer[],
-
-  /** Tracking. Empty = that script is not loaded at all. */
+/** Tracking and form keys (build-time env; not editable in Sanity). */
+export const tracking = {
   gtmId: process.env.NEXT_PUBLIC_GTM_ID ?? '', // FOUNDER_TODO: GTM-XXXXXXX
-  cfBeaconToken: process.env.NEXT_PUBLIC_CF_BEACON_TOKEN ?? '', // FOUNDER_TODO: Cloudflare Web Analytics token
-  /** Public Turnstile key; the test key always passes. */
+  cfBeaconToken: process.env.NEXT_PUBLIC_CF_BEACON_TOKEN ?? '', // FOUNDER_TODO
+  clarityId: process.env.NEXT_PUBLIC_CLARITY_ID ?? '', // optional: Microsoft Clarity project ID
+  /** Public Turnstile key; Cloudflare's test key always passes. */
   turnstileSiteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '1x00000000000000000000AA',
   /** Default true (indexable). Set NEXT_PUBLIC_ALLOW_INDEXING=false on previews. */
   allowIndexing: process.env.NEXT_PUBLIC_ALLOW_INDEXING !== 'false',
 } as const;
 
-/** Where a "book a call" button goes: the booking tool, or the brief form until it exists. */
-export function bookingHref(): string {
-  return siteConfig.bookingUrl || '/#start';
-}
+export const availabilityText: Record<Availability, string> = {
+  available: 'Available for new work',
+  limited: 'Limited availability',
+  booked: 'Fully booked — join the waitlist',
+};

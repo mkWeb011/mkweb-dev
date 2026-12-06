@@ -12,8 +12,8 @@ import { gsap, ScrollTrigger, SplitText, useGSAP, MQ } from '@/lib/gsap';
  *  - all motion timing lives in one file (one easing language),
  *  - with JS disabled or reduced motion, everything is simply visible.
  *
- * It renders nothing. useGSAP reverts every tween, ScrollTrigger and
- * SplitText created here when the page unmounts.
+ * It renders only the scroll-progress bar. useGSAP reverts every tween,
+ * ScrollTrigger and SplitText created here when the page unmounts.
  */
 export function SiteMotion() {
   useGSAP(() => {
@@ -32,18 +32,41 @@ export function SiteMotion() {
         tl.from(lines, { yPercent: 105, duration: 1.4, stagger: 0.08 }, 0);
       }
       tl.fromTo('.hero-role', { opacity: 0, y: 14 }, { opacity: 1, y: 0 }, 0.5)
-        .fromTo('.hero-sub, .hero-ctas, .hero-proof', { opacity: 0, y: 24 }, { opacity: 1, y: 0, stagger: 0.08 }, 0.7);
-      // The portrait is the LCP image: it is never hidden, only drifts on scroll.
-      gsap.to('.hero-portrait img', {
-        yPercent: -6,
+        .fromTo('.hero-sub, .hero-ctas, .hero-proof', { opacity: 0, y: 24 }, { opacity: 1, y: 0, stagger: 0.08 }, 0.7)
+        // Once the hero has settled, a single light sweep over the main CTA.
+        .call(() => document.querySelector('.hero .btn-primary')?.classList.add('is-shine'), [], 1.6);
+
+      // The scroll cue has done its job as soon as the visitor starts scrolling.
+      gsap.to('.scroll-cue', {
+        autoAlpha: 0,
         ease: 'none',
-        scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: true },
+        scrollTrigger: { start: 0, end: 160, scrub: true },
       });
 
-      /* ---------- Section heads: heading lines rise from a mask ---------- */
+      /* ---------- Scroll progress bar ---------- */
+      gsap.to('.scroll-progress', {
+        scaleX: 1,
+        ease: 'none',
+        scrollTrigger: { start: 0, end: 'max', scrub: 0.3 },
+      });
+
+      /* ---------- Section focus: each section settles in as it arrives ----------
+         Scrubbed to the scroll position, only on the way in: a section is fully
+         clear by the time its top reaches the middle of the screen, and never
+         fades while it is being read. */
+      gsap.utils.toArray<HTMLElement>('#main > section:not(.hero)').forEach((section) => {
+        gsap.fromTo(
+          section,
+          { opacity: 0.45, y: 28 },
+          { opacity: 1, y: 0, ease: 'none', scrollTrigger: { trigger: section, start: 'top 95%', end: 'top 55%', scrub: 0.6 } },
+        );
+      });
+
+      /* ---------- Section heads: heading lines rise, hairline draws in ---------- */
       gsap.utils.toArray<HTMLElement>('[data-reveal="head"]').forEach((head) => {
         const h2 = head.querySelector('h2');
         const t = gsap.timeline({ scrollTrigger: { trigger: head, start: 'top 85%' } });
+        t.fromTo(head, { '--line-p': 0 }, { '--line-p': 1, duration: 1.6, ease: 'expo.inOut' }, 0);
         if (h2) {
           const lines = SplitText.create(h2, { type: 'lines', mask: 'lines' }).lines;
           t.from(lines, { yPercent: 100, stagger: 0.08, duration: 1.3 }, 0);
@@ -74,6 +97,14 @@ export function SiteMotion() {
         });
       }
 
+      /* ---------- Portrait: unmasks from below, the photo settles in ---------- */
+      gsap.utils.toArray<HTMLElement>('[data-reveal="portrait"]').forEach((fig) => {
+        const t = gsap.timeline({ scrollTrigger: { trigger: fig, start: 'top 82%' } });
+        t.from(fig.querySelector('.portrait-frame'), { clipPath: 'inset(100% 0 0 0)', duration: 1.5, ease: 'expo.inOut' }, 0)
+          .from(fig.querySelector('.portrait-frame img'), { scale: 1.18, duration: 1.8 }, 0)
+          .from(fig.querySelectorAll('.portrait-cap > *'), { opacity: 0, y: 10, stagger: 0.08, duration: 0.9 }, 0.9);
+      });
+
       /* ---------- Blog cards ---------- */
       gsap.utils.toArray<HTMLElement>('.post').forEach((post) => {
         gsap.from(post.querySelector('.post-vis'), {
@@ -84,7 +115,45 @@ export function SiteMotion() {
         });
       });
 
-      return () => root.classList.remove('has-motion');
+      /* ---------- Final CTA: one light sweep when it comes into view ---------- */
+      const finalCta = document.querySelector('.final-cta .btn-primary');
+      if (finalCta) {
+        ScrollTrigger.create({
+          trigger: '.final-cta',
+          start: 'top 70%',
+          once: true,
+          onEnter: () => finalCta.classList.add('is-shine'),
+        });
+      }
+
+      return () => {
+        root.classList.remove('has-motion');
+        document.querySelectorAll('.is-shine').forEach((el) => el.classList.remove('is-shine'));
+      };
+    });
+
+    /* ---------- Magnetic CTAs: a few px toward the cursor (mouse only) ---------- */
+    mm.add(MQ.finePointer, () => {
+      const offs = gsap.utils.toArray<HTMLElement>('.hero-ctas .btn').map((btn) => {
+        const xTo = gsap.quickTo(btn, 'x', { duration: 0.6, ease: 'expo.out' });
+        const yTo = gsap.quickTo(btn, 'y', { duration: 0.6, ease: 'expo.out' });
+        const move = (e: PointerEvent) => {
+          const r = btn.getBoundingClientRect();
+          xTo((e.clientX - (r.left + r.width / 2)) * 0.12);
+          yTo((e.clientY - (r.top + r.height / 2)) * 0.25);
+        };
+        const leave = () => {
+          xTo(0);
+          yTo(0);
+        };
+        btn.addEventListener('pointermove', move);
+        btn.addEventListener('pointerleave', leave);
+        return () => {
+          btn.removeEventListener('pointermove', move);
+          btn.removeEventListener('pointerleave', leave);
+        };
+      });
+      return () => offs.forEach((off) => off());
     });
 
     // Web fonts change text width → re-measure split lines and pin distances.
@@ -95,5 +164,5 @@ export function SiteMotion() {
     root.classList.remove('motion-pending');
   });
 
-  return null;
+  return <div className="scroll-progress" aria-hidden="true" />;
 }

@@ -2,12 +2,12 @@ import Link from 'next/link';
 import { buyers } from '@/content/home';
 import { SectionHead } from '@/components/ui/SectionHead';
 
-/** Job: route the two buyer types to the page made for them. */
+/** Job: route each of the three audiences to the page written for them. */
 export function WhoIHelp() {
   return (
     <section className="who wrap" id="who" aria-labelledby="who-h">
-      <SectionHead index="01 / Who I help" title="Two kinds of" accent="clients" aside="Pick the one that's you" id="who-h" />
-      <div className="who-grid">
+      <SectionHead index="01 / Who I work with" title="Three kinds of" accent="clients" aside="Pick the one that's you" id="who-h" />
+      <div className="who-grid who-grid-3">
         {buyers.map((buyer, i) => (
           <Link key={buyer.id} className="who-card" href={buyer.href}>
             <span className="mono muted">0{i + 1}</span>
@@ -19,9 +19,6 @@ export function WhoIHelp() {
           </Link>
         ))}
       </div>
-      <p className="who-else">
-        Something else? <Link href="/#start">Send a brief →</Link>
-      </p>
     </section>
   );
 }

@@ -1,14 +1,28 @@
-# Marko Kostić — Senior WordPress & WooCommerce engineer
+# mkweb-dev
 
-> Independent senior web engineer in Belgrade, Serbia (CET). White-label WordPress and WooCommerce engineering for agencies (UK and US East Coast) and technical work for growing WooCommerce stores. 9+ years, since 2017.
+> mkweb-dev — senior WordPress & headless engineering. Marko Kostić, an independent senior web engineer
+> in Belgrade, Serbia (CET). Builds, migrations and the pipeline behind them for agencies and growing
+> businesses; white-label for agencies. Nine years of WordPress, WooCommerce and custom builds, three
+> of them inside a Washington, DC agency team. No prices are published; projects get a fixed written
+> quote within one working day.
 
-## Offers
+## Services
+- [White-label WordPress development for agencies](https://mkweb-dev.com/white-label-wordpress-development/)
+- [Custom WordPress development](https://mkweb-dev.com/wordpress-development/)
+- [WooCommerce development](https://mkweb-dev.com/woocommerce-development/)
+- [Headless & custom builds (Next.js, Sanity)](https://mkweb-dev.com/headless-development/)
+- [WordPress migrations](https://mkweb-dev.com/wordpress-migration/): [Drupal → WordPress](https://mkweb-dev.com/drupal-to-wordpress/), [Wix → WordPress](https://mkweb-dev.com/wix-to-wordpress/)
+- [Technical audit: performance, accessibility, code](https://mkweb-dev.com/technical-audit/)
+- [Maintenance & support](https://mkweb-dev.com/maintenance/)
+- [Integrations & automation](https://mkweb-dev.com/integrations-automation/)
+- [Technical SEO & AI-search readiness](https://mkweb-dev.com/technical-seo/)
 
-- [For agencies](https://mkweb-dev.com/for-agencies/): paid test task from $150, overflow retainer at $30/h billed monthly, NDA and white-label by default.
-- [WooCommerce Health Check](https://mkweb-dev.com/woocommerce-health-check/): speed, checkout, plugins, tracking — report, video and prioritised fix list from €250.
-- Care plan for stores and small businesses from €300/month.
-
-## Proof
-
+## About and process
+- [About Marko Kostić](https://mkweb-dev.com/about/)
+- [How working together looks](https://mkweb-dev.com/process/)
 - [Case studies](https://mkweb-dev.com/work/)
-- [Writing](https://mkweb-dev.com/blog/)
+- [Book a call or send a brief](https://mkweb-dev.com/book/)
+
+## Contact
+- Email: marko@mkweb-dev.com
+- LinkedIn: https://www.linkedin.com/in/mkweb/

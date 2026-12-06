@@ -2,17 +2,22 @@ import type { InquiryStep, InquiryValues } from '@/lib/inquiry';
 
 /**
  * The "Start a project" questionnaire — content only, no logic.
- * Two paths after step 0:
- *   agency   → 2 short steps (white-label work)
- *   business → 4 steps (stores, SMB)
+ * Three paths after step 0 (research section 57):
+ *   agency  → need, platform, budget, timeline, white-label? → contact
+ *   store   → need, budget, urgency → contact
+ *   company → need, current platform, budget, timeline → contact
+ * Every path ends with "How did you find me?" (attribution the analytics
+ * cannot see, e.g. AI assistants).
  * The browser form AND the Cloudflare Worker read this file, so client and
  * server validation can never drift apart.
  */
 export const INQUIRY_FORM_NAME = 'project-inquiry';
 
-export const AGENCY = 'An agency (white-label work)';
-export const BUSINESS = 'A business / store owner';
+export const AGENCY = 'An agency';
+export const STORE = 'A store owner';
+export const COMPANY = 'A company or organisation';
 
+/** Research section 57 — one form, the first question routes. */
 export const audienceStep: InquiryStep = {
   id: 'who',
   label: 'You are',
@@ -22,15 +27,54 @@ export const audienceStep: InquiryStep = {
     {
       name: 'audience',
       kind: 'single',
-      label: 'I am…',
+      label: 'I’m…',
       required: true,
       options: [
-        { value: AGENCY, note: 'Overflow, maintenance, SEO implementation' },
-        { value: BUSINESS, note: 'A website or WooCommerce store of my own' },
+        { value: AGENCY, note: 'White-label, overflow, ongoing capacity' },
+        { value: STORE, note: 'A WooCommerce store of my own' },
+        { value: COMPANY, note: 'A new site, a migration or an integration' },
       ],
     },
   ],
 };
+
+/** Budget bands in USD (research section 43). A range, not a commitment. */
+const BUDGET_BANDS = [{ value: 'Under $1.5k' }, { value: '$1.5k–$5k' }, { value: '$5k–$10k' }, { value: '$10k+' }, { value: 'Not sure' }];
+const BUDGET_HINT = 'A range helps me suggest the right scope — not a commitment.';
+
+const HOW_FOUND = {
+  name: 'howFound',
+  kind: 'single' as const,
+  label: 'How did you find me?',
+  options: [
+    { value: 'Google or another search engine' },
+    { value: 'An AI assistant (ChatGPT / Perplexity / Gemini)' },
+    { value: 'LinkedIn' },
+    { value: 'Upwork' },
+    { value: 'A referral' },
+    { value: 'Other' },
+  ],
+};
+
+const contactStep = (id: string, company: string, site: string, siteRequired: boolean): InquiryStep => ({
+  id,
+  label: 'Contact',
+  title: 'About',
+  accent: 'you',
+  fields: [
+    { name: 'name', kind: 'text', label: 'Your name', required: true, autoComplete: 'name' },
+    { name: 'email', kind: 'email', label: 'Business email', required: true, autoComplete: 'email' },
+    { name: 'company', kind: 'text', label: company, required: true, autoComplete: 'organization' },
+    { name: 'currentSite', kind: 'url', label: site, required: siteRequired, autoComplete: 'url' },
+    {
+      name: 'message',
+      kind: 'textarea',
+      label: 'Details (optional)',
+      placeholder: 'Stack, links, deadlines — anything that helps me quote',
+    },
+    HOW_FOUND,
+  ],
+});
 
 export const agencySteps: InquiryStep[] = [
   {
@@ -45,167 +89,132 @@ export const agencySteps: InquiryStep[] = [
         label: 'What do you need?',
         hint: 'Pick everything that applies.',
         required: true,
-        options: [
-          { value: 'Overflow capacity' },
-          { value: 'One project' },
-          { value: 'Maintenance for client sites' },
-          { value: 'Technical SEO implementation' },
-          { value: 'Drupal legacy / migration' },
-          { value: 'Not sure' },
-        ],
+        options: [{ value: 'Overflow' }, { value: 'One project' }, { value: 'Ongoing capacity' }, { value: 'Maintenance' }],
       },
       {
-        name: 'monthlyHours',
+        name: 'platform',
         kind: 'single',
-        label: 'Monthly hours (if you need capacity)',
-        options: [{ value: '<10' }, { value: '10–20' }, { value: '20–40' }, { value: '40+' }, { value: 'Not sure' }],
+        label: 'Platform',
+        required: true,
+        options: [{ value: 'WordPress' }, { value: 'WooCommerce' }, { value: 'Headless' }, { value: 'Other' }],
       },
       {
-        name: 'start',
+        name: 'budget',
         kind: 'single',
-        label: 'Start',
+        label: 'Budget (USD)',
+        hint: 'Monthly capacity, or a range per project.',
+        required: true,
+        options: [{ value: 'Monthly capacity' }, ...BUDGET_BANDS],
+      },
+      {
+        name: 'timeline',
+        kind: 'single',
+        label: 'Timeline',
         required: true,
         options: [{ value: 'ASAP' }, { value: 'In 2–4 weeks' }, { value: 'Next quarter' }],
       },
-    ],
-  },
-  {
-    id: 'agency-you',
-    label: 'Contact',
-    title: 'About the',
-    accent: 'agency',
-    fields: [
-      { name: 'name', kind: 'text', label: 'Your name', required: true, autoComplete: 'name' },
-      { name: 'email', kind: 'email', label: 'Work email', required: true, autoComplete: 'email' },
-      { name: 'company', kind: 'text', label: 'Agency name', required: true, autoComplete: 'organization' },
-      { name: 'currentSite', kind: 'url', label: 'Website', autoComplete: 'url' },
       {
-        name: 'message',
-        kind: 'textarea',
-        label: 'Short message',
-        placeholder: 'Stack, typical tickets, how you work today',
+        name: 'whiteLabel',
+        kind: 'single',
+        label: 'White-label needed?',
         required: true,
+        options: [{ value: 'Yes — under our brand' }, { value: 'No' }, { value: 'Not sure' }],
       },
     ],
   },
+  contactStep('agency-you', 'Agency name', 'Agency website', true),
 ];
 
-export const businessSteps: InquiryStep[] = [
+export const storeSteps: InquiryStep[] = [
   {
-    id: 'scope',
-    label: 'Scope',
-    title: 'What are we',
-    accent: 'building?',
+    id: 'store-need',
+    label: 'Need',
+    title: 'What does the',
+    accent: 'store need?',
     fields: [
       {
-        name: 'services',
+        name: 'needs',
         kind: 'multi',
         label: 'What do you need?',
         hint: 'Pick everything that applies.',
         required: true,
         options: [
-          { value: 'WooCommerce health check', note: 'Speed, checkout, plugins — a prioritised fix list' },
-          { value: 'Ongoing care plan', note: 'Updates, backups, monitoring, small fixes' },
-          { value: 'New website', note: 'From brief or Figma to launch' },
-          { value: 'Redesign', note: 'Keep content, rebuild the experience' },
-          { value: 'Migration', note: 'Wix, Drupal, WordPress, Webflow…' },
-          { value: 'E-commerce', note: 'WooCommerce features and integrations' },
-          { value: 'SEO & performance', note: 'Core Web Vitals, technical SEO' },
-          { value: 'Headless / Next.js', note: 'CMS behind a fast frontend' },
+          { value: 'Fix', note: 'Something is broken or wrong' },
+          { value: 'New feature' },
+          { value: 'Performance' },
+          { value: 'Accessibility' },
+          { value: 'Maintenance' },
         ],
+      },
+      { name: 'budget', kind: 'single', label: 'Budget (USD)', hint: BUDGET_HINT, required: true, options: BUDGET_BANDS },
+      {
+        name: 'urgency',
+        kind: 'single',
+        label: 'How urgent?',
+        required: true,
+        options: [{ value: 'This week' }, { value: 'This month' }, { value: 'Later' }],
       },
     ],
   },
+  contactStep('store-you', 'Store or company name', 'Store URL', true),
+];
+
+export const companySteps: InquiryStep[] = [
   {
-    id: 'shape',
-    label: 'Shape',
-    title: 'The',
-    accent: 'shape of it',
+    id: 'company-need',
+    label: 'Need',
+    title: 'What are we',
+    accent: 'building?',
     fields: [
+      {
+        name: 'needs',
+        kind: 'multi',
+        label: 'What do you need?',
+        hint: 'Pick everything that applies.',
+        required: true,
+        options: [{ value: 'New site' }, { value: 'Migration' }, { value: 'Integration' }, { value: 'Other' }],
+      },
       {
         name: 'platform',
         kind: 'single',
-        label: 'Platform or CMS',
+        label: 'Current platform',
         required: true,
-        options: [
-          { value: 'WordPress' },
-          { value: 'WooCommerce' },
-          { value: 'Webflow' },
-          { value: 'Headless CMS + Next.js' },
-          { value: 'Not sure — recommend one' },
-        ],
+        options: [{ value: 'WordPress' }, { value: 'Wix' }, { value: 'Drupal' }, { value: 'Webflow' }, { value: 'Other' }, { value: 'None yet' }],
       },
-      {
-        name: 'pages',
-        kind: 'single',
-        label: 'Roughly how many pages?',
-        required: true,
-        options: [{ value: '1–5' }, { value: '6–15' }, { value: '16–40' }, { value: '40+' }, { value: 'Not sure' }],
-      },
-      { name: 'currentSite', kind: 'url', label: 'Current website', autoComplete: 'url' },
-    ],
-  },
-  {
-    id: 'budget',
-    label: 'Budget',
-    title: 'Budget &',
-    accent: 'timing',
-    fields: [
-      {
-        name: 'currency',
-        kind: 'single',
-        label: 'Currency',
-        options: [{ value: 'EUR' }, { value: 'USD' }, { value: 'GBP' }],
-      },
-      {
-        name: 'budget',
-        kind: 'single',
-        label: 'Budget range',
-        hint: 'A range helps me suggest the right scope — not a commitment.',
-        required: true,
-        options: [{ value: 'Under 1k' }, { value: '1k–3k' }, { value: '3k–8k' }, { value: '8k+' }, { value: 'Not sure yet' }],
-      },
+      { name: 'budget', kind: 'single', label: 'Budget (USD)', hint: BUDGET_HINT, required: true, options: BUDGET_BANDS },
       {
         name: 'timeline',
         kind: 'single',
-        label: 'Ideal start',
+        label: 'Timeline',
         required: true,
         options: [{ value: 'As soon as possible' }, { value: 'In 1–3 months' }, { value: 'In 3+ months' }, { value: 'Flexible' }],
       },
     ],
   },
-  {
-    id: 'you',
-    label: 'You',
-    title: 'About',
-    accent: 'you',
-    fields: [
-      { name: 'name', kind: 'text', label: 'Your name', required: true, autoComplete: 'name' },
-      { name: 'email', kind: 'email', label: 'Email', required: true, autoComplete: 'email' },
-      { name: 'company', kind: 'text', label: 'Company', autoComplete: 'organization' },
-      {
-        name: 'message',
-        kind: 'textarea',
-        label: 'Tell me about the project',
-        hint: 'Goals, what exists today, what is not working.',
-        required: true,
-      },
-    ],
-  },
+  contactStep('company-you', 'Company or organisation', 'Current website', false),
 ];
 
-/** Every step of both paths — used to create empty values for all fields. */
-export const allInquirySteps: InquiryStep[] = [audienceStep, ...agencySteps, ...businessSteps];
+/** Every step of every path — used to create empty values for all fields. */
+export const allInquirySteps: InquiryStep[] = [audienceStep, ...agencySteps, ...storeSteps, ...companySteps];
 
-/** 'agency' | 'business' from the answer to step 0 (business until chosen). */
-export function audienceOf(values: InquiryValues): 'agency' | 'business' {
-  return values.audience === AGENCY ? 'agency' : 'business';
+export type Segment = 'agency' | 'store' | 'company';
+
+/** The segment from the answer to step 0 (company until chosen). */
+export function audienceOf(values: InquiryValues): Segment {
+  if (values.audience === AGENCY) return 'agency';
+  if (values.audience === STORE) return 'store';
+  return 'company';
 }
+
+const PATHS: Record<Segment, InquiryStep[]> = { agency: agencySteps, store: storeSteps, company: companySteps };
 
 /** The steps this visitor walks through, step 0 included. */
 export function stepsFor(values: InquiryValues): InquiryStep[] {
-  return [audienceStep, ...(audienceOf(values) === 'agency' ? agencySteps : businessSteps)];
+  return [audienceStep, ...PATHS[audienceOf(values)]];
 }
 
-/** Back-compat for code that expects one list (no-JS form = business path). */
+/** The answer to step 0 for a segment (used to pre-select from ?type=). */
+export const AUDIENCE_VALUE: Record<Segment, string> = { agency: AGENCY, store: STORE, company: COMPANY };
+
+/** Back-compat for code that expects one list (no-JS form = company path). */
 export const inquirySteps: InquiryStep[] = stepsFor({});

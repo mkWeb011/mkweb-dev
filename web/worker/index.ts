@@ -4,7 +4,8 @@
  * The site itself is the static export in `out/`, served by Cloudflare as
  * static assets (free, unlimited). This Worker runs ONLY for /api/* —
  * see `assets.run_worker_first` in wrangler.jsonc — and has one job:
- * receive the "Start a project" brief and email it via Resend.
+ * receive the project brief, email it via Resend and (optionally) create a
+ * contact + deal in HubSpot.
  *
  *   POST /api/inquiry
  *     Accept: application/json  → { ok: true } | { ok: false, errors }        (fetch from StartProject)
@@ -13,8 +14,14 @@
  * Protection: honeypot field + Cloudflare Turnstile (verified here when the
  * TURNSTILE_SECRET_KEY secret is set) + server-side validation.
  * Personal data is never written to logs.
+ *
+ * Order of side effects: the email is required (no email = error for the
+ * visitor, so they can use the mailto fallback). HubSpot runs after a sent
+ * email and is best-effort: a CRM outage must never lose a lead that has
+ * already reached the inbox.
  */
-import { INQUIRY_FORM_NAME, audienceOf, audienceStep, stepsFor } from '../src/content/inquiry';
+import { INQUIRY_FORM_NAME, audienceOf, audienceStep, stepsFor, type Segment } from '../src/content/inquiry';
+import { defaultSettings } from '../src/site.config';
 import {
   firstInvalidStep,
   parseAttribution,
@@ -37,7 +44,20 @@ export interface Env {
   INQUIRY_FROM: string;
   /** Secret: Turnstile secret key. Unset → Turnstile is not checked (local dev). */
   TURNSTILE_SECRET_KEY?: string;
+  /** Secret: HubSpot private-app token (scopes: crm.objects.contacts.write, crm.objects.deals.write). Unset → no CRM. */
+  HUBSPOT_TOKEN?: string;
+  /** Deal stage id for new briefs. Default: first stage of HubSpot's default pipeline. */
+  HUBSPOT_DEAL_STAGE?: string;
 }
+
+export interface Lead {
+  values: InquiryValues;
+  segment: Segment;
+  attribution: Record<string, string>;
+  summary: string;
+}
+
+export type ForwardLead = (lead: Lead, env: Env) => Promise<void>;
 
 export type VerifyHuman = (token: string, secret: string, ip: string | null) => Promise<boolean>;
 
@@ -80,6 +100,7 @@ export async function handleInquiry(
   env: Env,
   send: SendEmail = sendWithResend,
   verifyHuman: VerifyHuman = verifyTurnstile,
+  forward: ForwardLead = forwardToHubSpot,
 ): Promise<Response> {
   const wantsJson = (request.headers.get('Accept') ?? '').includes('application/json');
 
@@ -102,11 +123,11 @@ export async function handleInquiry(
   // Pretend success so the bot learns nothing — but send nothing.
   const bot = form.get('bot-field');
   if (typeof bot === 'string' && bot.trim() !== '') {
-    return success(wantsJson, 'business');
+    return success(wantsJson, 'company');
   }
 
   // Same rules as the browser — imported from the same file.
-  // Step 0 (agency or business) decides which steps the rest must follow.
+  // Step 0 (agency, store or company) decides which steps the rest must follow.
   const audience = parseInquiry([audienceStep], form);
   const steps = stepsFor(audience);
   const values = parseInquiry(steps, form);
@@ -132,14 +153,26 @@ export async function handleInquiry(
     }
   }
 
+  const attribution = parseAttribution(form);
   try {
-    await send(buildEmail(values, env, steps, parseAttribution(form)), env);
+    await send(buildEmail(values, env, steps, attribution), env);
   } catch (error) {
     // The error text, never the form data (it holds personal details).
     console.error('[inquiry] email failed:', error instanceof Error ? error.message : 'unknown');
     return wantsJson
       ? json({ ok: false, error: 'Could not send' }, 502)
-      : html(`The brief could not be sent. Please email ${env.INQUIRY_TO} instead.`, 502);
+      : html(`The brief could not be sent. Please email ${defaultSettings.contactEmail} instead.`, 502);
+  }
+
+  if (env.HUBSPOT_TOKEN) {
+    try {
+      await forward(
+        { values, segment: audienceOf(values), attribution, summary: summarizeInquiry(steps, values) },
+        env,
+      );
+    } catch (error) {
+      console.error('[inquiry] HubSpot failed:', error instanceof Error ? error.message : 'unknown');
+    }
   }
 
   return success(wantsJson, audienceOf(values));
@@ -157,7 +190,7 @@ export function buildEmail(
     return Array.isArray(v) ? v.join(', ') : (v ?? '');
   };
   const name = text('name');
-  const services = text('services') || text('needs');
+  const services = text('needs');
   return {
     from: env.INQUIRY_FROM,
     to: [env.INQUIRY_TO],
@@ -192,9 +225,78 @@ export const sendWithResend: SendEmail = async (email, env) => {
   if (!res.ok) throw new Error(`Resend ${res.status}: ${await res.text()}`);
 };
 
+/** Pure: the HubSpot request bodies for one lead (tested). Standard properties only. */
+export function hubspotPayloads(lead: Lead, stage: string) {
+  const text = (name: string) => {
+    const v = lead.values[name];
+    return Array.isArray(v) ? v.join(', ') : (v ?? '');
+  };
+  const [first, ...rest] = text('name').trim().split(/\s+/);
+  const site = text('currentSite');
+  const contact = {
+    properties: {
+      email: text('email'),
+      firstname: first ?? '',
+      lastname: rest.join(' '),
+      company: text('company'),
+      ...(site ? { website: site } : {}),
+    },
+  };
+  const source = Object.entries(lead.attribution)
+    .map(([k, v]) => `${k}: ${v}`)
+    .join('\n');
+  const deal = {
+    properties: {
+      dealname: `${text('company') || text('name')} — ${lead.segment} brief`.slice(0, 200),
+      pipeline: 'default',
+      dealstage: stage,
+      description: [
+        `Segment: ${lead.segment}`,
+        `Budget: ${text('budget') || '—'}`,
+        `Service: ${text('needs') || '—'}`,
+        `How found: ${text('howFound') || '—'}`,
+        '',
+        lead.summary,
+        ...(source ? ['', 'Source:', source] : []),
+      ].join('\n'),
+    },
+  };
+  return { contact, deal };
+}
+
+/** HubSpot CRM v3: upsert the contact (409 = already exists), then a deal associated with it. */
+export const forwardToHubSpot: ForwardLead = async (lead, env) => {
+  const headers = { Authorization: `Bearer ${env.HUBSPOT_TOKEN}`, 'Content-Type': 'application/json' };
+  const { contact, deal } = hubspotPayloads(lead, env.HUBSPOT_DEAL_STAGE || 'appointmentscheduled');
+  const api = 'https://api.hubapi.com/crm/v3/objects';
+
+  let res = await fetch(`${api}/contacts`, { method: 'POST', headers, body: JSON.stringify(contact) });
+  let contactId: string | undefined;
+  if (res.status === 409) {
+    // "Contact already exists. Existing ID: 123"
+    contactId = /Existing ID: (\d+)/.exec(await res.text())?.[1];
+  } else if (res.ok) {
+    contactId = ((await res.json()) as { id?: string }).id;
+  } else {
+    throw new Error(`contact ${res.status}`);
+  }
+
+  res = await fetch(`${api}/deals`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({
+      ...deal,
+      ...(contactId
+        ? { associations: [{ to: { id: contactId }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 3 }] }] }
+        : {}),
+    }),
+  });
+  if (!res.ok) throw new Error(`deal ${res.status}`);
+};
+
 // ---------------------------------------------------------------------------
 
-function success(wantsJson: boolean, type: 'agency' | 'business'): Response {
+function success(wantsJson: boolean, type: Segment): Response {
   return wantsJson
     ? json({ ok: true }, 200)
     : new Response(null, { status: 303, headers: { Location: `/thank-you/?type=${type}` } });
@@ -228,6 +330,6 @@ function json(body: unknown, status: number, headers: Record<string, string> = {
 }
 
 function html(message: string, status: number): Response {
-  const page = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Start a project</title><body style="font:18px/1.5 system-ui;background:#131313;color:#f2efe9;padding:10vh 8vw"><p>${message}</p><p><a style="color:#9cc2ff" href="/#start">Back to the form</a></p>`;
+  const page = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Start a project</title><body style="font:18px/1.5 system-ui;background:#131313;color:#f2efe9;padding:10vh 8vw"><p>${message}</p><p><a style="color:#9cc2ff" href="/book/#brief">Back to the form</a></p>`;
   return new Response(page, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 }

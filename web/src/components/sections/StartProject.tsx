@@ -2,11 +2,12 @@
 
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { site } from '@/content/site';
-import { siteConfig } from '@/site.config';
-import { AGENCY, INQUIRY_FORM_NAME, allInquirySteps, audienceOf, stepsFor } from '@/content/inquiry';
+import { tracking } from '@/site.config';
+import { AUDIENCE_VALUE, INQUIRY_FORM_NAME, allInquirySteps, audienceOf, stepsFor, type Segment } from '@/content/inquiry';
 import { getAttribution, track } from '@/lib/analytics';
 import { startPageTransition } from '@/lib/transition';
-import { BookLink, EmailLink, SocialLink } from '@/components/analytics/TrackedLinks';
+import { CallCta, EmailLink, SocialLink } from '@/components/analytics/TrackedLinks';
+import { useSettings } from '@/components/providers/SettingsProvider';
 import { Turnstile } from '@/components/form/Turnstile';
 import {
   emptyValues,
@@ -39,27 +40,40 @@ const noopSubscribe = () => () => {};
  * client render are identical — no hydration mismatch.
  */
 export function StartProject({
-  formPath = 'home',
+  formPath = 'book',
   audience,
-  index = '10 / Start a project',
+  index = 'Project brief',
 }: {
   /** Reported with form events: which page the form sits on. */
   formPath?: string;
-  /** Pre-select step 0 (the /for-agencies/ page uses 'agency'). */
-  audience?: 'agency';
+  /** Pre-select step 0 (the white-label page uses 'agency'). Otherwise ?type= in the URL is used. */
+  audience?: Segment;
   index?: string;
 } = {}) {
+  const settings = useSettings();
+  /** research section 54: form_id = brief | agency. */
+  const formIdForEvents = audience === 'agency' ? 'agency' : 'brief';
   // false on the server and during hydration, true right after it.
   const enhanced = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const [current, setCurrent] = useState(0);
   const [values, setValues] = useState<InquiryValues>(() => ({
     ...emptyValues(allInquirySteps),
-    ...(audience === 'agency' ? { audience: AGENCY } : {}),
+    ...(audience ? { audience: AUDIENCE_VALUE[audience] } : {}),
   }));
   const [token, setToken] = useState<string | null>(null);
   const [attempt, setAttempt] = useState(0); // new Turnstile widget after a failed send
   const started = useRef(false);
-  // The path (agency / business) decides the steps — derived, never stored.
+  // /book/?type=agency pre-selects the path (links from the white-label page).
+  useEffect(() => {
+    if (audience) return;
+    const type = new URLSearchParams(window.location.search).get('type');
+    if (type === 'agency' || type === 'store' || type === 'company') {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setValues((v) => (v.audience ? v : { ...v, audience: AUDIENCE_VALUE[type] }));
+    }
+  }, [audience]);
+
+  // The path (agency / store / company) decides the steps — derived, never stored.
   const steps = stepsFor(values);
   const [errors, setErrors] = useState<InquiryErrors>({});
   const [status, setStatus] = useState<Status>('idle');
@@ -87,7 +101,7 @@ export function StartProject({
   function update(name: string, value: string | string[]) {
     if (!started.current) {
       started.current = true;
-      track('form_start', { form_path: formPath });
+      track('form_start', { form_id: formIdForEvents, segment: audienceOf(values), form_path: formPath });
     }
     setValues((v) => ({ ...v, [name]: value }));
     // Clear the error as soon as the user fixes the field.
@@ -117,7 +131,7 @@ export function StartProject({
   function goTo(index: number) {
     moved.current = true;
     setCurrent(index);
-    track('form_step', { step: index + 1, form_path: formPath });
+    track('form_step', { form_id: formIdForEvents, step: index + 1, form_path: formPath });
   }
 
   function next() {
@@ -157,11 +171,13 @@ export function StartProject({
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const type = audienceOf(values);
-      track('generate_lead', {
-        lead_type: type,
+      // Fired only after the Worker confirmed (res.ok) — never on a failed send.
+      track('form_submit', {
+        form_id: formIdForEvents,
+        segment: type,
+        budget_band: typeof values.budget === 'string' ? values.budget : undefined,
+        service: Array.isArray(values.needs) ? values.needs[0] : undefined,
         form_path: formPath,
-        budget_range: typeof values.budget === 'string' ? values.budget : undefined,
-        currency: typeof values.currency === 'string' && values.currency ? values.currency : undefined,
       });
       setStatus('sent');
       startPageTransition({ href: `/thank-you/?type=${type}`, label: 'Thank you' });
@@ -173,17 +189,17 @@ export function StartProject({
     }
   }
 
-  const mailto = `mailto:${site.email}?subject=${encodeURIComponent('Project inquiry')}&body=${encodeURIComponent(
+  const mailto = `mailto:${settings.contactEmail}?subject=${encodeURIComponent('Project inquiry')}&body=${encodeURIComponent(
     summarizeInquiry(steps, values),
   )}`;
 
   return (
-    <section className={styles.start} id="start" aria-labelledby="start-h">
+    <section className={styles.start} id="brief" aria-labelledby="start-h">
       <SectionHead
         index={index}
         title="Tell me about the"
         accent="work"
-        aside="Not ready for a call? · ~2 min"
+        aside="~2 min · fixed quote within 1 working day"
         id="start-h"
       />
 
@@ -191,8 +207,8 @@ export function StartProject({
         {/* ---- Left: progress rail ---------------------------------------- */}
         <aside className={styles.rail} aria-label="Form progress">
           <p className={styles.lead}>
-            A short brief instead of a long email. You get a reply with questions, a rough approach and the next step —
-            no sales sequence.
+            A short brief instead of a long email. You get a written scope and a fixed price within one working day, or
+            questions if something is unclear — no sales sequence.
           </p>
           {enhanced && status !== 'sent' && (
             <ol className={styles.steps}>
@@ -320,7 +336,7 @@ export function StartProject({
             </div>
 
             {enhanced && isLast && (
-              <Turnstile key={attempt} siteKey={siteConfig.turnstileSiteKey} onToken={setToken} />
+              <Turnstile key={attempt} siteKey={tracking.turnstileSiteKey} onToken={setToken} />
             )}
 
             {status === 'error' && (
@@ -342,13 +358,14 @@ export function StartProject({
 // ---------------------------------------------------------------------------
 
 function PreferToTalk({ mobile = false }: { mobile?: boolean }) {
+  const settings = useSettings();
   return (
     <div className={mobile ? styles.altMobile : styles.alt}>
       <span className="mono muted">Prefer to talk?</span>
-      <BookLink location="start" className="btn btn-primary" />
-      <span className="muted">Usually replies within {siteConfig.responseHours} working hours (CET).</span>
-      <EmailLink location="start" className={styles.altLink} />
-      <SocialLink network="linkedin" href={siteConfig.linkedin} location="start" className={styles.altLink}>
+      {settings.bookingUrlIntro && <CallCta location="brief" />}
+      <span className="muted">Usually replies within 4 working hours. {settings.workingHoursText}.</span>
+      <EmailLink location="brief" className={styles.altLink} />
+      <SocialLink network="linkedin" location="brief" className={styles.altLink}>
         LinkedIn ↗
       </SocialLink>
     </div>

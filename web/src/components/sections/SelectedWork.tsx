@@ -5,6 +5,7 @@ import { useRef, useState } from 'react';
 import { gsap, useGSAP, MQ } from '@/lib/gsap';
 import type { Project } from '@/lib/types';
 import { metaFor } from '@/content/work';
+import { relatedServiceSlug, services } from '@/content/services';
 import { ProjectVisual } from '@/components/ui/ProjectVisual';
 import { SectionHead } from '@/components/ui/SectionHead';
 
@@ -15,7 +16,9 @@ import { SectionHead } from '@/components/ui/SectionHead';
  * Data comes in as a prop from the (server) page — this component does not
  * import the content itself. Props in, UI out: easy to reuse and to test.
  */
-export function SelectedWork({ projects, total }: { projects: Project[]; total: number }) {
+const serviceLabel = (p: Project) => services.find((s) => s.slug === relatedServiceSlug(p.slug, p.tags))?.navLabel ?? 'Case study';
+
+export function SelectedWork({ projects, total, index = '03 / Selected work' }: { projects: Project[]; total: number; index?: string }) {
   const [active, setActive] = useState<Project | null>(null);
   const previewRef = useRef<HTMLDivElement>(null);
   const scope = useRef<HTMLElement>(null);
@@ -64,7 +67,7 @@ export function SelectedWork({ projects, total }: { projects: Project[]; total: 
   return (
     <section className="work" id="work" aria-labelledby="work-h" ref={scope}>
       <SectionHead
-        index="02 / Selected work"
+        index={index}
         title="Proof that matches"
         accent="the job"
         aside="Client work · 2017—now"
@@ -84,7 +87,7 @@ export function SelectedWork({ projects, total }: { projects: Project[]; total: 
               <span className="what">{project.summary}</span>
               <span className="tag mono">
                 {metaFor(project.slug).badge && <span className="role-badge">{metaFor(project.slug).badge}</span>}
-                Case study{' '}
+                {serviceLabel(project)}{' '}
                 <span className="arr" aria-hidden="true">
                   →
                 </span>

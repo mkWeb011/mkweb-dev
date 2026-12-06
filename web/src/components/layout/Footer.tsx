@@ -1,8 +1,10 @@
 import Link from 'next/link';
-import { siteConfig } from '@/site.config';
+import { brand, tracking } from '@/site.config';
+import { coreServices } from '@/content/services';
 import { EmailLink, SocialLink } from '@/components/analytics/TrackedLinks';
 import { CookieSettingsButton } from '@/components/analytics/ConsentBanner';
 
+/** Same footer on every page: brand line, contact, services, legal links (research D-02). */
 export function Footer() {
   // Runs at build time for a static export — the year is "frozen" at build.
   const year = new Date().getFullYear();
@@ -11,31 +13,41 @@ export function Footer() {
     <footer className="foot foot-v2 wrap">
       <div className="foot-main">
         <p className="foot-title">
-          Senior WordPress &amp; WooCommerce engineering, <span className="serif">white-label.</span>
+          {brand.name} — {brand.line}. <span className="serif">{brand.person}.</span>
         </p>
         <div className="foot-contact mono">
           <EmailLink location="footer" />
-          <SocialLink network="linkedin" href={siteConfig.linkedin} location="footer">
+          <SocialLink network="linkedin" location="footer">
             LinkedIn ↗
           </SocialLink>
-          <SocialLink network="github" href={siteConfig.github} location="footer">
+          <SocialLink network="github" location="footer">
             GitHub ↗
           </SocialLink>
-          <SocialLink network="upwork" href={siteConfig.upwork} location="footer">
+          <SocialLink network="upwork" location="footer">
             Upwork ↗
           </SocialLink>
           <span className="muted">Based in Belgrade, Serbia (CET)</span>
         </div>
       </div>
+      <nav className="foot-services mono" aria-label="Services">
+        {coreServices.map((s) => (
+          <Link key={s.slug} href={`/${s.slug}/`}>
+            {s.navLabel}
+          </Link>
+        ))}
+        <Link href="/services/">All services</Link>
+      </nav>
       <div className="foot-bottom mono">
         <span>
-          © {year} {siteConfig.companyName || siteConfig.name}
+          © {year} {brand.person} · {brand.name}
         </span>
         <nav aria-label="Footer">
           <Link href="/work/">Work</Link>
-          <Link href="/blog/">Writing</Link>
+          <Link href="/writing/">Writing</Link>
+          <Link href="/process/">Process</Link>
+          <Link href="/legal/">Legal</Link>
           <Link href="/privacy/">Privacy</Link>
-          {siteConfig.gtmId && <CookieSettingsButton className="foot-btn" />}
+          {(tracking.gtmId || tracking.clarityId) && <CookieSettingsButton className="foot-btn" />}
         </nav>
       </div>
     </footer>

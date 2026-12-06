@@ -1,36 +1,9 @@
-import Link from 'next/link';
 import { pageMeta } from '@/lib/seo';
-import { getAllPosts } from '@/sanity/api';
-import { PostCard } from '@/components/blog/PostCard';
+import { Moved } from '@/components/ui/Moved';
 
-export const metadata = pageMeta({
-  title: 'Writing — WordPress, WooCommerce and migrations',
-  description: 'Notes from real builds: WordPress, WooCommerce, migrations, technical SEO and the work behind agency projects.',
-  path: '/blog/',
-});
+/** v1.7.0: /blog/ became /writing/ (301 in public/_redirects). */
+export const metadata = pageMeta({ title: 'Moved to Writing', description: 'This page moved to /writing/.', path: '/writing/', noindex: true });
 
-/** Published posts only. None yet → a short intro and a link to the work. */
-export default async function BlogPage() {
-  const posts = await getAllPosts();
-
-  return (
-    <section className="blog blog-page wrap" aria-labelledby="blog-title">
-      <p className="mono muted">Writing</p>
-      <h1 id="blog-title">
-        Notes from the <span className="serif">build</span>
-      </h1>
-      {posts.length > 0 ? (
-        <div className="posts">
-          {posts.map((post, i) => (
-            <PostCard key={post._id} kind="post" post={post} index={i} />
-          ))}
-        </div>
-      ) : (
-        <p className="post-lead">
-          Articles from real builds are on the way. Until then, the <Link href="/work/">case studies</Link> show how I
-          work.
-        </p>
-      )}
-    </section>
-  );
+export default function BlogMoved() {
+  return <Moved to="/writing/" label="Writing" />;
 }

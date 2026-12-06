@@ -3,6 +3,47 @@
 All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [1.7.0] — 2026-12-06
+
+Implements the Phase 1–5 growth research ("mkweb-dev.com Growth Research", 6 Dec 2026), developer
+tasks D-01 … D-24 where they can be done in code. Owner decisions: prices not public, personal name +
+mkweb-dev brand, menu-only header kept, indexing on, promises limited to the ones confirmed (no DPA/SCC yet).
+
+### Added
+- Service layer: `/services/` hub, one template for 10 service pages (`app/[service]`), and the
+  white-label page built to the research blueprint (11 sections incl. partner promises, low-risk starts,
+  engagement models, partner vs hire vs marketplace table, agency brief).
+- `/about/`, `/process/`, `/book/` (Cal.com inline embed + brief side by side), `/legal/`.
+- Site settings: Sanity singleton (`siteSettings`) merged over `site.config.ts` defaults — contact email,
+  Cal.com links, working hours, availability banner with expiry, sameAs profiles, legal details,
+  promises, process steps. Sanity `service` type (optional, overrides the seed field by field).
+- Shared CTA component (`cta_click`) and a call button whose label always matches its destination.
+- Event contract from research section 54; GTM and Clarity load only after consent ("basic" mode).
+- Brief form v2: agency / store / company paths, USD budget bands, "How did you find me?",
+  optional details; Worker forwards to HubSpot (contact + deal) when `HUBSPOT_TOKEN` is set.
+- JSON-LD: Organization/ProfessionalService "mkweb-dev" linked to Person (worksFor, sameAs),
+  Service per service page, Article with publisher; no prices in markup.
+- Article template on `/writing/` (answer first, updated date, related-service CTA, author box);
+  index noindex until two articles exist.
+- Brand intro (A-19): CSS-only "mkweb-dev" typing overlay, ≤ 800 ms, home entry only, once per
+  session, skippable, off with reduced motion.
+- `public/_redirects`: `/for-agencies/` → white-label page, `/woocommerce-health-check/` →
+  `/technical-audit/`, `/blog/*` → `/writing/*`, `/thanks/` → `/thank-you/`.
+
+### Changed
+- Home page in research section 38 order; title "mkweb-dev — Senior WordPress & Headless
+  Engineering | Marko Kostić", template "Page — mkweb-dev | Marko Kostić". Webflow removed from H1/meta.
+- Featured cases: IDSA, Swan, Zignify, Osenity. Every case study links to its related service.
+- Case studies no longer show "to be confirmed / pending verification" — empty sections are hidden.
+- Privacy page lists every processor (Cloudflare, Resend, HubSpot, Cal.com, Google, Clarity);
+  no placeholder text.
+
+### Removed
+- Public prices (Pricing section, prices in FAQ and JSON-LD).
+- Old home sections now on their own pages (full timeline → /about/, project table → /work/).
+- Files kept as empty modules for copy-over upgrades: Pricing, AgencyProcess, ProofStrip,
+  Capabilities, ToConfirm, content/pages.
+
 ## [1.6.0] — 2026-12-05
 
 ### Changed

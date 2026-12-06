@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AGENCY, BUSINESS, agencySteps, audienceOf, inquirySteps, stepsFor } from '../src/content/inquiry';
+import { AGENCY, COMPANY, STORE, agencySteps, allInquirySteps, audienceOf, inquirySteps, stepsFor } from '../src/content/inquiry';
 import {
   emptyValues,
   encodeInquiry,
@@ -14,18 +14,28 @@ import {
 } from '../src/lib/inquiry';
 
 test('field names are unique within each path', () => {
-  for (const audience of [AGENCY, BUSINESS]) {
+  for (const audience of [AGENCY, STORE, COMPANY]) {
     const names = stepsFor({ audience }).flatMap((s) => s.fields.map((f) => f.name));
     assert.equal(new Set(names).size, names.length, audience);
   }
 });
 
-test('step 0 decides the path: agency = 3 steps, business = 5 steps', () => {
+test('step 0 decides the path: three segments, 3 steps each', () => {
   assert.equal(stepsFor({ audience: AGENCY }).length, 1 + agencySteps.length);
-  assert.equal(stepsFor({ audience: AGENCY }).length, 3);
-  assert.equal(stepsFor({ audience: BUSINESS }).length, 5);
+  for (const audience of [AGENCY, STORE, COMPANY]) assert.equal(stepsFor({ audience }).length, 3);
   assert.equal(audienceOf({ audience: AGENCY }), 'agency');
-  assert.equal(audienceOf({}), 'business');
+  assert.equal(audienceOf({ audience: STORE }), 'store');
+  assert.equal(audienceOf({}), 'company');
+});
+
+test('every path asks "How did you find me?" and uses USD budget bands', () => {
+  for (const audience of [AGENCY, STORE, COMPANY]) {
+    const fields = stepsFor({ audience }).flatMap((s) => s.fields);
+    assert.ok(fields.some((f) => f.name === 'howFound'), audience);
+    const budget = fields.find((f) => f.name === 'budget');
+    assert.ok(budget && 'options' in budget && budget.options.some((o) => o.value === '$10k+'), audience);
+    assert.ok(!fields.some((f) => f.name === 'currency'), 'no currency switch any more');
+  }
 });
 
 test('agency path: complete answers are valid, agency name is required', () => {
@@ -33,12 +43,15 @@ test('agency path: complete answers are valid, agency name is required', () => {
   const values = {
     ...emptyValues(steps),
     audience: AGENCY,
-    needs: ['Overflow capacity'],
-    start: 'ASAP',
+    needs: ['Overflow'],
+    platform: 'WooCommerce',
+    budget: 'Monthly capacity',
+    timeline: 'ASAP',
+    whiteLabel: 'Yes — under our brand',
     name: 'Tom',
     email: 'tom@agency.co.uk',
     company: '',
-    message: 'Mostly WooCommerce tickets, Jira and GitHub.',
+    currentSite: 'north.studio',
   };
   assert.equal(firstInvalidStep(steps, values), 2);
   assert.equal(firstInvalidStep(steps, { ...values, company: 'North Studio' }), -1);
@@ -64,21 +77,22 @@ test('email, url and message rules', () => {
   const msg: InquiryField = { name: 'm', kind: 'textarea', label: 'M', required: true };
   assert.ok(validateField(msg, 'too short'));
   assert.equal(validateField(msg, 'A new Webflow site with a booking flow.'), null);
+  const optional: InquiryField = { name: 'm', kind: 'textarea', label: 'Details (optional)' };
+  assert.equal(validateField(optional, ''), null, 'details are optional in v2');
 });
 
 test('a fresh form is invalid at step 0; a complete one is valid', () => {
   const values = emptyValues(inquirySteps);
   assert.equal(firstInvalidStep(inquirySteps, values), 0);
   Object.assign(values, {
-    audience: BUSINESS,
-    services: ['Migration'],
-    platform: 'WordPress',
-    pages: '6–15',
-    budget: '1k–3k',
+    audience: COMPANY,
+    needs: ['Migration'],
+    platform: 'Wix',
+    budget: '$1.5k–$5k',
     timeline: 'Flexible',
     name: 'Ana Petrović',
     email: 'ana@studio.rs',
-    message: 'Move our Wix site to WordPress without losing rankings.',
+    company: 'Studio Ana',
   });
   assert.equal(firstInvalidStep(inquirySteps, values), -1);
   assert.deepEqual(validateStep(inquirySteps[2]!, values), {});
@@ -86,43 +100,43 @@ test('a fresh form is invalid at step 0; a complete one is valid', () => {
 
 test('encodeInquiry joins checkbox groups and adds form-name', () => {
   const body = new URLSearchParams(
-    encodeInquiry('project-inquiry', { services: ['Redesign', 'Migration'], name: '  Ana  ' }, { 'bot-field': '' }),
+    encodeInquiry('project-inquiry', { needs: ['New site', 'Migration'], name: '  Ana  ' }, { 'bot-field': '' }),
   );
   assert.equal(body.get('form-name'), 'project-inquiry');
-  assert.equal(body.get('services'), 'Redesign, Migration');
+  assert.equal(body.get('needs'), 'New site, Migration');
   assert.equal(body.get('name'), 'Ana');
   assert.equal(body.get('bot-field'), '');
 });
 
 test('summary skips empty answers', () => {
   const text = summarizeInquiry(inquirySteps, { ...emptyValues(inquirySteps), platform: 'Webflow' });
-  assert.equal(text, 'Platform or CMS: Webflow');
+  assert.equal(text, 'Current platform: Webflow');
 });
 
 // --- parseInquiry: the server never trusts the browser ---
 
 test('parseInquiry keeps only known fields and allowed options', () => {
   const form = new URLSearchParams({
-    services: 'Redesign, Migration, Hacking',
+    needs: 'New site, Migration, Hacking',
     platform: 'WordPress',
-    pages: '999',
+    budget: '$999k',
     evil: 'ignored',
     name: '  Ana  ',
   });
   const v = parseInquiry(inquirySteps, form);
-  assert.deepEqual(v.services, ['Redesign', 'Migration']);
+  assert.deepEqual(v.needs, ['New site', 'Migration']);
   assert.equal(v.platform, 'WordPress');
-  assert.equal(v.pages, '', 'value not in the option list is dropped');
+  assert.equal(v.budget, '', 'value not in the option list is dropped');
   assert.equal(v.name, 'Ana');
   assert.equal('evil' in v, false);
 });
 
 test('parseInquiry accepts the no-JS shape (one entry per checkbox)', () => {
   const form = new URLSearchParams();
-  form.append('services', 'Redesign');
-  form.append('services', 'Migration');
-  form.append('services', 'Redesign');
-  assert.deepEqual(parseInquiry(inquirySteps, form).services, ['Redesign', 'Migration']);
+  form.append('needs', 'New site');
+  form.append('needs', 'Migration');
+  form.append('needs', 'New site');
+  assert.deepEqual(parseInquiry(inquirySteps, form).needs, ['New site', 'Migration']);
 });
 
 test('parseInquiry caps long text', () => {
@@ -134,11 +148,19 @@ test('parseInquiry caps long text', () => {
 test('browser encoding → server parsing round trip', () => {
   const values = {
     ...emptyValues(inquirySteps),
-    services: ['Headless / Next.js', 'Ongoing care plan'],
-    platform: 'Not sure — recommend one',
+    needs: ['Integration', 'Other'],
+    platform: 'None yet',
     name: 'Ana',
   };
   const parsed = parseInquiry(inquirySteps, new URLSearchParams(encodeInquiry('project-inquiry', values)));
-  assert.deepEqual(parsed.services, values.services);
+  assert.deepEqual(parsed.needs, values.needs);
   assert.equal(parsed.platform, values.platform);
+});
+
+test('option values never contain a comma (the server splits multi-selects on ", ")', () => {
+  for (const step of allInquirySteps) {
+    for (const field of step.fields) {
+      if ('options' in field) for (const o of field.options) assert.ok(!o.value.includes(','), o.value);
+    }
+  }
 });

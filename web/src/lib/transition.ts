@@ -1,3 +1,4 @@
+import { services } from '@/content/services';
 /**
  * Page transitions as a tiny event bus.
  * Anything (the menu, a link) asks for a transition; <PageTransition>
@@ -34,16 +35,21 @@ export function isPageChange(href: string, current: string, origin: string): boo
 export function labelForPath(pathname: string): string {
   const known: Record<string, string> = {
     '/': 'Home',
+    '/services/': 'Services',
     '/work/': 'Work',
-    '/for-agencies/': 'For agencies',
-    '/woocommerce-health-check/': 'WooCommerce health check',
-    '/blog/': 'Writing',
+    '/writing/': 'Writing',
+    '/about/': 'About',
+    '/process/': 'Process',
+    '/book/': 'Book a call',
+    '/legal/': 'Legal',
     '/privacy/': 'Privacy',
     '/thank-you/': 'Thank you',
   };
   const path = pathname.endsWith('/') ? pathname : `${pathname}/`;
   if (known[path]) return known[path]!;
+  const service = services.find((s) => path === `/${s.slug}/`);
+  if (service) return service.navLabel;
   if (path.startsWith('/work/')) return 'Case study';
-  if (path.startsWith('/blog/')) return 'Article';
+  if (path.startsWith('/writing/')) return 'Article';
   return 'mkweb-dev';
 }

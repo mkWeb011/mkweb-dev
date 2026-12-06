@@ -1,16 +1,15 @@
-import Image from 'next/image';
-import Link from 'next/link';
 import { hero } from '@/content/home';
-import { siteConfig } from '@/site.config';
-import { BookLink } from '@/components/analytics/TrackedLinks';
+import { availabilityText, type SiteSettings } from '@/site.config';
+import { CtaPair } from '@/components/analytics/TrackedLinks';
 import { HeroCanvas } from '@/components/motion/HeroCanvas';
 
 /**
- * Job: make an agency owner think "this is for me" in 5 seconds.
- * Server Component; the canvas is the only client island.
- * The portrait is the LCP image: fixed size, eager, high priority.
+ * Job (research section 38 #1): say who this is for and what they get, in
+ * one line, with both ways to start right under it.
+ * Server Component; the canvas and the buttons are the only client islands.
+ * The portrait lives in the About section (Portrait); the headline is the LCP element here.
  */
-export function Hero() {
+export function Hero({ settings }: { settings: SiteSettings }) {
   return (
     <section className="hero hero-v2" id="top" aria-labelledby="hero-h">
       <HeroCanvas />
@@ -22,29 +21,22 @@ export function Hero() {
           </h1>
           <p className="hero-sub">{hero.sub}</p>
           <div className="hero-ctas">
-            <BookLink location="hero" className="btn btn-primary" />
-            <Link className="btn btn-ghost" href="/for-agencies/">
-              How I work with agencies <span aria-hidden="true">→</span>
-            </Link>
+            <CtaPair location="hero" />
           </div>
           <p className="hero-proof mono muted">
-            Usually replies within {siteConfig.responseHours} working hours · NDA and white-label by default
+            <span className="hero-avail">
+              <span className="dot" aria-hidden="true" /> {availabilityText[settings.availability]}
+            </span>
+            <span>{settings.workingHoursText}</span>
           </p>
         </div>
-        <figure className="hero-portrait">
-          <Image
-            src="/images/marko-kostic.webp"
-            alt="Marko Kostić, senior WordPress and WooCommerce engineer"
-            width={720}
-            height={900}
-            sizes="(max-width: 860px) 200px, 360px"
-            priority
-          />
-          <figcaption className="mono">
-            <span className="dot" aria-hidden="true" /> {siteConfig.availabilityText[siteConfig.availability]}
-          </figcaption>
-        </figure>
       </div>
+      <a className="scroll-cue mono" href="#who" aria-label="Scroll to the next section">
+        <span className="scroll-cue-label" aria-hidden="true">
+          Scroll
+        </span>
+        <span className="scroll-cue-line" aria-hidden="true" />
+      </a>
     </section>
   );
 }

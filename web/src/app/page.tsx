@@ -1,57 +1,54 @@
-import { credentials, jobs } from '@/content/experience';
 import { homeCaseStudies } from '@/content/work';
-import { homeFaq } from '@/content/home';
+import { coreServices, services } from '@/content/services';
 import { getProjects } from '@/lib/project-repository';
-import { faqNode, graph } from '@/lib/schema';
-import { pageMeta } from '@/lib/seo';
-import { site } from '@/content/site';
+import { getSiteSettings } from '@/lib/settings-server';
+import { graph } from '@/lib/schema';
+import { HOME_TITLE, pageMeta } from '@/lib/seo';
 import { getLatestPosts } from '@/sanity/api';
 import { Hero } from '@/components/sections/Hero';
-import { ProofStrip } from '@/components/home/ProofStrip';
 import { WhoIHelp } from '@/components/home/WhoIHelp';
+import { ServiceCards } from '@/components/services/ServiceCards';
 import { SelectedWork } from '@/components/sections/SelectedWork';
-import { AgencyProcess } from '@/components/home/AgencyProcess';
+import { ProcessSteps } from '@/components/trust/ProcessSteps';
+import { Promises } from '@/components/trust/Promises';
+import { AboutTeaser } from '@/components/home/AboutTeaser';
 import { Testimonials } from '@/components/home/Testimonials';
-import { Capabilities } from '@/components/sections/Capabilities';
-import { Pricing } from '@/components/home/Pricing';
-import { About } from '@/components/sections/About';
 import { Writing } from '@/components/sections/Writing';
-import { Faq } from '@/components/home/Faq';
-import { StartProject } from '@/components/sections/StartProject';
+import { FinalCta } from '@/components/home/FinalCta';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SiteMotion } from '@/components/motion/SiteMotion';
 
 export const metadata = pageMeta({
-  title: site.title,
+  title: HOME_TITLE,
   absoluteTitle: true,
-  description: site.description,
+  description:
+    'Senior WordPress, WooCommerce and headless engineering for agencies and growing businesses — builds, migrations and the pipeline behind them, from one accountable engineer. White-label when you need it.',
   path: '/',
 });
 
 /**
- * Home page — every section has one job, in this order:
- * problem → fit → proof → process → price → person → objections → action.
- * Runs at build time (static export): data is fetched once and baked in.
+ * Home page — research section 38, in this order:
+ * hero → who → services → work → process → promises → about → feedback → writing → final CTA.
+ * The full project table lives on /work/, the career timeline on /about/,
+ * the brief form on /book/.
  */
 export default async function HomePage() {
-  const [posts, projects] = await Promise.all([getLatestPosts(3), getProjects()]);
-  const featured = homeCaseStudies.flatMap((slug) => projects.filter((p) => p.slug === slug));
+  const [posts, projects, settings] = await Promise.all([getLatestPosts(3), getProjects(), getSiteSettings()]);
+  const featured = homeCaseStudies.flatMap((slug) => projects.filter((p) => p.slug === slug)).slice(0, 4);
 
   return (
     <>
-      <JsonLd json={graph(faqNode(homeFaq))} />
-      <Hero />
-      <ProofStrip />
+      <JsonLd json={graph(settings)} />
+      <Hero settings={settings} />
       <WhoIHelp />
+      <ServiceCards core={coreServices} secondary={services.filter((s) => s.tier === 'secondary' && !s.parent)} />
       <SelectedWork projects={featured} total={projects.length} />
-      <AgencyProcess />
+      <ProcessSteps steps={settings.processSteps} />
+      <Promises promises={settings.promises} />
+      <AboutTeaser settings={settings} />
       <Testimonials />
-      <Capabilities />
-      <Pricing />
-      <About credentials={credentials} jobs={jobs} />
       <Writing posts={posts} />
-      <Faq items={homeFaq} />
-      <StartProject />
+      <FinalCta settings={settings} />
       <SiteMotion />
     </>
   );

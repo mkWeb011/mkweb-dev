@@ -1,56 +1,73 @@
 /**
  * JSON-LD builders (schema.org). One @graph per page.
- * Every value comes from site.config.ts or page data — nothing invented,
- * no Review/AggregateRating (no verified reviews in markup yet).
+ *
+ * Entity model (research section 47): the Person "Marko Kostić" works for
+ * the Organization/ProfessionalService "mkweb-dev"; both carry the same
+ * sameAs links, so search engines and AI assistants can tell this Marko
+ * Kostić apart from others with the same name.
+ *
+ * Nothing invented: no prices (not public), no Review/AggregateRating.
  */
-import { siteConfig } from '@/site.config';
+import { brand, type SiteSettings } from '@/site.config';
+import type { Service } from '@/content/services';
 
 type Node = Record<string, unknown>;
 
-const BASE = siteConfig.url;
+const BASE = brand.url;
 export const PERSON_ID = `${BASE}/#person`;
-export const SERVICE_ID = `${BASE}/#service`;
+export const ORG_ID = `${BASE}/#organization`;
 export const WEBSITE_ID = `${BASE}/#website`;
 
-export function personNode(): Node {
+const sameAs = (s: SiteSettings) => s.socialProfiles.map((p) => p.url);
+
+export function personNode(s: SiteSettings): Node {
   return {
     '@type': 'Person',
     '@id': PERSON_ID,
-    name: siteConfig.name,
-    jobTitle: siteConfig.jobTitle,
-    url: `${BASE}/`,
+    name: brand.person,
+    jobTitle: 'Senior WordPress & Headless Engineer',
+    url: `${BASE}/about/`,
     image: `${BASE}/images/marko-kostic.webp`,
-    email: `mailto:${siteConfig.email}`,
+    email: `mailto:${s.contactEmail}`,
+    worksFor: { '@id': ORG_ID },
     address: { '@type': 'PostalAddress', addressLocality: 'Belgrade', addressCountry: 'RS' },
-    sameAs: [siteConfig.linkedin, siteConfig.github, siteConfig.upwork].filter(Boolean),
-    knowsAbout: ['WordPress', 'WooCommerce', 'Drupal', 'Webflow', 'Next.js', 'Technical SEO'],
+    sameAs: sameAs(s),
+    knowsAbout: ['WordPress', 'WooCommerce', 'Headless CMS', 'Next.js', 'Sanity', 'Drupal to WordPress migration', 'Technical SEO', 'CI/CD'],
+  };
+}
+
+export function organizationNode(s: SiteSettings): Node {
+  return {
+    '@type': ['Organization', 'ProfessionalService'],
+    '@id': ORG_ID,
+    name: brand.name,
+    description: `${brand.line}. ${brand.descriptor} for agencies and growing businesses.`,
+    url: `${BASE}/`,
+    logo: `${BASE}/og-default.png`,
+    image: `${BASE}/images/marko-kostic.webp`,
+    email: `mailto:${s.contactEmail}`,
+    founder: { '@id': PERSON_ID },
+    address: { '@type': 'PostalAddress', addressLocality: 'Belgrade', addressCountry: 'RS' },
+    areaServed: ['US', 'GB', 'EU'],
+    sameAs: sameAs(s),
   };
 }
 
 export function websiteNode(): Node {
-  return { '@type': 'WebSite', '@id': WEBSITE_ID, name: siteConfig.name, url: `${BASE}/`, publisher: { '@id': PERSON_ID } };
+  return { '@type': 'WebSite', '@id': WEBSITE_ID, name: brand.name, url: `${BASE}/`, publisher: { '@id': ORG_ID } };
 }
 
-export function serviceNode(): Node {
+/** schema.org Service for one service page. */
+export function serviceItemNode(service: Service): Node {
   return {
-    '@type': 'ProfessionalService',
-    '@id': SERVICE_ID,
-    name: `${siteConfig.name} — Web Engineering`,
-    url: `${BASE}/`,
-    image: `${BASE}/images/marko-kostic.webp`,
-    areaServed: ['GB', 'US', 'EU'],
-    provider: { '@id': PERSON_ID },
-    makesOffer: siteConfig.offers.map((offer) => ({
-      '@type': 'Offer',
-      name: offer.name,
-      description: offer.includes.join('. '),
-      priceSpecification: {
-        '@type': offer.unit ? 'UnitPriceSpecification' : 'PriceSpecification',
-        minPrice: offer.price,
-        priceCurrency: offer.currency,
-        ...(offer.unit ? { unitCode: offer.unit === 'HOUR' ? 'HUR' : 'MON' } : {}),
-      },
-    })),
+    '@type': 'Service',
+    '@id': `${BASE}/${service.slug}/#service`,
+    name: service.title,
+    serviceType: service.navLabel,
+    description: service.answerFirst,
+    url: `${BASE}/${service.slug}/`,
+    provider: { '@id': ORG_ID },
+    areaServed: ['US', 'GB', 'EU'],
   };
 }
 
@@ -59,7 +76,11 @@ export interface FaqItem {
   a: string;
 }
 
-/** Must match the visible FAQ on the page word for word. */
+/**
+ * Must match the visible FAQ on the page word for word. Google no longer
+ * shows FAQ rich results (May 2026); the markup stays because it is cheap
+ * and describes visible content.
+ */
 export function faqNode(items: FaqItem[]): Node {
   return {
     '@type': 'FAQPage',
@@ -75,8 +96,8 @@ export function breadcrumbNode(trail: { name: string; path: string }[]): Node {
 }
 
 /** Site-wide nodes + whatever the page adds. */
-export function graph(...pageNodes: Node[]): string {
-  const data = { '@context': 'https://schema.org', '@graph': [websiteNode(), personNode(), serviceNode(), ...pageNodes] };
+export function graph(s: SiteSettings, ...pageNodes: Node[]): string {
+  const data = { '@context': 'https://schema.org', '@graph': [websiteNode(), organizationNode(s), personNode(s), ...pageNodes] };
   // `<` escaped: a "</script>" inside any text can never close the tag early.
   return JSON.stringify(data).replace(/</g, '\\u003c');
 }

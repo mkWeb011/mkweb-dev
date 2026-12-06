@@ -1,13 +1,13 @@
 /**
- * Site-wide copy and navigation. Contact data, prices and IDs live in
- * src/site.config.ts — this file only adds the words around them.
+ * Navigation and a few site-wide words. Contact data and links live in
+ * site settings (site.config.ts defaults + Sanity), brand data in `brand`.
  */
-import { siteConfig } from '@/site.config';
+import { brand } from '@/site.config';
 
 /**
  * Menu entries. `kind` decides the transition:
  *  - 'page'    → a new page slides in from the right (a new chapter)
- *  - 'section' → the menu slides out to the left and the home page scrolls there
+ *  - 'section' → the menu slides out to the left and the page scrolls there
  */
 export interface MenuItem {
   href: string;
@@ -18,33 +18,26 @@ export interface MenuItem {
 }
 
 export const site = {
-  name: siteConfig.name,
-  role: siteConfig.roleLine,
-  location: siteConfig.location,
-  timeZone: siteConfig.timeZone,
-  url: siteConfig.url,
-  title: 'Marko Kostić — Senior WordPress & WooCommerce Engineer',
-  description:
-    'White-label WordPress and WooCommerce engineering for agencies and growing stores. 9+ years, UK hours, NDA by default.',
-  email: siteConfig.email,
-  linkedin: siteConfig.linkedin,
-  github: siteConfig.github,
-  upwork: siteConfig.upwork,
+  name: brand.name,
+  person: brand.person,
+  line: brand.line,
+  url: brand.url,
+  timeZone: brand.timeZone,
 
   /**
-   * Where the "Start a project" form POSTs: the Cloudflare Worker in
-   * web/worker/index.ts. Locally: `npm run build && npx wrangler dev`.
+   * Where the brief form POSTs: the Cloudflare Worker in web/worker/index.ts.
+   * Locally: `npm run build && npx wrangler dev`.
    */
   inquiryEndpoint: '/api/inquiry',
 
+  /** Research D-13: Services · White-label · Work · Writing · About (+ Book a call as the button). */
   menu: [
-    { href: '/', label: 'Home', kind: 'page' },
+    { href: '/services/', label: 'Services', kind: 'page', note: 'Build · migrate · run' },
+    { href: '/white-label-wordpress-development/', label: 'White-', accent: 'label', kind: 'page', note: 'For agencies' },
     { href: '/work/', label: 'Work', kind: 'page', note: 'Case studies' },
-    { href: '/for-agencies/', label: 'For', accent: 'agencies', kind: 'page', note: 'White-label' },
-    { href: '/woocommerce-health-check/', label: 'WooCommerce', kind: 'page', note: 'Health check' },
-    { href: '/blog/', label: 'Writing', kind: 'page' },
-    { href: '/#about', label: 'About', kind: 'section' },
-    { href: '/#start', label: 'Start a', accent: 'project', kind: 'section' },
+    { href: '/writing/', label: 'Writing', kind: 'page' },
+    { href: '/about/', label: 'About', kind: 'page' },
+    { href: '/process/', label: 'Process', kind: 'page', note: 'How we work together' },
   ] satisfies MenuItem[],
 } as const;
 

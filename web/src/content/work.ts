@@ -34,7 +34,8 @@ export const workMeta: Record<string, WorkMeta> = {
 };
 
 /** The 3–4 strongest case studies for the home page, in this order. */
-export const homeCaseStudies = ['idsa', 'social-hype', 'swan-learning-center', 'zignify'];
+// Research section 42: IDSA, Swan, Zignify + one WooCommerce case. Intelsat stays off until confirmed.
+export const homeCaseStudies = ['idsa', 'swan-learning-center', 'zignify', 'osenity'];
 
 export function metaFor(slug: string): WorkMeta {
   return workMeta[slug] ?? { disclosure: 'public' };

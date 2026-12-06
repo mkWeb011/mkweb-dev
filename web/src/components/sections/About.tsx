@@ -1,6 +1,6 @@
 import type { Credential, Job } from '@/lib/types';
-import { siteConfig } from '@/site.config';
-import { SectionHead } from '@/components/ui/SectionHead';
+import { availabilityText, type SiteSettings } from '@/site.config';
+import { Portrait } from '@/components/ui/Portrait';
 
 const FACTS: [string, string][] = [
   ['Based', 'Belgrade, Serbia — CET'],
@@ -9,23 +9,38 @@ const FACTS: [string, string][] = [
   ['Languages', 'English · Serbian'],
 ];
 
+const GOOD_AT = [
+  'Structured WordPress builds (ACF, Gutenberg) that editors can run',
+  'Migrations from Drupal, Wix and Webflow that keep content and URLs',
+  'WooCommerce logic, integrations and performance',
+  'Next.js + Sanity builds, like this site',
+  'Hosting, DNS, CI/CD — the pipeline behind the site',
+];
+
+const NOT_FOR_ME = [
+  'Brand identity and visual design from scratch — I build from approved designs',
+  'Paid ads and content marketing retainers',
+  'Shopify development',
+];
+
 /**
- * Job: the human. Bio + compact timeline (merged from the old Experience
- * section) + education. The portrait lives in the hero.
+ * The /about/ page body (research section 41): bio → good at / not for me →
+ * timeline → how I work → credentials. Server component.
  */
-export function About({ credentials, jobs }: { credentials: Credential[]; jobs: Job[] }) {
+export function About({ credentials, jobs, settings }: { credentials: Credential[]; jobs: Job[]; settings: SiteSettings }) {
   return (
-    <section className="about about-v2 wrap" id="about" aria-labelledby="about-h">
-      <SectionHead index="07 / About" title="The person" accent="behind the code" aside="Independent engineer" id="about-h" />
+    <div className="about about-v2 wrap">
       <div className="about2-grid">
         <div className="about2-bio">
-          <p className="about-lead" id="about-lead">
-            I&apos;m Marko, an independent web engineer in Belgrade. Since 2017 I&apos;ve built, migrated and maintained
-            WordPress, WooCommerce and Webflow sites for agencies and businesses in the UK, US, EU, Canada and the UAE.
+          <p className="about-lead">
+            I&apos;m Marko Kostić, a senior web engineer in Belgrade. mkweb-dev is the name I work under — one engineer,
+            not an agency. Since 2017 I&apos;ve built, migrated and maintained WordPress, WooCommerce and custom sites for
+            agencies and businesses in the UK, US, EU, Canada and the UAE.
           </p>
           <p>
-            Most of my work happens inside other teams: I pick up tickets in your tools, ship to staging first and write
-            down what I changed. Around the site I also handle hosting, DNS, Cloudflare, tracking and technical SEO.
+            Three of those years were inside newtarget, a Washington, DC agency, as web developer and DevOps engineer. Most
+            of my work still happens inside other teams: I pick up tickets in your tools, ship to staging first and write
+            down what I changed. I also work in Webflow when a project needs it.
           </p>
           <dl className="facts mono">
             {FACTS.map(([term, value]) => (
@@ -38,14 +53,33 @@ export function About({ credentials, jobs }: { credentials: Credential[]; jobs: 
               <dt>Status</dt>
               <dd>
                 <span className="dot" style={{ marginRight: 8 }} aria-hidden="true" />
-                {siteConfig.availabilityText[siteConfig.availability]}
+                {availabilityText[settings.availability]}
               </dd>
             </div>
           </dl>
+          <div className="about-lists">
+            <div>
+              <h2 className="mono muted">Good at</h2>
+              <ul className="check-list">
+                {GOOD_AT.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </div>
+            <div>
+              <h2 className="mono muted">Not for me</h2>
+              <ul className="problem-list">
+                {NOT_FOR_ME.map((x) => (
+                  <li key={x}>{x}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
         </div>
 
         <div className="about2-side">
-          <h3 className="mono muted">Experience</h3>
+          <Portrait className="about-portrait" sizes="(max-width: 860px) 78vw, 340px" />
+          <h2 className="mono muted">Experience</h2>
           <ol className="timeline">
             {jobs.map((job) => (
               <li key={job.company + job.dates}>
@@ -57,7 +91,20 @@ export function About({ credentials, jobs }: { credentials: Credential[]; jobs: 
               </li>
             ))}
           </ol>
-          <h3 className="mono muted">Education &amp; certifications</h3>
+          <h2 className="mono muted">How I work</h2>
+          <ul className="timeline">
+            <li>
+              <span />
+              <span>{settings.workingHoursText}</span>
+              <span />
+            </li>
+            <li>
+              <span />
+              <span>Your Slack, Teams, ClickUp or email · weekly written updates · Git and staging</span>
+              <span />
+            </li>
+          </ul>
+          <h2 className="mono muted">Education &amp; certifications</h2>
           <ul className="timeline">
             {credentials.map((c) => (
               <li key={c.title}>
@@ -69,6 +116,6 @@ export function About({ credentials, jobs }: { credentials: Credential[]; jobs: 
           </ul>
         </div>
       </div>
-    </section>
+    </div>
   );
 }

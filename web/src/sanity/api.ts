@@ -1,6 +1,14 @@
 import type { Post } from '@/lib/types';
 import { client } from './client';
-import { ALL_POSTS_QUERY, LATEST_POSTS_QUERY, POST_BY_SLUG_QUERY, POST_SLUGS_QUERY, PROJECTS_QUERY } from './queries';
+import {
+  ALL_POSTS_QUERY,
+  LATEST_POSTS_QUERY,
+  POST_BY_SLUG_QUERY,
+  POST_SLUGS_QUERY,
+  PROJECTS_QUERY,
+  SERVICES_QUERY,
+  SITE_SETTINGS_QUERY,
+} from './queries';
 
 /**
  * Data-access functions. Pages call THESE, never the client directly.
@@ -43,6 +51,16 @@ export function getPostBySlug(slug: string): Promise<Post | null> {
  */
 export function getSanityProjects(): Promise<unknown[]> {
   return safeFetch<unknown[]>(PROJECTS_QUERY, {}, []);
+}
+
+/** Raw "Site settings" singleton (or null). Repaired in lib/settings.ts. */
+export function getSanitySiteSettings(): Promise<unknown> {
+  return safeFetch<unknown>(SITE_SETTINGS_QUERY, {}, null);
+}
+
+/** Raw service documents. Repaired in lib/services.ts. */
+export function getSanityServices(): Promise<unknown[]> {
+  return safeFetch<unknown[]>(SERVICES_QUERY, {}, []);
 }
 
 /**

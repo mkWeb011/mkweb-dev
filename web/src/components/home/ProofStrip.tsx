@@ -1,14 +1,5 @@
-import { proofStrip } from '@/content/home';
-
-/** Job: instant credibility. No client logos until permission is confirmed. */
-export function ProofStrip() {
-  return (
-    <section className="proof wrap" aria-label="Experience at a glance">
-      <ul className="mono">
-        {proofStrip.map((item) => (
-          <li key={item}>{item}</li>
-        ))}
-      </ul>
-    </section>
-  );
-}
+// Removed in v1.7.0 — nothing imports this file any more.
+// It is kept as an empty module so that copying a release over an older
+// checkout overwrites the old version instead of leaving it behind.
+// Safe to delete.
+export {};

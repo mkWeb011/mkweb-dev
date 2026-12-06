@@ -2,16 +2,19 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { siteConfig } from '@/site.config';
+import { brand } from '@/site.config';
 import { cx } from '@/lib/format';
-import { BookLink } from '@/components/analytics/TrackedLinks';
+import { isBannerActive } from '@/lib/settings';
+import { CallCta, Cta } from '@/components/analytics/TrackedLinks';
+import { useSettings } from '@/components/providers/SettingsProvider';
 import { Menu } from './Menu';
 import styles from './Header.module.css';
 
 /**
- * Fixed header: brand · availability · "Book a 20-min intro" · Menu.
- * No horizontal nav on any screen size: the big Menu button opens the
- * full-screen menu, which is where the story's chapters live.
+ * Fixed header, identical on every page: brand · availability banner ·
+ * White-label · call button · Menu. No horizontal nav (owner decision,
+ * 6 Dec 2026): the big Menu button opens the full-screen menu, which holds
+ * the research D-13 structure (Services, White-label, Work, Writing, About).
  */
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -34,30 +37,39 @@ export function Header() {
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  const status = siteConfig.availability;
+  const settings = useSettings();
+  // Expiry is checked again in the browser: a static page built before the
+  // date must not keep showing an expired banner.
+  const [bannerOn, setBannerOn] = useState(true);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setBannerOn(isBannerActive(settings.availabilityBanner));
+  }, [settings.availabilityBanner]);
+  const banner = bannerOn && settings.availability !== 'booked' ? settings.availabilityBanner : null;
 
   return (
     <>
       <header
         className={cx(styles.header, scrolled && styles.scrolled, hidden && !menuOpen && styles.hidden, menuOpen && styles.menuOpen)}
       >
-        <Link className={styles.brand} href="/" aria-label={`${siteConfig.name} — home`}>
-          <b>{siteConfig.name}</b>
-          <span className="mono">WordPress · WooCommerce</span>
+        <Link className={styles.brand} href="/" aria-label={`${brand.name} — home`}>
+          <b>{brand.name}</b>
+          <span className="mono">{brand.person}</span>
         </Link>
 
         <div className={styles.right}>
-          {status !== 'booked' && (
+          {banner && (
             <span className={cx(styles.status, 'mono')}>
               <span className="dot" aria-hidden="true" />
-              <span className={styles.long}>{siteConfig.availabilityText[status]}</span>
+              <span className={styles.long}>{banner.text}</span>
             </span>
           )}
 
-          <BookLink location="header" className={styles.book}>
-            <span className={styles.long}>{siteConfig.bookingLabel}</span>
-            <span className={styles.short}>Book intro</span>
-          </BookLink>
+          <Cta id="header-white-label" href="/white-label-wordpress-development/" location="header" className={styles.wl}>
+            For agencies
+          </Cta>
+
+          <CallCta location="header" className={styles.book} />
 
           <button
             ref={buttonRef}

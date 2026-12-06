@@ -10,29 +10,41 @@ The site never calls `gtag()` directly. It pushes events to `window.dataLayer`
 3. Copy the `GTM-XXXXXXX` id into the Cloudflare build variable `NEXT_PUBLIC_GTM_ID` and redeploy.
 4. Preview mode → open the site → accept cookies → check that the events below arrive.
 
-## 2. Consent Mode v2
-Defaults are inlined in `<head>` before GTM loads: everything `denied`, `wait_for_update: 500`.
-The banner (`ConsentBanner.tsx`) calls `gtag('consent','update', …)` with `analytics_storage: granted` on Accept.
-Ads storage stays denied until Google Ads is actually used.
+## 2. Consent — "basic" mode (v1.7.0)
+GTM (and therefore GA4) and Microsoft Clarity are **not loaded at all** until the visitor clicks
+"Accept analytics" (`web/src/components/analytics/Analytics.tsx`). Consent Mode v2 defaults are still
+inlined in `<head>` (all `denied`) so any Google tag starts in the right state. Cloudflare Web Analytics
+is cookieless and always loads. Events pushed before consent wait in `window.dataLayer`; GTM processes
+them when it starts.
 
-## 3. Events (dataLayer contract)
+## 3. Events (dataLayer contract — research section 54)
 | Event | When | Params | GA4 key event? |
 |---|---|---|---|
-| `generate_lead` | brief sent successfully | `lead_type`, `form_path`, `budget_range`, `currency` | **yes** |
-| `book_call_click` | any booking button | `cta_location` | **yes** |
-| `email_click` | mailto link | `cta_location` | no |
-| `form_start` | first field touched | `form_path` | no |
-| `form_step` | step completed | `step`, `form_path` | no |
-| `pricing_view` | pricing block 50% visible | `page` | no |
-| `case_study_view` | 30 s engaged on `/work/*` | `slug`, `platform` | no |
-| `social_click` | LinkedIn/Upwork/GitHub | `network`, `cta_location` | no |
+| `page_view` | every route change | `page_type` (home/service/article/case/other), `page_path` | — |
+| `service_page_view` | service page shown | `service_slug`, `service_tier` | no |
+| `case_study_view` | case study shown | `case_slug`, `related_service` | no |
+| `article_scroll` | 25/50/75/100 % of an article | `article_slug`, `percent` | no |
+| `article_read` | 60 % scroll **and** 45 s engaged | `article_slug`, `cluster` | no |
+| `cta_click` | any CTA (shared component) | `cta_id`, `cta_text`, `location`, `target` | no |
+| `contact_email_click` | mailto link | `location` | no |
+| `form_start` | first field touched | `form_id` (brief/agency), `segment` | no |
+| `form_step` | step completed | `form_id`, `step` | no |
+| `form_submit` | Worker confirmed (HTTP 200) | `form_id`, `segment`, `budget_band`, `service` | **yes** |
+| `booking_started` | Cal.com embed ready | `event_type` (intro/partner) | no |
+| `meeting_booked` | Cal.com booking success | `event_type` | **yes** |
+
+**Two GA4 settings that must change for this contract:**
+- Admin → Data streams → Enhanced measurement → turn **off "Form interactions"**. GA4 would
+  otherwise send its own `form_start`/`form_submit` and double-count ours.
+- In the GA4 Google tag (GTM), set `send_page_view` to **false** — the site sends `page_view`
+  itself with `page_type` on every App Router navigation (the GTM container JSON already does this).
 
 UTM + referrer of the first page view are kept in `sessionStorage` and sent with the brief (you see them in the email).
 
 ## 4. GA4 settings checklist
 - Data retention → 14 months.
-- Admin → Events → mark `generate_lead` and `book_call_click` as key events.
-- Custom dimensions (event scope): `lead_type`, `cta_location`, `form_path`, `budget_range`, `slug`, `platform`.
+- Admin → Events → mark `form_submit` and `meeting_booked` as key events.
+- Custom dimensions (event scope): `page_type`, `service_slug`, `case_slug`, `related_service`, `article_slug`, `cluster`, `cta_id`, `location`, `form_id`, `segment`, `budget_band`, `service`, `event_type`.
 - Data filters → internal traffic: your home IP.
 - Channel group → copy *Default* → add channel **AI assistants** above *Referral*:
   source matches regex

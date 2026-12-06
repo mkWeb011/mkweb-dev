@@ -5,13 +5,14 @@ import { notFound } from 'next/navigation';
 import { findProject, getNextProject, projectNumber } from '@/lib/projects';
 import { getProjects } from '@/lib/project-repository';
 import { ProjectVisual } from '@/components/ui/ProjectVisual';
-import { ToConfirm } from '@/components/ui/ToConfirm';
-import { BookLink } from '@/components/analytics/TrackedLinks';
+import { CallCta, Cta } from '@/components/analytics/TrackedLinks';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { metaFor } from '@/content/work';
+import { relatedServiceSlug, services } from '@/content/services';
 import { breadcrumbNode, graph, PERSON_ID } from '@/lib/schema';
 import { pageMeta } from '@/lib/seo';
-import { siteConfig } from '@/site.config';
+import { getSiteSettings } from '@/lib/settings-server';
+import { brand } from '@/site.config';
 import type { Project } from '@/lib/types';
 
 /*
@@ -36,20 +37,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = findProject(await getProjects(), slug);
   if (!project) return {};
   return pageMeta({
-    title: `${project.name} — ${project.tags.slice(0, 2).join(' & ')} | Case Study`,
-    absoluteTitle: true,
+    title: `${project.name} — ${project.tags.slice(0, 2).join(' & ')} case study`,
     description: project.summary.slice(0, 155),
     path: `/work/${project.slug}/`,
     type: 'article',
   });
 }
 
-/** The call to action that matches the kind of project. */
+/** The question that matches the kind of project (the button below adapts its own label). */
 function ctaFor(project: Project): string {
-  if (project.tags.includes('Migration')) return 'Planning a migration to WordPress? Book a 20-min review.';
-  if (project.tags.includes('WooCommerce')) return 'Store with a similar problem? Book a 20-min intro.';
-  if (metaFor(project.slug).badge === 'Via agency') return 'Agency with similar work in the queue? Book a 20-min intro.';
-  return 'Similar project in mind? Book a 20-min intro.';
+  if (project.tags.includes('Migration')) return 'Planning a migration to WordPress?';
+  if (project.tags.includes('WooCommerce')) return 'Store with a similar problem?';
+  if (metaFor(project.slug).badge === 'Via agency') return 'Agency with similar work in the queue?';
+  return 'Similar project in mind?';
 }
 
 /** Small layout helper: a labelled row of the case study. */
@@ -64,26 +64,29 @@ function Section({ label, children }: { label: string; children: ReactNode }) {
 
 export default async function CaseStudyPage({ params }: Props) {
   const { slug } = await params;
-  const all = await getProjects();
+  const [all, settings] = await Promise.all([getProjects(), getSiteSettings()]);
   const project = findProject(all, slug);
   if (!project) notFound(); // renders app/not-found.tsx
 
   const next = getNextProject(project, all);
+  // Research A-16 / D-11: every case points to the service it proves.
+  const service = services.find((s) => s.slug === relatedServiceSlug(project.slug, project.tags));
 
   const path = `/work/${project.slug}/`;
   const creativeWork = {
     '@type': 'CreativeWork',
     name: project.name,
     description: project.summary,
-    url: `${siteConfig.url}${path}`,
+    url: `${brand.url}${path}`,
     author: { '@id': PERSON_ID },
     about: project.tags,
   };
 
   return (
-    <article className="case" data-platform={project.tags.join(',')}>
+    <article className="case" data-case={project.slug} data-related-service={service?.slug ?? ''}>
       <JsonLd
         json={graph(
+          settings,
           creativeWork,
           breadcrumbNode([
             { name: 'Home', path: '/' },
@@ -107,18 +110,24 @@ export default async function CaseStudyPage({ params }: Props) {
 
       {metaFor(project.slug).badge && <p className="role-badge case-badge mono">{metaFor(project.slug).badge}</p>}
       <dl className="cs-meta">
-        <div>
-          <dt className="mono">Client</dt>
-          <dd>{project.client ?? <ToConfirm />}</dd>
-        </div>
-        <div>
-          <dt className="mono">Engagement</dt>
-          <dd>{project.engagement ?? <ToConfirm />}</dd>
-        </div>
-        <div>
-          <dt className="mono">Period</dt>
-          <dd>{project.period ?? <ToConfirm />}</dd>
-        </div>
+        {project.client && (
+          <div>
+            <dt className="mono">Client</dt>
+            <dd>{project.client}</dd>
+          </div>
+        )}
+        {project.engagement && (
+          <div>
+            <dt className="mono">Engagement</dt>
+            <dd>{project.engagement}</dd>
+          </div>
+        )}
+        {project.period && (
+          <div>
+            <dt className="mono">Period</dt>
+            <dd>{project.period}</dd>
+          </div>
+        )}
         <div>
           <dt className="mono">My role</dt>
           <dd>{project.role}</dd>
@@ -133,12 +142,14 @@ export default async function CaseStudyPage({ params }: Props) {
         <p className="cs-lead">{project.overview}</p>
       </Section>
 
-      <Section label="The challenge">
-        {project.challenge ? <p>{project.challenge}</p> : <ToConfirm label="Brief to be confirmed" />}
-      </Section>
+      {project.challenge && (
+        <Section label="The challenge">
+          <p>{project.challenge}</p>
+        </Section>
+      )}
 
-      <Section label="Approach">
-        {project.approach.length > 0 ? (
+      {project.approach.length > 0 && (
+        <Section label="Approach">
           <ol className="steps">
             {project.approach.map((step) => (
               <li key={step.title}>
@@ -147,48 +158,40 @@ export default async function CaseStudyPage({ params }: Props) {
               </li>
             ))}
           </ol>
-        ) : (
-          <ToConfirm label="Approach to be written" />
-        )}
-      </Section>
+        </Section>
+      )}
 
-      <Section label="What I delivered">
-        {project.delivered.length > 0 ? (
+      {project.delivered.length > 0 && (
+        <Section label="What I delivered">
           <ul className="deliv">
             {project.delivered.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
-        ) : (
-          <ToConfirm label="Deliverables to be confirmed" />
-        )}
-      </Section>
+        </Section>
+      )}
 
-      <Section label="Stack">
-        {project.stack ? (
+      {project.stack && (
+        <Section label="Stack">
           <ul className="chips">
             {project.stack.map((tech) => (
               <li key={tech}>{tech}</li>
             ))}
           </ul>
-        ) : (
-          <ToConfirm label="Stack to be confirmed" />
-        )}
-      </Section>
+        </Section>
+      )}
 
-      <Section label="Verified outcomes">
-        {project.outcome && (
+      {/* Research D-11: outcomes appear only when they exist; otherwise the deliverables above speak. */}
+      {project.outcome && project.outcome.length > 0 && (
+        <Section label="Results">
           <ul className="deliv out">
             {project.outcome.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
-        )}
-        <p className="cs-note">
-          <ToConfirm label="Metrics pending verification" />
-          <span className="muted">Performance and business figures are published only once confirmed.</span>
-        </p>
-      </Section>
+          <p className="cs-note muted">Figures on this site are published only when the client has confirmed them.</p>
+        </Section>
+      )}
 
       <div className="case-foot">
         {project.links.length > 0 ? (
@@ -212,7 +215,19 @@ export default async function CaseStudyPage({ params }: Props) {
 
       <div className="case-cta">
         <p>{ctaFor(project)}</p>
-        <BookLink location={`case-${project.slug}`} className="btn btn-primary" />
+        {service && (
+          <p className="muted">
+            Related service: <b>{service.title}</b>
+          </p>
+        )}
+        <div className="hero-ctas">
+          <CallCta location="case" />
+          {service && (
+            <Cta id="case-related-service" href={`/${service.slug}/`} location="case" variant="ghost">
+              {`About ${service.navLabel.toLowerCase()}`}
+            </Cta>
+          )}
+        </div>
       </div>
     </article>
   );

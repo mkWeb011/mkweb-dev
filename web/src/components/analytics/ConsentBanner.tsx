@@ -5,6 +5,7 @@
  * "Accept analytics" and "Reject" have equal visual weight (a GDPR
  * requirement in practice: rejecting must be as easy as accepting).
  * Only analytics_storage can be granted; ad consent stays denied (no ads yet).
+ * Nothing from Google or Microsoft loads before "Accept analytics" (Analytics.tsx).
  * The footer's "Cookie settings" button reopens it (event 'mk:cookie-settings').
  */
 import Link from 'next/link';
@@ -12,8 +13,10 @@ import { useEffect, useState } from 'react';
 
 type Choice = 'granted' | 'denied';
 const KEY = 'mk-consent';
+/** Fired with the choice in `detail`; Analytics loads GTM/Clarity on 'granted'. */
+export const CONSENT_EVENT = 'mk:consent';
 
-function readChoice(): Choice | null {
+export function readChoice(): Choice | null {
   try {
     const v = localStorage.getItem(KEY);
     return v === 'granted' || v === 'denied' ? v : null;
@@ -42,6 +45,7 @@ export function ConsentBanner() {
     }
     const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
     gtag?.('consent', 'update', { analytics_storage: choice });
+    window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: choice }));
     setOpen(false);
   }
 
@@ -53,7 +57,7 @@ export function ConsentBanner() {
         Analytics cookies?
       </p>
       <p className="consent-text">
-        I use Google Analytics to see which pages help people decide. No ads, no selling data.{' '}
+        I use Google Analytics and Microsoft Clarity to see which pages help people decide. Nothing loads until you accept. No ads, no selling data.{' '}
         <Link href="/privacy/">Privacy</Link>
       </p>
       <div className="consent-actions">

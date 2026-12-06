@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import worker, { buildEmail, handleInquiry, type Email, type Env } from '../worker/index';
+import worker, { buildEmail, handleInquiry, hubspotPayloads, type Email, type Env, type Lead } from '../worker/index';
 
 const env: Env = {
   ASSETS: { fetch: async () => new Response('static', { status: 200 }) },
@@ -10,16 +10,16 @@ const env: Env = {
 };
 
 const valid = {
-  audience: 'A business / store owner',
-  services: 'Migration, Headless / Next.js',
+  audience: 'A company or organisation',
+  needs: 'Migration, Integration',
   platform: 'Webflow',
-  pages: '6–15',
-  currency: 'GBP',
-  budget: '3k–8k',
+  budget: '$5k–$10k',
   timeline: 'Flexible',
   name: 'Ana Petrović',
   email: 'ana@studio.rs',
-  message: 'Move our Webflow site to Next.js with Sanity and keep the rankings.',
+  company: 'Studio Ana',
+  message: 'Move our Webflow site to WordPress and keep the rankings.',
+  howFound: 'An AI assistant (ChatGPT / Perplexity / Gemini)',
 };
 
 function post(fields: Record<string, string>, json = true): Request {
@@ -47,31 +47,51 @@ test('valid brief → email sent, JSON ok', async () => {
   assert.equal(sent.length, 1);
   assert.equal(sent[0]!.reply_to, 'ana@studio.rs');
   assert.deepEqual(sent[0]!.to, ['me@example.com']);
-  assert.match(sent[0]!.subject, /business brief: Ana Petrović — Migration, Headless \/ Next\.js/);
-  assert.match(sent[0]!.text, /Budget range: 3k–8k/);
-  assert.match(sent[0]!.text, /Currency: GBP/);
+  assert.match(sent[0]!.subject, /company brief: Ana Petrović — Migration, Integration/);
+  assert.match(sent[0]!.text, /Budget \(USD\): \$5k–\$10k/);
+  assert.match(sent[0]!.text, /How did you find me\?: An AI assistant/);
   assert.match(sent[0]!.text, /Message:\nMove our Webflow site/);
 });
 
-test('no-JS form post → 303 redirect to /thank-you/?type=business', async () => {
+test('no-JS form post → 303 redirect to /thank-you/?type=company', async () => {
   const { send } = fakeSend();
   const res = await handleInquiry(post(valid, false), env, send);
   assert.equal(res.status, 303);
-  assert.equal(res.headers.get('Location'), '/thank-you/?type=business');
+  assert.equal(res.headers.get('Location'), '/thank-you/?type=company');
+});
+
+test('store path: urgency and store URL are required', async () => {
+  const { sent, send } = fakeSend();
+  const store = {
+    audience: 'A store owner',
+    needs: 'Fix, Accessibility',
+    budget: 'Under $1.5k',
+    urgency: 'This week',
+    name: 'Mia',
+    email: 'mia@shop.example',
+    company: 'Shop',
+  };
+  const missing = await handleInquiry(post(store), env, send);
+  assert.equal(missing.status, 422, 'store URL missing');
+  const ok = await handleInquiry(post({ ...store, currentSite: 'shop.example' }), env, send);
+  assert.equal(ok.status, 200);
+  assert.match(sent[0]!.subject, /store brief: Mia — Fix, Accessibility/);
 });
 
 test('agency path: short brief accepted, agency named in subject', async () => {
   const { sent, send } = fakeSend();
   const res = await handleInquiry(
     post({
-      audience: 'An agency (white-label work)',
-      needs: 'Overflow capacity, Drupal legacy / migration',
-      monthlyHours: '10–20',
-      start: 'ASAP',
+      audience: 'An agency',
+      needs: 'Overflow, Ongoing capacity',
+      platform: 'WooCommerce',
+      budget: 'Monthly capacity',
+      timeline: 'ASAP',
+      whiteLabel: 'Yes — under our brand',
       name: 'Tom Hale',
       email: 'tom@north.studio',
       company: 'North Studio',
-      message: 'Mostly WooCommerce tickets, we use Jira and GitHub.',
+      currentSite: 'north.studio',
       utm_source: 'coldemail',
       utm_campaign: 'agency-overflow-dec26',
     }),
@@ -79,7 +99,7 @@ test('agency path: short brief accepted, agency named in subject', async () => {
     send,
   );
   assert.equal(res.status, 200);
-  assert.match(sent[0]!.subject, /agency brief: Tom Hale — Overflow capacity/);
+  assert.match(sent[0]!.subject, /agency brief: Tom Hale — Overflow, Ongoing capacity/);
   assert.match(sent[0]!.text, /utm_source: coldemail/);
 });
 
@@ -98,7 +118,7 @@ test('missing answers → 422 with the first invalid step', async () => {
   const res = await handleInquiry(post({ ...valid, budget: '', email: 'nope' }), env, send);
   assert.equal(res.status, 422);
   const body = (await res.json()) as { step: number; errors: Record<string, string> };
-  assert.equal(body.step, 3); // step 0 is "who are you", budget is step 3
+  assert.equal(body.step, 1); // step 0 is "who are you", budget is on step 1
   assert.ok(body.errors.budget);
   assert.equal(sent.length, 0);
 });
@@ -135,7 +155,43 @@ test('router: unknown /api path is 404, everything else goes to static assets', 
 });
 
 test('buildEmail: plain text, subject capped', () => {
-  const email = buildEmail({ name: 'x'.repeat(300), services: ['Redesign'], email: 'a@b.co', message: 'Hi' }, env);
+  const email = buildEmail({ name: 'x'.repeat(300), needs: ['New site'], email: 'a@b.co', message: 'Hi' }, env);
   assert.ok(email.subject.length <= 180);
   assert.equal(email.from, env.INQUIRY_FROM);
+});
+
+
+test('HubSpot: runs after the email, only with a token, and never fails the lead', async () => {
+  const { sent, send } = fakeSend();
+  const leads: Lead[] = [];
+  const crm = { ...env, HUBSPOT_TOKEN: 'pat-test' };
+  const ok = await handleInquiry(post(valid), crm, send, undefined, async (lead) => void leads.push(lead));
+  assert.equal(ok.status, 200);
+  assert.equal(leads.length, 1);
+  assert.equal(leads[0]!.segment, 'company');
+  const down = await handleInquiry(post(valid), crm, send, undefined, async () => {
+    throw new Error('HubSpot 500');
+  });
+  assert.equal(down.status, 200, 'a CRM outage must not lose a lead that reached the inbox');
+  assert.equal(sent.length, 2);
+  const noToken: Lead[] = [];
+  await handleInquiry(post(valid), env, send, undefined, async (lead) => void noToken.push(lead));
+  assert.equal(noToken.length, 0);
+});
+
+test('hubspotPayloads: standard properties, segment/budget/source in the deal', () => {
+  const { contact, deal } = hubspotPayloads(
+    {
+      values: { name: 'Ana Maria Petrović', email: 'ana@studio.rs', company: 'Studio Ana', currentSite: 'studio.rs', needs: ['Migration'], budget: '$5k–$10k', howFound: 'LinkedIn' },
+      segment: 'company',
+      attribution: { utm_source: 'linkedin' },
+      summary: 'What do you need?: Migration',
+    },
+    'appointmentscheduled',
+  );
+  assert.deepEqual(contact.properties, { email: 'ana@studio.rs', firstname: 'Ana', lastname: 'Maria Petrović', company: 'Studio Ana', website: 'studio.rs' });
+  assert.equal(deal.properties.dealstage, 'appointmentscheduled');
+  assert.match(deal.properties.description, /Segment: company/);
+  assert.match(deal.properties.description, /Budget: \$5k–\$10k/);
+  assert.match(deal.properties.description, /utm_source: linkedin/);
 });

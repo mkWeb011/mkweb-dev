@@ -1,9 +1,12 @@
 import type { Metadata, Viewport } from 'next';
 import { Inter_Tight, Instrument_Serif, JetBrains_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
-import { site } from '@/content/site';
-import { siteConfig } from '@/site.config';
-import { Analytics, CONSENT_DEFAULTS } from '@/components/analytics/Analytics';
+import { brand, tracking } from '@/site.config';
+import { Analytics } from '@/components/analytics/Analytics';
+import { CONSENT_DEFAULTS } from '@/lib/consent';
+import { HOME_TITLE, TITLE_TEMPLATE } from '@/lib/seo';
+import { getSiteSettings } from '@/lib/settings-server';
+import { SettingsProvider } from '@/components/providers/SettingsProvider';
 import { PageTransition } from '@/components/motion/PageTransition';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
@@ -29,12 +32,13 @@ const mono = JetBrains_Mono({ subsets: ['latin', 'latin-ext'], variable: '--font
 
 /** Defaults for every page; each page sets its own title, description and canonical (lib/seo.ts). */
 export const metadata: Metadata = {
-  metadataBase: new URL(site.url),
-  title: { default: site.title, template: `%s | ${site.name}` },
-  description: site.description,
-  openGraph: { type: 'website', siteName: site.name, images: [{ url: '/og-default.png', width: 1200, height: 630 }] },
+  metadataBase: new URL(brand.url),
+  title: { default: HOME_TITLE, template: TITLE_TEMPLATE },
+  description:
+    'Senior WordPress, WooCommerce and headless engineering for agencies and growing businesses — builds, migrations and the pipeline behind them. White-label when you need it.',
+  openGraph: { type: 'website', siteName: brand.name, images: [{ url: '/og-default.png', width: 1200, height: 630 }] },
   twitter: { card: 'summary_large_image' },
-  robots: siteConfig.allowIndexing ? { index: true, follow: true } : { index: false, follow: true },
+  robots: tracking.allowIndexing ? { index: true, follow: true } : { index: false, follow: true },
 };
 
 export const viewport: Viewport = {
@@ -47,29 +51,45 @@ export const viewport: Viewport = {
  * boot (removed by SiteMotion, or after 4 s as a safety net). Without it
  * the text would flash visible → hidden → animated in.
  */
+/*
+ * Brand intro (research A-19): "mkweb-dev" types out over the already-painted
+ * home page, then fades — 800 ms in total, CSS only (globals.css, .intro).
+ * Shown only when the visit STARTS on the home page, once per session, never
+ * with reduced motion. Any click, key, wheel or touch dismisses it. If this
+ * script fails, the class is never added and the overlay never appears.
+ */
+const introScript = `(function(d){try{if(location.pathname!=='/'||matchMedia('(prefers-reduced-motion: reduce)').matches||sessionStorage.getItem('mk-intro'))return;sessionStorage.setItem('mk-intro','1');d.classList.add('intro-on');var off=function(){d.classList.remove('intro-on');['pointerdown','keydown','wheel','touchstart'].forEach(function(e){removeEventListener(e,off)})};['pointerdown','keydown','wheel','touchstart'].forEach(function(e){addEventListener(e,off,{passive:true})});setTimeout(off,850)}catch(e){}})(document.documentElement)`;
+
 const motionGuard = `(function(d){try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion-pending');setTimeout(function(){d.classList.remove('motion-pending')},4000)}}catch(e){}})(document.documentElement)`;
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const settings = await getSiteSettings();
   return (
     // suppressHydrationWarning: the inline script adds a class to <html>
     // before React hydrates — expected, so we silence that one warning.
     <html lang="en" className={`${sans.variable} ${serif.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: motionGuard }} />
+        <script dangerouslySetInnerHTML={{ __html: introScript }} />
         {/* Consent Mode v2 defaults: must run before any Google tag. */}
         <script dangerouslySetInnerHTML={{ __html: CONSENT_DEFAULTS }} />
       </head>
       <body>
-        <a className="skip" href="#main">
-          Skip to content
-        </a>
-        <SmoothScroll>
-          <Header />
-          <main id="main">{children}</main>
-          <Footer />
-        </SmoothScroll>
-        <PageTransition />
-        <Analytics />
+        <SettingsProvider value={settings}>
+          <a className="skip" href="#main">
+            Skip to content
+          </a>
+          <div className="intro" aria-hidden="true">
+            <span className="intro-word">mkweb-dev</span>
+          </div>
+          <SmoothScroll>
+            <Header />
+            <main id="main">{children}</main>
+            <Footer />
+          </SmoothScroll>
+          <PageTransition />
+          <Analytics />
+        </SettingsProvider>
       </body>
     </html>
   );

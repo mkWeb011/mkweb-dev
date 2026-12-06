@@ -10,9 +10,22 @@ import { schemaTypes } from './schemaTypes';
  */
 export default defineConfig({
   name: 'default',
-  title: 'Marko Kostić — Content',
+  title: 'mkweb-dev — Content',
   projectId: process.env.SANITY_STUDIO_PROJECT_ID ?? '',
   dataset: process.env.SANITY_STUDIO_DATASET ?? 'production',
-  plugins: [structureTool(), visionTool()],
+  plugins: [
+    structureTool({
+      // "Site settings" is a singleton: one fixed document, not a list.
+      structure: (S) =>
+        S.list()
+          .title('Content')
+          .items([
+            S.listItem().title('Site settings').id('siteSettings').child(S.document().schemaType('siteSettings').documentId('siteSettings')),
+            S.divider(),
+            ...S.documentTypeListItems().filter((item: { getId(): string | undefined }) => item.getId() !== 'siteSettings'),
+          ]),
+    }),
+    visionTool(),
+  ],
   schema: { types: schemaTypes },
 });

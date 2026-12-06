@@ -1,7 +1,5 @@
-/**
- * Visible marker for content that is not verified yet.
- * Policy of this site: never invent facts — show the gap instead.
- */
-export function ToConfirm({ label = 'To be confirmed' }: { label?: string }) {
-  return <span className="tbv">{label}</span>;
-}
+// Removed in v1.7.0 — nothing imports this file any more.
+// It is kept as an empty module so that copying a release over an older
+// checkout overwrites the old version instead of leaving it behind.
+// Safe to delete.
+export {};

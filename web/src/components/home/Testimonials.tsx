@@ -7,10 +7,12 @@ import { SectionHead } from '@/components/ui/SectionHead';
  * (A text badge, not Upwork's logo file: drop an official SVG into
  * public/brands/upwork.svg and swap it in if you want the mark itself.)
  */
-export function Testimonials() {
+/** Hidden until there are at least two quotes (research D-27). */
+export function Testimonials({ index = '07 / Feedback' }: { index?: string }) {
+  if (testimonials.length < 2) return null;
   return (
     <section className="voices wrap" id="feedback" aria-labelledby="voices-h">
-      <SectionHead index="04 / Feedback" title="What clients and" accent="colleagues say" aside="Upwork · LinkedIn" id="voices-h" />
+      <SectionHead index={index} title="What clients and" accent="colleagues say" aside="Upwork · LinkedIn" id="voices-h" />
       <div className="voices-grid">
         {testimonials.map((t) => (
           <figure key={t.quote.slice(0, 40)} className={`voice voice-${t.source}`}>

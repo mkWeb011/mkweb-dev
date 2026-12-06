@@ -205,3 +205,28 @@
     padding: 0 14px;
   }
 }
+
+/* v1.7: secondary link to the white-label page (agencies are the first market). */
+.wl {
+  display: inline-flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 18px;
+  color: var(--ink-2);
+  font-size: 15px;
+  transition: color 0.3s;
+}
+.wl:hover {
+  color: var(--ink);
+}
+@media (max-width: 1100px) {
+  .wl {
+    display: none;
+  }
+}
+/* On phones the call button lives in the menu and in every page's hero. */
+@media (max-width: 560px) {
+  .book {
+    display: none;
+  }
+}
