@@ -13,12 +13,6 @@ import { usePathname } from 'next/navigation';
 import { Menu } from './Menu';
 import styles from './Header.module.css';
 
-/**
- * Fixed header, identical on every page: brand · availability banner ·
- * White-label · call button · Menu. No horizontal nav (owner decision,
- * 6 Dec 2026): the big Menu button opens the full-screen menu, which holds
- * the research D-13 structure (Services, White-label, Work, Writing, About).
- */
 export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
