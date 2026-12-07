@@ -86,6 +86,54 @@ export const post = defineType({
       name: 'body',
       type: 'blockContent',
     }),
+    // v1.8 — AEO/GEO: questions answered directly (FAQPage schema) and the sources cited.
+    defineField({
+      name: 'faqs',
+      title: 'FAQ (3–6 questions)',
+      type: 'array',
+      description: 'Real questions with a direct 2–3 sentence answer. Shown under the article and as FAQPage schema.',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'faq',
+          fields: [
+            defineField({ name: 'q', title: 'Question', type: 'string', validation: (rule) => rule.required() }),
+            defineField({ name: 'a', title: 'Answer', type: 'text', rows: 3, validation: (rule) => rule.required() }),
+          ],
+          preview: { select: { title: 'q' } },
+        }),
+      ],
+    }),
+    defineField({
+      name: 'sources',
+      title: 'Sources',
+      type: 'array',
+      description: 'Primary sources (laws, regulators, official docs). Listed at the end and in the schema as citations.',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'source',
+          fields: [
+            defineField({ name: 'title', type: 'string', validation: (rule) => rule.required() }),
+            defineField({ name: 'url', type: 'url', validation: (rule) => rule.required() }),
+          ],
+          preview: { select: { title: 'title', subtitle: 'url' } },
+        }),
+      ],
+    }),
+    defineField({
+      name: 'seoTitle',
+      title: 'SEO title (optional, ≤ 60 characters with the brand)',
+      type: 'string',
+      validation: (rule) => rule.max(60),
+    }),
+    defineField({
+      name: 'seoDescription',
+      title: 'Meta description (optional, ≤ 155 characters)',
+      type: 'text',
+      rows: 2,
+      validation: (rule) => rule.max(155),
+    }),
   ],
   orderings: [{ title: 'Newest first', name: 'publishedDesc', by: [{ field: 'publishedAt', direction: 'desc' }] }],
   preview: {

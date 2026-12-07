@@ -3,6 +3,31 @@
 All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [1.8.1] — 2026-12-07
+
+### Added
+- Two published articles ready for Sanity (`docs/content/posts.ndjson`, sources in `docs/content/articles/`):
+  European Accessibility Act for WooCommerce stores and the Cyber Resilience Act for WordPress agencies —
+  answer first, question-style headings, 5 FAQs each (FAQPage schema), cited primary sources.
+- Post fields `faqs`, `sources`, `seoTitle`, `seoDescription`; `BlogPosting` gets `citation`, `abstract`,
+  `inLanguage`. Sources and a "not legal advice" note render under each article.
+- Service pages and `/technical-audit/` list related articles (internal links).
+- HubSpot without a token: `HUBSPOT_PORTAL_ID` + `HUBSPOT_FORM_ID` send every lead and booking to a HubSpot
+  form (Forms API). HubSpot no longer lets new accounts create legacy private apps; the token path stays for later.
+- Optional Search Console / Bing meta verification (`NEXT_PUBLIC_GSC_VERIFICATION`, `NEXT_PUBLIC_BING_VERIFICATION`).
+- `npm run screenshots`: fresh homepage screenshots of client sites → `public/images/work/` + manifest, used
+  before the generated visual.
+- OG images for articles; OG lookup uses a generated manifest (`src/content/og-images.ts`) instead of the file system.
+
+### Changed
+- Case studies Summit SRE and CZ Finance removed (301 → `/work/`).
+- Article lists and bullets styled inside posts.
+- Consent banner: friendlier copy ("Help me make this site better?" · No thanks / Allow, equal buttons),
+  compact, bottom-right on desktop, appears after the first scroll or 6 s instead of covering the hero on arrival.
+
+### Fixed
+- Post cards linked to `/blog/<slug>/` (redirect hop) — now `/writing/<slug>/`.
+
 ## [1.8.0] — 2026-12-07
 
 Implements the "master prompt" (website improvements, 7 Dec 2026): P0 links and CTAs, the free audit

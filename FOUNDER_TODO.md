@@ -3,6 +3,12 @@
 Sve ovde je namerno prazno ili ima bezbednu podrazumevanu vrednost. Sajt radi i bez ovoga.
 Oznake P0/P1 su iz research-a (Developer implementation document, sekcija 60).
 
+## v1.8.1 — puštanje uživo (7. 12. 2026)
+- [ ] Ceo redosled je u vodiču „mkweb-dev — puštanje uživo: marketing i integracije korak po korak".
+- [ ] Pročitaj oba članka posle uvoza u Sanity (potpisani su tvojim imenom).
+- [ ] Screenshotovi: `npm run screenshots`, pa pregledaj svaku sliku. Mitsubishi i SES/Intelsat: sopstvena slika + `--index-only`.
+- [ ] HubSpot ide preko forme (bez tokena) — `HUBSPOT_PORTAL_ID`, `HUBSPOT_FORM_ID`.
+
 ## v1.8.0 — besplatni audit, Cal.com, HubSpot (master prompt, 7. 12. 2026)
 - [ ] **Datum kraja kampanje**: Sanity → Site settings → Free audit offer → `freeUntil`.
       Podrazumevano **21. 12. 2026** (danas + 14 dana). Ako lansiraš kasnije, pomeri datum.

@@ -11,13 +11,4 @@ export interface Screenshot {
   date: string;
 }
 
-export const screenshots: Record<string, Screenshot> = {
-  'aprico': { src: '/images/work/aprico.jpg', width: 1600, height: 1000, date: '2026-12-07' },
-  'idsa': { src: '/images/work/idsa.jpg', width: 1600, height: 1000, date: '2026-12-07' },
-  'jdh-capital': { src: '/images/work/jdh-capital.jpg', width: 1600, height: 1000, date: '2026-12-07' },
-  'kudanil': { src: '/images/work/kudanil.jpg', width: 1600, height: 1000, date: '2026-12-07' },
-  'septeni-global': { src: '/images/work/septeni-global.jpg', width: 1600, height: 1000, date: '2026-12-07' },
-  'social-hype': { src: '/images/work/social-hype.jpg', width: 1600, height: 1000, date: '2026-12-07' },
-  'swan-learning-center': { src: '/images/work/swan-learning-center.jpg', width: 1600, height: 1000, date: '2026-12-07' },
-  'zignify': { src: '/images/work/zignify.jpg', width: 1600, height: 1000, date: '2026-12-07' },
-};
+export const screenshots: Record<string, Screenshot> = {};

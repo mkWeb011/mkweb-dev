@@ -18,6 +18,19 @@ For each: location Google Meet or Cal Video, Availability → your working hours
 "Walk through my audit plan", "Agency partner call". Copy the public links into Sanity → Site settings (or the
 `NEXT_PUBLIC_BOOKING_URL*` build variables) and rebuild.
 
+## 1b. HubSpot without a token (v1.8.1 — the default)
+HubSpot stopped letting accounts create legacy private apps in autumn 2026; a token now needs a
+CLI-built app. So the Worker can send every lead and every booking to a **HubSpot form** instead —
+no token, no secret:
+1. Create the properties in §2.
+2. Marketing → Forms → Create form (Embedded) with Email, First name, Last name, Company name, Website URL,
+   Message + the six custom properties as hidden fields → Publish.
+3. Worker variables: `HUBSPOT_PORTAL_ID` (account number) and `HUBSPOT_FORM_ID` (form GUID).
+   EU-hosted account and "form can't be found"? Add `HUBSPOT_FORMS_HOST=api-eu1.hsforms.com`.
+Contacts are created/updated automatically; deals are created by hand (one click on the contact).
+Set `HUBSPOT_TOKEN` later and the Worker switches to the full API (contact + deal + "Call booked").
+Step-by-step (Serbian): the "puštanje uživo" guide.
+
 ## 2. HubSpot custom properties (Contacts)
 Settings → Properties → Contact properties → Create:
 

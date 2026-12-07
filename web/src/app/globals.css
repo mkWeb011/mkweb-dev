@@ -2110,49 +2110,73 @@ html.has-motion .scroll-progress {
   }
 }
 
-/* ---------- consent banner ---------- */
+/* ---------- consent banner (v1.8.1: compact, bottom-right, never over the hero CTAs) ---------- */
 .consent {
   position: fixed;
-  left: var(--pad);
+  right: var(--pad);
   bottom: 20px;
   z-index: 130; /* below the open menu (135) and the page curtain */
   display: grid;
-  gap: 12px;
-  max-width: 420px;
-  padding: 22px;
+  gap: 10px;
+  max-width: 360px;
+  padding: 18px 18px 16px;
   border: 1px solid var(--line-2);
-  border-radius: 10px;
+  border-radius: 12px;
   background: var(--bg-3);
   box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+  font-size: var(--fs-s);
+  animation: consent-in 0.5s var(--ease) both;
+}
+@keyframes consent-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
 }
 .consent-title {
   font-weight: 500;
+  color: var(--ink);
 }
 .consent-text {
   color: var(--ink-2);
+  line-height: 1.5;
 }
 .consent-text a {
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .consent-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
+  margin-top: 2px;
 }
+/* Same size, same style for both choices — on purpose. */
 .consent-btn {
   min-height: 44px;
   border: 1px solid var(--line-2);
   border-radius: 999px;
+  color: var(--ink);
+  transition:
+    background 0.3s var(--ease),
+    color 0.3s var(--ease);
 }
-.consent-btn:hover {
+.consent-btn:hover,
+.consent-btn:focus-visible {
   background: var(--ink);
   color: var(--bg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .consent {
+    animation: none;
+  }
 }
 @media (max-width: 560px) {
   .consent {
     left: 12px;
     right: 12px;
     max-width: none;
+    padding: 14px;
   }
 }
 

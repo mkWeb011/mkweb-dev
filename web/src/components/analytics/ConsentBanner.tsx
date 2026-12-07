@@ -30,12 +30,28 @@ export function ConsentBanner() {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
-    // Reading localStorage is only possible after hydration.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (readChoice() === null) setOpen(true);
+    // v1.8.1: do not cover the hero on arrival. The banner appears after the
+    // first scroll or after 6 s, whichever comes first. Nothing loads before a
+    // choice anyway (Analytics.tsx), so waiting changes no data — it only lets
+    // people see the page before being asked.
     const reopen = () => setOpen(true);
     window.addEventListener('mk:cookie-settings', reopen);
-    return () => window.removeEventListener('mk:cookie-settings', reopen);
+    if (readChoice() !== null) return () => window.removeEventListener('mk:cookie-settings', reopen);
+
+    let shown = false;
+    const show = () => {
+      if (shown) return;
+      shown = true;
+      setOpen(true);
+      window.removeEventListener('scroll', show);
+    };
+    window.addEventListener('scroll', show, { passive: true, once: true });
+    const timer = window.setTimeout(show, 6000);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener('scroll', show);
+      window.removeEventListener('mk:cookie-settings', reopen);
+    };
   }, []);
 
   function choose(choice: Choice) {
@@ -61,20 +77,21 @@ export function ConsentBanner() {
   if (!open) return null;
 
   return (
-    <div className="consent" role="dialog" aria-labelledby="consent-h" aria-live="polite">
+    <div className="consent" role="dialog" aria-labelledby="consent-h" aria-describedby="consent-d" aria-live="polite">
+      {/* Honest ask, equal buttons (EU rule: refusing must be as easy as allowing). */}
       <p id="consent-h" className="consent-title">
-        Analytics cookies?
+        Help me make this site better?
       </p>
-      <p className="consent-text">
-        I use Google Analytics and Microsoft Clarity to see which pages help people decide. Nothing loads until you accept. No ads, no selling data.{' '}
-        <Link href="/privacy/">Privacy</Link>
+      <p id="consent-d" className="consent-text">
+        Anonymous stats on which pages are useful (Google Analytics, Microsoft Clarity). No ads, no selling data, nothing
+        loads unless you allow it. <Link href="/privacy/">Details</Link>
       </p>
       <div className="consent-actions">
         <button type="button" className="consent-btn" onClick={() => choose('denied')}>
-          Reject
+          No thanks
         </button>
         <button type="button" className="consent-btn" onClick={() => choose('granted')}>
-          Accept analytics
+          Allow
         </button>
       </div>
     </div>

@@ -1,17 +1,44 @@
-# Post drafts (master prompt §9.1)
+# Articles in Sanity (v1.8.1)
 
-`post-drafts.ndjson` holds four **empty draft templates** in Sanity format — titles, slugs, cluster and
-related service only. The body is four placeholder headings for Marko to replace. No text was written
-for him (out of scope, and no AI-invented claims).
+## Files
+| File | What it is |
+| --- | --- |
+| `articles/*.md` | The two published articles, written in Markdown (source of truth for this import) |
+| `build-articles.py` | Turns the Markdown into Sanity documents and checks SEO limits |
+| `posts.ndjson` | Output of the script — **this is what you import** |
+| `post-drafts.ndjson` | 4 empty draft templates for later posts (optional, unpublished) |
 
-Import once (drafts stay unpublished until you press Publish in the Studio):
-
+## Import the two articles (one command)
 ```bash
 cd studio
-npx sanity dataset import ../docs/content/post-drafts.ndjson production --missing
+npx sanity login            # once, if you are not logged in
+npx sanity dataset import ../docs/content/posts.ndjson production --replace
 ```
+`--replace` overwrites the same two documents if you run it again (safe to repeat).
+The Sanity webhook starts a Cloudflare rebuild; after ~2 minutes both articles are live at
+`/writing/european-accessibility-act-woocommerce-2026/` and `/writing/cyber-resilience-act-wordpress-agencies/`.
+If no rebuild starts, trigger it: Cloudflare → Workers & Pages → mkweb-dev → Deployments → Retry / or push any commit.
 
-`--missing` skips any draft that already exists, so running it twice is safe.
-Before publishing: fill **Answer first** (40–60 words), **Excerpt**, **Published at**, a main image
-with alt text, and replace every `[Marko: …]` heading. The writing index stays `noindex` until two
-posts are published.
+## Delete the old placeholders
+1. List every post in the dataset:
+   ```bash
+   npx sanity documents query '*[_type == "post"]{_id, title, publishedAt}'
+   ```
+2. Delete everything that is **not** one of the two new ones
+   (`post-european-accessibility-act-woocommerce-2026`, `post-cyber-resilience-act-wordpress-agencies`), e.g.:
+   ```bash
+   npx sanity documents delete <id-1> <id-2>
+   ```
+   Drafts have ids that start with `drafts.` — delete them the same way.
+3. The "Articles from real builds are on the way" text on `/writing/` disappears by itself: it only shows
+   when there are no posts. With two posts, `/writing/` becomes indexable and enters the sitemap.
+
+## Edit an article later
+Either edit it in the Studio (then the Markdown here is out of date — fine), or edit the Markdown,
+run `python3 docs/content/build-articles.py` and import again with `--replace`.
+After a real update, change **Updated at** so Google and AI assistants see a fresh date.
+
+## Write the next one
+Copy one of the Markdown files, keep the structure (answer first → question-style H2s → numbered steps → FAQ → Sources),
+run the script — it refuses to build if the answer is not 40–60 words, the title is too long or a FAQ is missing.
+Then `npm run og` in `web/` for its Open Graph image.
