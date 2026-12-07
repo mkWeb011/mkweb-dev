@@ -93,6 +93,21 @@ export function getNextProject(project: Project, list: Project[]): Project {
   return list[(index + 1) % list.length] ?? project;
 }
 
+/** The previous project in the list (wraps around), for case-study navigation. */
+export function getPreviousProject(project: Project, list: Project[]): Project {
+  const index = list.indexOf(project);
+  return list[(index - 1 + list.length) % list.length] ?? project;
+}
+
+/** Master prompt §8: which CTA a case study ends with. */
+export type CaseCtaKind = 'agency' | 'store' | 'default';
+
+export function caseCtaKind(tags: readonly string[], badge: string | undefined, buyerType: readonly string[] = []): CaseCtaKind {
+  if (badge === 'Via agency' || buyerType.includes('agency')) return 'agency';
+  if (tags.includes('WooCommerce') || buyerType.includes('woocommerce')) return 'store';
+  return 'default';
+}
+
 export type TagFilter = ProjectTag | 'All';
 
 /** How many projects carry each tag. Tags with 0 projects are dropped. */

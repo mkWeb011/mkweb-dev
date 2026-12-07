@@ -63,7 +63,7 @@ export const services: Service[] = [
       'Hosting, DNS, CI/CD and deployment',
       'Maintenance and rescue of existing client sites',
     ],
-    proof: ['idsa', 'social-hype', 'newtarget'],
+    proof: ['idsa', 'social-hype'],
     faqs: [
       { q: 'Will you ever contact our client?', a: 'No. I only talk to your client if you ask me to join a call, and then under your brand.' },
       { q: 'Do you sign an NDA?', a: 'Yes, before you share project or client details.' },

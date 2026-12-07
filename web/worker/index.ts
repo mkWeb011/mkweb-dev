@@ -20,7 +20,7 @@
  * email and is best-effort: a CRM outage must never lose a lead that has
  * already reached the inbox.
  */
-import { INQUIRY_FORM_NAME, audienceOf, audienceStep, stepsFor, type Segment } from '../src/content/inquiry';
+import { AUDIT_FORM_NAME, INQUIRY_FORM_NAME, audienceOf, audienceStep, auditSteps, stepsFor, type Segment } from '../src/content/inquiry';
 import { defaultSettings } from '../src/site.config';
 import {
   firstInvalidStep,
@@ -48,9 +48,21 @@ export interface Env {
   HUBSPOT_TOKEN?: string;
   /** Deal stage id for new briefs. Default: first stage of HubSpot's default pipeline. */
   HUBSPOT_DEAL_STAGE?: string;
+  /** Deal stage id for "Call booked" (Cal.com webhook). Unset → the contact is updated, no deal stage change. */
+  HUBSPOT_STAGE_CALL_BOOKED?: string;
+  /** "off" → send standard HubSpot properties only (before the custom ones exist). */
+  HUBSPOT_CUSTOM_PROPS?: string;
+  /** Secret: Cal.com webhook signing secret. Unset → /api/cal-booking answers 404. */
+  CAL_WEBHOOK_SECRET?: string;
+  /** Optional Workers rate-limit binding (wrangler.jsonc "ratelimits"). Unset → no limit (WAF rule still applies). */
+  RATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
 
+/** Which form sent the lead. */
+export type LeadKind = 'brief' | 'audit';
+
 export interface Lead {
+  kind?: LeadKind;
   values: InquiryValues;
   segment: Segment;
   attribution: Record<string, string>;
@@ -79,6 +91,9 @@ const worker = {
     const { pathname } = new URL(request.url);
     if (pathname === '/api/inquiry' || pathname === '/api/inquiry/') {
       return handleInquiry(request, env);
+    }
+    if (pathname === '/api/cal-booking' || pathname === '/api/cal-booking/') {
+      return handleCalBooking(request, env);
     }
     if (pathname.startsWith('/api/')) {
       return json({ ok: false, error: 'Not found' }, 404);
@@ -112,6 +127,15 @@ export async function handleInquiry(
     return json({ ok: false, error: 'Too large' }, 413);
   }
 
+  // Optional per-IP limit (the WAF rate-limiting rule in docs/security.md is the main guard).
+  if (env.RATE_LIMITER) {
+    const ip = request.headers.get('CF-Connecting-IP') ?? 'unknown';
+    const { success: allowed } = await env.RATE_LIMITER.limit({ key: `inquiry:${ip}` });
+    if (!allowed) {
+      return wantsJson ? json({ ok: false, error: 'Too many requests' }, 429) : html('Too many requests. Please try again in a minute.', 429);
+    }
+  }
+
   let form: FormData;
   try {
     form = await request.formData();
@@ -127,9 +151,10 @@ export async function handleInquiry(
   }
 
   // Same rules as the browser — imported from the same file.
-  // Step 0 (agency, store or company) decides which steps the rest must follow.
-  const audience = parseInquiry([audienceStep], form);
-  const steps = stepsFor(audience);
+  // The free audit (form-name=audit-request) has its own steps; for the brief,
+  // step 0 (agency, store or company) decides which steps the rest must follow.
+  const kind: LeadKind = form.get('form-name') === AUDIT_FORM_NAME ? 'audit' : 'brief';
+  const steps = kind === 'audit' ? auditSteps : stepsFor(parseInquiry([audienceStep], form));
   const values = parseInquiry(steps, form);
   const invalid = firstInvalidStep(steps, values);
   if (invalid !== -1) {
@@ -155,7 +180,7 @@ export async function handleInquiry(
 
   const attribution = parseAttribution(form);
   try {
-    await send(buildEmail(values, env, steps, attribution), env);
+    await send(buildEmail(values, env, steps, attribution, kind), env);
   } catch (error) {
     // The error text, never the form data (it holds personal details).
     console.error('[inquiry] email failed:', error instanceof Error ? error.message : 'unknown');
@@ -167,7 +192,7 @@ export async function handleInquiry(
   if (env.HUBSPOT_TOKEN) {
     try {
       await forward(
-        { values, segment: audienceOf(values), attribution, summary: summarizeInquiry(steps, values) },
+        { kind, values, segment: audienceOf(values), attribution, summary: summarizeInquiry(steps, values) },
         env,
       );
     } catch (error) {
@@ -175,7 +200,7 @@ export async function handleInquiry(
     }
   }
 
-  return success(wantsJson, audienceOf(values));
+  return success(wantsJson, kind === 'audit' ? 'audit' : audienceOf(values));
 }
 
 /** Plain-text email: easy to read on a phone, impossible to break with HTML injection. */
@@ -184,6 +209,7 @@ export function buildEmail(
   env: Env,
   steps: InquiryStep[] = stepsFor(values),
   attribution: Record<string, string> = {},
+  kind: LeadKind = 'brief',
 ): Email {
   const text = (name: string) => {
     const v = values[name];
@@ -196,9 +222,12 @@ export function buildEmail(
     to: [env.INQUIRY_TO],
     // "Reply" in your mail app goes straight to the client.
     reply_to: text('email'),
-    subject: `New ${audienceOf(values)} brief: ${name}${services ? ` — ${services}` : ''}`.slice(0, 180),
+    subject: (kind === 'audit'
+      ? `New free audit request: ${name} — ${text('currentSite')}`
+      : `New ${audienceOf(values)} brief: ${name}${services ? ` — ${services}` : ''}`
+    ).slice(0, 180),
     text: [
-      `New "${INQUIRY_FORM_NAME}" brief from mkweb-dev.com`,
+      kind === 'audit' ? `New "${AUDIT_FORM_NAME}" (free audit) from mkweb-dev.com` : `New "${INQUIRY_FORM_NAME}" brief from mkweb-dev.com`,
       '',
       summarizeInquiry(steps, { ...values, message: '' }),
       '',
@@ -226,6 +255,15 @@ export const sendWithResend: SendEmail = async (email, env) => {
 };
 
 /** Pure: the HubSpot request bodies for one lead (tested). Standard properties only. */
+/** HubSpot lead_source values (custom dropdown property, see docs/hubspot-setup.md). */
+export const LEAD_SOURCE = { brief: 'brief', audit: 'free_audit', call: 'cal_booking' } as const;
+
+/**
+ * Pure: the HubSpot request bodies for one lead (tested).
+ * `contact` carries the custom properties (lead_source, client_type,
+ * budget_band, utm_*); `contactStandard` is the fallback with standard
+ * properties only, used when HubSpot answers 400 (custom properties missing).
+ */
 export function hubspotPayloads(lead: Lead, stage: string) {
   const text = (name: string) => {
     const v = lead.values[name];
@@ -242,18 +280,29 @@ export function hubspotPayloads(lead: Lead, stage: string) {
       ...(site ? { website: site } : {}),
     },
   };
+  const custom: Record<string, string> = {
+    lead_source: LEAD_SOURCE[lead.kind ?? 'brief'],
+    client_type: lead.segment,
+  };
+  if (text('budget')) custom.budget_band = text('budget');
+  for (const key of ['utm_source', 'utm_medium', 'utm_campaign'] as const) {
+    if (lead.attribution[key]) custom[key] = lead.attribution[key]!;
+  }
+  const contactStandard = contact;
+  const contactFull = { properties: { ...contact.properties, ...custom } };
   const source = Object.entries(lead.attribution)
     .map(([k, v]) => `${k}: ${v}`)
     .join('\n');
   const deal = {
     properties: {
-      dealname: `${text('company') || text('name')} — ${lead.segment} brief`.slice(0, 200),
+      dealname: `${text('company') || text('name')} — ${lead.kind === 'audit' ? 'free audit' : `${lead.segment} brief`}`.slice(0, 200),
       pipeline: 'default',
       dealstage: stage,
       description: [
+        `Lead source: ${LEAD_SOURCE[lead.kind ?? 'brief']}`,
         `Segment: ${lead.segment}`,
         `Budget: ${text('budget') || '—'}`,
-        `Service: ${text('needs') || '—'}`,
+        `Service: ${text('needs') || text('problem') || '—'}`,
         `How found: ${text('howFound') || '—'}`,
         '',
         lead.summary,
@@ -261,16 +310,22 @@ export function hubspotPayloads(lead: Lead, stage: string) {
       ].join('\n'),
     },
   };
-  return { contact, deal };
+  return { contact: contactFull, contactStandard, deal };
 }
 
 /** HubSpot CRM v3: upsert the contact (409 = already exists), then a deal associated with it. */
 export const forwardToHubSpot: ForwardLead = async (lead, env) => {
   const headers = { Authorization: `Bearer ${env.HUBSPOT_TOKEN}`, 'Content-Type': 'application/json' };
-  const { contact, deal } = hubspotPayloads(lead, env.HUBSPOT_DEAL_STAGE || 'appointmentscheduled');
+  const { contact, contactStandard, deal } = hubspotPayloads(lead, env.HUBSPOT_DEAL_STAGE || 'appointmentscheduled');
   const api = 'https://api.hubapi.com/crm/v3/objects';
+  const useCustom = env.HUBSPOT_CUSTOM_PROPS !== 'off';
 
-  let res = await fetch(`${api}/contacts`, { method: 'POST', headers, body: JSON.stringify(contact) });
+  let res = await fetch(`${api}/contacts`, { method: 'POST', headers, body: JSON.stringify(useCustom ? contact : contactStandard) });
+  if (res.status === 400 && useCustom) {
+    // A custom property does not exist yet → retry with standard properties only.
+    console.warn('[hubspot] custom properties rejected, retrying with standard ones');
+    res = await fetch(`${api}/contacts`, { method: 'POST', headers, body: JSON.stringify(contactStandard) });
+  }
   let contactId: string | undefined;
   if (res.status === 409) {
     // "Contact already exists. Existing ID: 123"
@@ -296,7 +351,7 @@ export const forwardToHubSpot: ForwardLead = async (lead, env) => {
 
 // ---------------------------------------------------------------------------
 
-function success(wantsJson: boolean, type: Segment): Response {
+function success(wantsJson: boolean, type: Segment | 'audit'): Response {
   return wantsJson
     ? json({ ok: true }, 200)
     : new Response(null, { status: 303, headers: { Location: `/thank-you/?type=${type}` } });
@@ -333,3 +388,151 @@ function html(message: string, status: number): Response {
   const page = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Start a project</title><body style="font:18px/1.5 system-ui;background:#131313;color:#f2efe9;padding:10vh 8vw"><p>${message}</p><p><a style="color:#9cc2ff" href="/book/#brief">Back to the form</a></p>`;
   return new Response(page, { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
+
+// ---------------------------------------------------------------------------
+// Cal.com webhook → email + HubSpot "Call booked" (master prompt §4)
+// Cal.com → Settings → Developer → Webhooks: URL https://mkweb-dev.com/api/cal-booking,
+// trigger BOOKING_CREATED, secret = CAL_WEBHOOK_SECRET. Cal.com signs the raw body
+// with HMAC-SHA256 in the X-Cal-Signature-256 header (hex).
+// ---------------------------------------------------------------------------
+
+/** Pure: constant-time comparison of two hex strings. */
+export function safeEqualHex(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+
+export async function hmacHex(secret: string, body: string): Promise<string> {
+  const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(body));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+export interface CalBooking {
+  name: string;
+  email: string;
+  eventType: string;
+  start: string;
+}
+
+/** Pure: the fields we need from a Cal.com BOOKING_CREATED payload (null for anything else). */
+export function parseCalBooking(data: unknown): CalBooking | null {
+  if (!data || typeof data !== 'object') return null;
+  const d = data as { triggerEvent?: unknown; payload?: Record<string, unknown> };
+  if (d.triggerEvent !== 'BOOKING_CREATED' || !d.payload) return null;
+  const p = d.payload;
+  const attendees = Array.isArray(p.attendees) ? (p.attendees as Array<Record<string, unknown>>) : [];
+  const first = attendees[0] ?? {};
+  const str = (v: unknown) => (typeof v === 'string' ? v.slice(0, 200) : '');
+  const email = str(first.email);
+  if (!email) return null;
+  return { name: str(first.name), email, eventType: str(p.type) || str(p.eventTitle) || str(p.title), start: str(p.startTime) };
+}
+
+export type ForwardBooking = (booking: CalBooking, env: Env) => Promise<void>;
+
+export async function handleCalBooking(
+  request: Request,
+  env: Env,
+  send: SendEmail = sendWithResend,
+  forward: ForwardBooking = forwardBookingToHubSpot,
+): Promise<Response> {
+  if (!env.CAL_WEBHOOK_SECRET) return json({ ok: false, error: 'Not found' }, 404);
+  if (request.method !== 'POST') return json({ ok: false, error: 'Method not allowed' }, 405, { Allow: 'POST' });
+  const body = await request.text();
+  if (body.length > MAX_BODY_BYTES * 2) return json({ ok: false, error: 'Too large' }, 413);
+  const signature = (request.headers.get('X-Cal-Signature-256') ?? '').toLowerCase();
+  if (!safeEqualHex(signature, await hmacHex(env.CAL_WEBHOOK_SECRET, body))) {
+    return json({ ok: false, error: 'Bad signature' }, 401);
+  }
+  let booking: CalBooking | null = null;
+  try {
+    booking = parseCalBooking(JSON.parse(body));
+  } catch {
+    return json({ ok: false, error: 'Bad JSON' }, 400);
+  }
+  if (!booking) return json({ ok: true, ignored: true }, 200); // other triggers (cancel, ping…)
+
+  const notice = (subject: string, lines: string[]): Email => ({
+    from: env.INQUIRY_FROM,
+    to: [env.INQUIRY_TO],
+    reply_to: booking!.email,
+    subject: subject.slice(0, 180),
+    text: lines.join('\n'),
+  });
+
+  try {
+    await send(notice(`Call booked: ${booking.name} — ${booking.eventType}`, [
+      'New Cal.com booking from mkweb-dev.com',
+      '',
+      `Name: ${booking.name}`,
+      `Email: ${booking.email}`,
+      `Event: ${booking.eventType}`,
+      `Start: ${booking.start}`,
+    ]), env);
+  } catch (error) {
+    console.error('[cal] email failed:', error instanceof Error ? error.message : 'unknown');
+  }
+
+  if (env.HUBSPOT_TOKEN) {
+    // One retry, then an alert email so a booking is never silently lost.
+    let lastError = '';
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        await forward(booking, env);
+        lastError = '';
+        break;
+      } catch (error) {
+        lastError = error instanceof Error ? error.message : 'unknown';
+      }
+    }
+    if (lastError) {
+      console.error('[cal] HubSpot failed:', lastError);
+      try {
+        await send(notice(`ALERT: HubSpot sync failed for ${booking.email}`, [
+          'The Cal.com booking was received but could not be written to HubSpot.',
+          `Error: ${lastError}`,
+          'Add the contact by hand: ' + booking.email,
+        ]), env);
+      } catch {
+        /* nothing left to try — the log line above remains */
+      }
+    }
+  }
+  return json({ ok: true }, 200);
+}
+
+/** Upsert the contact with lead_source=cal_booking; move its newest deal to "Call booked" when configured. */
+export const forwardBookingToHubSpot: ForwardBooking = async (booking, env) => {
+  const headers = { Authorization: `Bearer ${env.HUBSPOT_TOKEN}`, 'Content-Type': 'application/json' };
+  const api = 'https://api.hubapi.com/crm/v3/objects';
+  const [first, ...rest] = booking.name.trim().split(/\s+/);
+  const standard = { email: booking.email, firstname: first ?? '', lastname: rest.join(' ') };
+  const body = (props: Record<string, string>) => JSON.stringify({ properties: props });
+  let res = await fetch(`${api}/contacts`, { method: 'POST', headers, body: body({ ...standard, lead_source: LEAD_SOURCE.call }) });
+  if (res.status === 400) res = await fetch(`${api}/contacts`, { method: 'POST', headers, body: body(standard) });
+  let contactId: string | undefined;
+  if (res.status === 409) contactId = /Existing ID: (\d+)/.exec(await res.text())?.[1];
+  else if (res.ok) contactId = ((await res.json()) as { id?: string }).id;
+  else throw new Error(`contact ${res.status}`);
+
+  if (!env.HUBSPOT_STAGE_CALL_BOOKED || !contactId) return;
+  const assoc = await fetch(`https://api.hubapi.com/crm/v4/objects/contacts/${contactId}/associations/deals`, { headers });
+  const deals = assoc.ok ? (((await assoc.json()) as { results?: Array<{ toObjectId?: number | string }> }).results ?? []) : [];
+  const dealId = deals.map((d) => String(d.toObjectId ?? '')).filter(Boolean).sort((a, b) => Number(b) - Number(a))[0];
+  if (dealId) {
+    res = await fetch(`${api}/deals/${dealId}`, { method: 'PATCH', headers, body: body({ dealstage: env.HUBSPOT_STAGE_CALL_BOOKED }) });
+  } else {
+    res = await fetch(`${api}/deals`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        properties: { dealname: `${booking.name || booking.email} — call booked`, pipeline: 'default', dealstage: env.HUBSPOT_STAGE_CALL_BOOKED },
+        associations: [{ to: { id: contactId }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 3 }] }],
+      }),
+    });
+  }
+  if (!res.ok) throw new Error(`deal ${res.status}`);
+};

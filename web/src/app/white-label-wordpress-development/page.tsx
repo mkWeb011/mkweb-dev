@@ -15,6 +15,8 @@ import { Testimonials } from '@/components/home/Testimonials';
 import { Faq } from '@/components/home/Faq';
 import { StartProject } from '@/components/sections/StartProject';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { AuditPromo } from '@/components/audit/AuditOffer';
+import { serviceFaqs } from '@/content/faqs';
 
 const SLUG = 'white-label-wordpress-development';
 const seed = services.find((s) => s.slug === SLUG)!;
@@ -28,6 +30,7 @@ export const metadata = pageMeta({ title: seed.seo.title, description: seed.seo.
 export default async function WhiteLabelPage() {
   const [service, projects, settings] = await Promise.all([getService(SLUG), getProjects(), getSiteSettings()]);
   const s = service ?? seed;
+  const faqs = serviceFaqs(s);
   const proof = s.proof.flatMap((p) => projects.filter((x) => x.slug === p)).slice(0, 3);
 
   return (
@@ -41,7 +44,7 @@ export default async function WhiteLabelPage() {
             { name: 'Services', path: '/services/' },
             { name: 'White-label', path: `/${SLUG}/` },
           ]),
-          faqNode(s.faqs),
+          faqNode(faqs),
         )}
       />
 
@@ -80,6 +83,10 @@ export default async function WhiteLabelPage() {
           ))}
         </div>
       </section>
+      <AuditPromo
+        location="wl-low-risk"
+        text="Test the partnership on one client site: a written, prioritised fix plan in 24–48 hours, white-label if you need it."
+      />
 
       {/* 6. Proof */}
       <section className="page-block wrap" aria-labelledby="story-h">
@@ -142,7 +149,7 @@ export default async function WhiteLabelPage() {
       <NotAFit items={s.notAFit} />
 
       {/* 10. FAQ */}
-      <Faq items={s.faqs} index="FAQ" />
+      <Faq items={faqs} index="FAQ" />
 
       {/* 11. Agency brief */}
       <StartProject formPath="white-label" audience="agency" index="Agency brief" />

@@ -1,6 +1,6 @@
 {
   "name": "mk-portfolio-web",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "private": true,
   "type": "module",
   "engines": {
@@ -16,7 +16,9 @@
     "format": "prettier --write .",
     "seed:projects": "tsx scripts/export-projects.ts",
     "cf:dev": "npm run build && npx wrangler dev",
-    "cf:deploy": "npx wrangler deploy"
+    "cf:deploy": "npx wrangler deploy",
+    "check:links": "node scripts/check-links.mjs out",
+    "og": "python3 scripts/og-images.py"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

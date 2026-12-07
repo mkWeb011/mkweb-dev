@@ -56,6 +56,15 @@ const HOW_FOUND = {
   ],
 };
 
+/** GDPR consent — required on every form (master prompt §3, §6 WCAG). */
+export const CONSENT_FIELD = {
+  name: 'consent',
+  kind: 'consent' as const,
+  label: 'I agree that Marko may use these details to reply to this request.',
+  link: { href: '/privacy/', text: 'Privacy policy' },
+  required: true,
+};
+
 const contactStep = (id: string, company: string, site: string, siteRequired: boolean): InquiryStep => ({
   id,
   label: 'Contact',
@@ -73,6 +82,7 @@ const contactStep = (id: string, company: string, site: string, siteRequired: bo
       placeholder: 'Stack, links, deadlines — anything that helps me quote',
     },
     HOW_FOUND,
+    CONSENT_FIELD,
   ],
 });
 
@@ -218,3 +228,78 @@ export const AUDIENCE_VALUE: Record<Segment, string> = { agency: AGENCY, store: 
 
 /** Back-compat for code that expects one list (no-JS form = company path). */
 export const inquirySteps: InquiryStep[] = stepsFor({});
+
+// ---------------------------------------------------------------------------
+// Free audit request (master prompt §3) — a separate, shorter form.
+// The Worker tells the two forms apart by form-name.
+// ---------------------------------------------------------------------------
+
+export const AUDIT_FORM_NAME = 'audit-request';
+
+export const AUDIT_PROBLEMS = [
+  { value: 'Slow site or store' },
+  { value: 'Checkout or payment issues' },
+  { value: 'Plugin conflicts or errors' },
+  { value: 'Security or updates' },
+  { value: 'Accessibility' },
+  { value: 'Something else' },
+];
+
+export const auditSteps: InquiryStep[] = [
+  {
+    id: 'audit-site',
+    label: 'Site',
+    title: 'Your',
+    accent: 'site',
+    fields: [
+      { name: 'currentSite', kind: 'url', label: 'Website URL', required: true, autoComplete: 'url' },
+      {
+        name: 'platform',
+        kind: 'single',
+        label: 'Platform',
+        required: true,
+        options: [{ value: 'WordPress' }, { value: 'WooCommerce' }, { value: 'Other' }],
+      },
+      { name: 'problem', kind: 'single', label: 'Main problem', required: true, options: AUDIT_PROBLEMS },
+      {
+        name: 'message',
+        kind: 'textarea',
+        label: 'Tell me a bit more (optional)',
+        placeholder: 'What happens, since when, which pages',
+      },
+    ],
+  },
+  {
+    id: 'audit-you',
+    label: 'Contact',
+    title: 'About',
+    accent: 'you',
+    fields: [
+      { name: 'name', kind: 'text', label: 'Your name', required: true, autoComplete: 'name' },
+      { name: 'email', kind: 'email', label: 'Business email', required: true, autoComplete: 'email' },
+      {
+        name: 'audience',
+        kind: 'single',
+        label: 'I’m…',
+        required: true,
+        options: [{ value: AGENCY }, { value: STORE }, { value: COMPANY }],
+      },
+      {
+        name: 'revenue',
+        kind: 'single',
+        label: 'Monthly store revenue (optional)',
+        hint: 'Only for stores — helps me prioritise fixes.',
+        options: [{ value: 'Under $10k' }, { value: '$10k–$50k' }, { value: '$50k–$250k' }, { value: '$250k+' }, { value: 'Prefer not to say' }],
+      },
+      {
+        name: 'budget',
+        kind: 'single',
+        label: 'Budget for fixes (optional)',
+        hint: BUDGET_HINT,
+        options: BUDGET_BANDS,
+      },
+      HOW_FOUND,
+      CONSENT_FIELD,
+    ],
+  },
+];

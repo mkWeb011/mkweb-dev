@@ -10,6 +10,8 @@ export const hero = {
   title: 'Senior WordPress & headless engineering',
   accent: 'for agencies and growing businesses.',
   sub: 'Builds, migrations and the pipeline behind them — from one accountable engineer. White-label when you need it.',
+  // Master prompt §7.1 — every part is an approved claim (about copy + promises).
+  trust: '9+ years · clients in US, UK, EU, Canada, UAE · NDA first',
 };
 
 /** Research section 38 #2 — three audiences, each to its own page. */

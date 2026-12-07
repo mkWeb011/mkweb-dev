@@ -6,7 +6,10 @@ import { ATTRIBUTION_KEYS } from './inquiry';
  * Rule: no personal data in parameters — no names, emails or messages.
  */
 
-/** Event names per research section 54 (v1.7.0). */
+/**
+ * Event names (v1.8.0, master prompt §5). Key events in GA4:
+ * brief_submit, audit_request, call_booked.
+ */
 export type AnalyticsEvent =
   | 'page_view'
   | 'service_page_view'
@@ -16,10 +19,12 @@ export type AnalyticsEvent =
   | 'case_study_view'
   | 'form_start'
   | 'form_step'
-  | 'form_submit'
+  | 'brief_submit'
+  | 'audit_request'
   | 'booking_started'
-  | 'meeting_booked'
-  | 'contact_email_click';
+  | 'call_booked'
+  | 'email_click'
+  | 'linkedin_click';
 
 export type EventParams = Record<string, string | number | undefined>;
 
@@ -68,17 +73,53 @@ export function readAttribution(href: string, referrer: string): Attribution {
 const STORE_KEY = 'mk-attribution';
 
 /** Keep the FIRST landing's attribution for the whole visit. */
+const FIRST_TOUCH_KEY = 'mk-first-touch';
+const FIRST_TOUCH_DAYS = 90;
+
+/** Pure: is a stored first touch still valid (≤ 90 days old)? */
+export function firstTouchValid(savedAt: number, now: number = Date.now()): boolean {
+  return Number.isFinite(savedAt) && now - savedAt <= FIRST_TOUCH_DAYS * 86_400_000;
+}
+
+/**
+ * First touch of the visit → sessionStorage (always; ends with the tab).
+ * First touch across visits → localStorage for 90 days, but only after the
+ * visitor accepted analytics (master prompt §4.4 + consent rules): without
+ * consent nothing outlives the session.
+ */
 export function rememberAttribution(): void {
   try {
-    if (sessionStorage.getItem(STORE_KEY)) return;
-    sessionStorage.setItem(STORE_KEY, JSON.stringify(readAttribution(window.location.href, document.referrer)));
+    const current = readAttribution(window.location.href, document.referrer);
+    if (!sessionStorage.getItem(STORE_KEY)) sessionStorage.setItem(STORE_KEY, JSON.stringify(current));
+    persistFirstTouch();
   } catch {
     // storage blocked (private mode, strict settings): attribution is optional
   }
 }
 
+/** Called on page load and again right after "Accept analytics". */
+export function persistFirstTouch(): void {
+  try {
+    if (localStorage.getItem('mk-consent') !== 'granted') return;
+    const saved = localStorage.getItem(FIRST_TOUCH_KEY);
+    if (saved && firstTouchValid((JSON.parse(saved) as { savedAt: number }).savedAt)) return;
+    const session = sessionStorage.getItem(STORE_KEY);
+    if (!session) return;
+    localStorage.setItem(FIRST_TOUCH_KEY, JSON.stringify({ savedAt: Date.now(), data: JSON.parse(session) }));
+  } catch {
+    // optional
+  }
+}
+
+/** The 90-day first touch if there is one, otherwise this visit's first touch. */
 export function getAttribution(): Attribution {
   try {
+    const saved = localStorage.getItem(FIRST_TOUCH_KEY);
+    if (saved) {
+      const parsed = JSON.parse(saved) as { savedAt: number; data: Attribution };
+      if (firstTouchValid(parsed.savedAt)) return parsed.data;
+      localStorage.removeItem(FIRST_TOUCH_KEY);
+    }
     const raw = sessionStorage.getItem(STORE_KEY);
     return raw ? (JSON.parse(raw) as Attribution) : {};
   } catch {

@@ -5,8 +5,9 @@
 
 export const lowRiskStarts = [
   {
-    title: 'A paid code audit',
-    text: 'A fixed-price review of one client site — performance, accessibility, code and plugins — with a prioritised fix list you can use with anyone.',
+    title: 'A code audit',
+    // v1.8: "paid" removed — the audit is free during the campaign (master prompt §3).
+    text: 'A review of one client site — performance, accessibility, code and plugins — with a prioritised fix list you can use with anyone.',
     href: '/technical-audit/',
     cta: 'About the audit',
   },

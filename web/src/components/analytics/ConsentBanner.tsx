@@ -10,6 +10,7 @@
  */
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
+import { persistFirstTouch } from '@/lib/analytics';
 
 type Choice = 'granted' | 'denied';
 const KEY = 'mk-consent';
@@ -46,6 +47,14 @@ export function ConsentBanner() {
     const gtag = (window as unknown as { gtag?: (...args: unknown[]) => void }).gtag;
     gtag?.('consent', 'update', { analytics_storage: choice });
     window.dispatchEvent(new CustomEvent(CONSENT_EVENT, { detail: choice }));
+    if (choice === 'granted') persistFirstTouch();
+    else {
+      try {
+        localStorage.removeItem('mk-first-touch'); // consent withdrawn: forget the 90-day first touch
+      } catch {
+        // storage blocked
+      }
+    }
     setOpen(false);
   }
 

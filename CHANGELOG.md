@@ -3,6 +3,52 @@
 All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [1.8.0] — 2026-12-07
+
+Implements the "master prompt" (website improvements, 7 Dec 2026): P0 links and CTAs, the free audit
+campaign, Cal.com + HubSpot, analytics and consent; P1 SEO, homepage order, case-study template;
+P2 scaffolding for posts and social drafts. Report: `docs/reports/v1.8-report.md`.
+
+### Added
+- `/technical-audit/` as its own page: free audit campaign (H1, end date, slots, "Request the free audit"),
+  audit request form (`form-name=audit-request`, URL, platform, main problem, consent, optional revenue/budget),
+  inline thank-you with a link to the `audit-review-20` call. 301 from `/free-audit/` and `/audit/`.
+- Campaign settings in one place: Sanity → Site settings → Free audit offer (`freeUntil`, `slotsRemaining`,
+  `paidPrice`). After the date or at 0 slots every mention switches to the paid version in the browser.
+- Offer placements: hero secondary CTA, white-label low-risk block, every service page (internal link),
+  header banner alternating with the availability banner.
+- GDPR consent checkbox (new `consent` field kind) on the brief and the audit form, validated in the Worker.
+- Worker: HubSpot custom properties `lead_source`, `client_type`, `budget_band`, `utm_*` with automatic fallback
+  to standard properties; optional `RATE_LIMITER` binding (429); `/api/cal-booking` Cal.com webhook
+  (HMAC-verified) → email + HubSpot "Call booked", one retry, alert email on failure.
+- First-touch attribution kept 90 days in localStorage, only with analytics consent.
+- Home: trust line, "What changed" from verified outcomes, Who + Services merged into three columns,
+  6-question FAQ with FAQPage schema, final CTA with the Cal.com embed + "or send a brief" + email.
+- Mobile bottom call bar on every page except `/book/`.
+- Case studies: order Client & industry · Challenge · What I did · Stack · Results · Live link · CTA;
+  CTA by type (agency → partner call, store → audit); Previous / Next navigation.
+- Service pages: 5–7 FAQs (page questions + shared NDA, pricing, time zone, handover, warranty, tools).
+- Posts: reading time, related case study, `BlogPosting` schema.
+- Per-page OG images (`public/og/`, `npm run og`), title ≤ 60 / description ≤ 155 enforced in `pageMeta`.
+- `npm run check:links` (internal link check of `out/`, also in CI); CI smoke test covers the new pages.
+- Docs: `hubspot-cal-setup.md`, `n8n-buffer.md`, `content/` (4 empty post drafts), UTM table in README.
+
+### Changed
+- `/book/`: Cal.com embed above the brief, heading "Prefer to talk? Book 20 minutes", anchor `#call`;
+  every call CTA links to `/book/#call` (partner: `/book/?call=partner#call`). Cal embed lazy-loads and has a
+  keyboard-accessible "Open it on Cal.com" fallback link.
+- Events: `form_submit` → `brief_submit` / `audit_request`, `meeting_booked` → `call_booked`,
+  `contact_email_click` → `email_click`, new `linkedin_click`; parameter `location` → `cta_location`.
+- JSON-LD `areaServed` adds CA and AE. Home title shortened to 59 characters.
+- `INQUIRY_TO` → `marko@mkweb-dev.com`. Privacy page: audit form, Cal.com, 90-day first touch.
+- Related-service buttons keep capitals ("About Wix → WordPress").
+- newtarget is no longer a case study (owner decision): only in the career timeline on `/about/`;
+  `/work/newtarget/` 301 → `/about/`, removed from service proof and OG images.
+
+### Fixed
+- Stray "Next chapter" label on page transitions without a target (§2.6).
+- "Stack TBC" removed; Septeni blog link without `www.` (§2.4–2.5).
+
 ## [1.7.0] — 2026-12-06
 
 Implements the Phase 1–5 growth research ("mkweb-dev.com Growth Research", 6 Dec 2026), developer

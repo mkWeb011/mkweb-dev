@@ -11,9 +11,11 @@ import { RelatedWork } from '@/components/work/RelatedWork';
 import { Faq } from '@/components/home/Faq';
 import { FinalCta } from '@/components/home/FinalCta';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { AuditPromo } from '@/components/audit/AuditOffer';
+import { serviceFaqs } from '@/content/faqs';
 
 /** Pages with their own route file (more sections than the template). */
-const OWN_ROUTE = new Set(['white-label-wordpress-development']);
+const OWN_ROUTE = new Set(['white-label-wordpress-development', 'technical-audit']);
 
 type Props = { params: Promise<{ service: string }> };
 
@@ -43,6 +45,7 @@ export default async function ServicePage({ params }: Props) {
   const parent = service.parent ? all.find((s) => s.slug === service.parent) : undefined;
   const children = all.filter((s) => s.parent === service.slug);
   const proof = service.proof.flatMap((p) => projects.filter((x) => x.slug === p)).slice(0, 3);
+  const faqs = serviceFaqs(service);
   const kind = service.audience === 'agency' ? 'partner' : 'intro';
   const trail = [
     { name: 'Home', path: '/' },
@@ -54,7 +57,7 @@ export default async function ServicePage({ params }: Props) {
   return (
     <div data-service={service.slug} data-tier={service.tier}>
       <JsonLd
-        json={graph(settings, serviceItemNode(service), breadcrumbNode(trail), ...(service.faqs.length ? [faqNode(service.faqs)] : []))}
+        json={graph(settings, serviceItemNode(service), breadcrumbNode(trail), faqNode(faqs))}
       />
       <section className="page-hero wrap">
         <p className="mono muted">
@@ -73,9 +76,17 @@ export default async function ServicePage({ params }: Props) {
       <ChildServices items={children} />
       <ProcessList steps={settings.processSteps} />
       {proof.length > 0 && <RelatedWork projects={proof} title="Proof from real projects" />}
+      <AuditPromo
+        location={`service-${service.slug}`}
+        text={
+          service.slug === 'woocommerce-development'
+            ? 'Send your store URL and the main problem. You get a written, prioritised fix plan in 24–48 hours.'
+            : 'Not sure what the site needs first? A written, prioritised plan for your WordPress or WooCommerce site in 24–48 hours.'
+        }
+      />
       {service.audience === 'agency' && <Promises promises={settings.promises} index="Promises" />}
       <NotAFit items={service.notAFit} />
-      {service.faqs.length > 0 && <Faq items={service.faqs} index="FAQ" />}
+      <Faq items={faqs} index="FAQ" />
       <FinalCta settings={settings} kind={kind} location="service-final" title={`Need help with ${service.navLabel}?`} accent="Tell me about it." />
     </div>
   );

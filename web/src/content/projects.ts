@@ -468,7 +468,8 @@ export const projects: Project[] = [
     outcome: null,
     links: [
       { label: 'septeniglobal.com', url: 'https://www.septeniglobal.com/' },
-      { label: 'blog.septeniglobal.com', url: 'https://www.blog.septeniglobal.com/' },
+      // Audit 2.4: "www.blog." is not a valid host for a Wix subdomain blog; the label was always blog.septeniglobal.com.
+      { label: 'blog.septeniglobal.com', url: 'https://blog.septeniglobal.com/' },
     ],
   },
   {

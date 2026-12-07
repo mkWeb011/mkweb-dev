@@ -84,7 +84,15 @@ export function SelectedWork({ projects, total, index = '03 / Selected work' }: 
             >
               <span className="n mono">{String(i + 1).padStart(2, '0')}</span>
               <h3>{project.name}</h3>
-              <span className="what">{project.summary}</span>
+              <span className="what">
+                {project.summary}
+                {/* Master prompt §7.2: only the first VERIFIED outcome; no outcome → no line. */}
+                {project.outcome?.[0] && (
+                  <span className="changed mono">
+                    <span className="muted">What changed:</span> {project.outcome[0]}
+                  </span>
+                )}
+              </span>
               <span className="tag mono">
                 {metaFor(project.slug).badge && <span className="role-badge">{metaFor(project.slug).badge}</span>}
                 {serviceLabel(project)}{' '}

@@ -14,6 +14,9 @@ import type { Service } from '@/content/services';
 type Node = Record<string, unknown>;
 
 const BASE = brand.url;
+/** Master prompt §6: where clients are (approved: US, UK, EU, Canada, UAE). */
+export const AREA_SERVED = ['US', 'GB', 'EU', 'CA', 'AE'];
+
 export const PERSON_ID = `${BASE}/#person`;
 export const ORG_ID = `${BASE}/#organization`;
 export const WEBSITE_ID = `${BASE}/#website`;
@@ -48,7 +51,7 @@ export function organizationNode(s: SiteSettings): Node {
     email: `mailto:${s.contactEmail}`,
     founder: { '@id': PERSON_ID },
     address: { '@type': 'PostalAddress', addressLocality: 'Belgrade', addressCountry: 'RS' },
-    areaServed: ['US', 'GB', 'EU'],
+    areaServed: AREA_SERVED,
     sameAs: sameAs(s),
   };
 }
@@ -67,7 +70,7 @@ export function serviceItemNode(service: Service): Node {
     description: service.answerFirst,
     url: `${BASE}/${service.slug}/`,
     provider: { '@id': ORG_ID },
-    areaServed: ['US', 'GB', 'EU'],
+    areaServed: AREA_SERVED,
   };
 }
 

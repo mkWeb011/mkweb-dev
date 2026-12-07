@@ -87,7 +87,9 @@ export function PageTransition() {
       <div className="curtain-inner">
         <span className="curtain-mask">
           <span className="mono curtain-kicker" data-curtain-text>
-            Next chapter
+            {/* Text only while a transition runs: crawlers and text-mode readers
+                must not see a stray "Next chapter" label (audit 2.6). */}
+            {label ? 'Next chapter' : ''}
           </span>
         </span>
         <span className="curtain-mask">

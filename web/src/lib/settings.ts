@@ -1,4 +1,4 @@
-import type { SiteSettings } from '@/site.config';
+import type { AuditOffer, SiteSettings } from '@/site.config';
 
 /*
  * Site settings: Sanity "Site settings" merged over site.config defaults.
@@ -35,6 +35,8 @@ export function mergeSettings(defaults: SiteSettings, raw: unknown): SiteSetting
     contactEmail: str(raw.contactEmail) ?? defaults.contactEmail,
     bookingUrlIntro: str(raw.bookingUrlIntro) ?? defaults.bookingUrlIntro,
     bookingUrlPartner: str(raw.bookingUrlPartner) ?? defaults.bookingUrlPartner,
+    bookingUrlAuditReview: str(raw.bookingUrlAuditReview) ?? defaults.bookingUrlAuditReview,
+    auditOffer: mergeAuditOffer(defaults.auditOffer, raw.auditOffer),
     workingHoursText: str(raw.workingHoursText) ?? defaults.workingHoursText,
     availability:
       availability === 'available' || availability === 'limited' || availability === 'booked'
@@ -56,6 +58,33 @@ export function mergeSettings(defaults: SiteSettings, raw: unknown): SiteSetting
   };
 }
 
+function mergeAuditOffer(d: AuditOffer, raw: unknown): AuditOffer {
+  if (!isObj(raw)) return d;
+  const slots = typeof raw.slotsRemaining === 'number' && raw.slotsRemaining >= 0 ? Math.floor(raw.slotsRemaining) : d.slotsRemaining;
+  return {
+    freeUntil: str(raw.freeUntil) ?? d.freeUntil,
+    slotsRemaining: slots,
+    paidPrice: str(raw.paidPrice) ?? d.paidPrice,
+  };
+}
+
+/**
+ * The audit is free while today ≤ freeUntil (end of that day, UTC) AND a slot
+ * is left. Checked at build time and again in the browser, so a page built
+ * before the end date switches to the paid version on its own.
+ */
+export function isAuditFree(offer: AuditOffer, now: Date = new Date()): boolean {
+  if (!offer.freeUntil || offer.slotsRemaining <= 0) return false;
+  const end = new Date(`${offer.freeUntil}T23:59:59Z`);
+  return !Number.isNaN(end.getTime()) && now <= end;
+}
+
+/** "21 December 2026" — the date shown on the page (no countdown timers). */
+export function formatOfferDate(iso: string): string {
+  const d = new Date(`${iso}T12:00:00Z`);
+  return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+}
+
 /** A banner with no date never expires; a past date hides it (end of that day, UTC). */
 export function isBannerActive(banner: SiteSettings['availabilityBanner'], now: Date = new Date()): boolean {
   if (!banner) return false;
@@ -69,7 +98,7 @@ export type CallKind = 'intro' | 'partner';
 /**
  * What a "call" button says and where it goes (fixes research A-06: the label
  * must match the outcome).
- *  - calendar configured → "Book a 20-min call" → /book/ (calendar + brief)
+ *  - calendar configured → "Book a 20-min call" → /book/#call (calendar above the brief)
  *  - no calendar yet      → "Send a project brief" → /book/#brief
  */
 export function callCta(settings: SiteSettings, kind: CallKind = 'intro'): { label: string; href: string; hasCalendar: boolean } {
@@ -82,8 +111,8 @@ export function callCta(settings: SiteSettings, kind: CallKind = 'intro'): { lab
     };
   }
   return {
-    label: kind === 'partner' ? 'Book a 20-min partner call' : 'Book a 20-min call',
-    href: kind === 'partner' ? '/book/?call=partner' : '/book/',
+    label: kind === 'partner' ? 'Book a partner call' : 'Book a 20-min call',
+    href: kind === 'partner' ? '/book/?call=partner#call' : '/book/#call',
     hasCalendar: true,
   };
 }

@@ -121,7 +121,10 @@ test('call CTA: label matches the destination (research A-06)', () => {
   const none = callCta({ ...defaultSettings, bookingUrlIntro: '', bookingUrlPartner: '' });
   assert.deepEqual(none, { label: 'Send a project brief', href: '/book/#brief', hasCalendar: false });
   const withCal = callCta({ ...defaultSettings, bookingUrlIntro: 'https://cal.com/mkweb/intro', bookingUrlPartner: '' }, 'partner');
-  assert.equal(withCal.label, 'Book a 20-min partner call');
+  assert.equal(withCal.label, 'Book a partner call');
+  // v1.8 (master prompt §4): every call CTA goes to /book/#call, never straight to Cal.com.
+  assert.equal(withCal.href, '/book/?call=partner#call');
+  assert.equal(callCta({ ...defaultSettings, bookingUrlIntro: 'https://cal.com/mkweb/intro' }).href, '/book/#call');
   assert.equal(calLink('https://cal.com/mkweb/intro/'), 'mkweb/intro');
 });
 

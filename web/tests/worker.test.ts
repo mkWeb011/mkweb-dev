@@ -17,6 +17,7 @@ const valid = {
   timeline: 'Flexible',
   name: 'Ana Petrović',
   email: 'ana@studio.rs',
+  consent: 'yes',
   company: 'Studio Ana',
   message: 'Move our Webflow site to WordPress and keep the rankings.',
   howFound: 'An AI assistant (ChatGPT / Perplexity / Gemini)',
@@ -69,6 +70,7 @@ test('store path: urgency and store URL are required', async () => {
     urgency: 'This week',
     name: 'Mia',
     email: 'mia@shop.example',
+    consent: 'yes',
     company: 'Shop',
   };
   const missing = await handleInquiry(post(store), env, send);
@@ -90,6 +92,7 @@ test('agency path: short brief accepted, agency named in subject', async () => {
       whiteLabel: 'Yes — under our brand',
       name: 'Tom Hale',
       email: 'tom@north.studio',
+      consent: 'yes',
       company: 'North Studio',
       currentSite: 'north.studio',
       utm_source: 'coldemail',
@@ -180,7 +183,7 @@ test('HubSpot: runs after the email, only with a token, and never fails the lead
 });
 
 test('hubspotPayloads: standard properties, segment/budget/source in the deal', () => {
-  const { contact, deal } = hubspotPayloads(
+  const { contact, contactStandard, deal } = hubspotPayloads(
     {
       values: { name: 'Ana Maria Petrović', email: 'ana@studio.rs', company: 'Studio Ana', currentSite: 'studio.rs', needs: ['Migration'], budget: '$5k–$10k', howFound: 'LinkedIn' },
       segment: 'company',
@@ -189,7 +192,15 @@ test('hubspotPayloads: standard properties, segment/budget/source in the deal', 
     },
     'appointmentscheduled',
   );
-  assert.deepEqual(contact.properties, { email: 'ana@studio.rs', firstname: 'Ana', lastname: 'Maria Petrović', company: 'Studio Ana', website: 'studio.rs' });
+  assert.deepEqual(contactStandard.properties, { email: 'ana@studio.rs', firstname: 'Ana', lastname: 'Maria Petrović', company: 'Studio Ana', website: 'studio.rs' });
+  // v1.8: custom properties on top (master prompt §4); utm_* only when present.
+  assert.deepEqual(contact.properties, {
+    ...contactStandard.properties,
+    lead_source: 'brief',
+    client_type: 'company',
+    budget_band: '$5k–$10k',
+    utm_source: 'linkedin',
+  });
   assert.equal(deal.properties.dealstage, 'appointmentscheduled');
   assert.match(deal.properties.description, /Segment: company/);
   assert.match(deal.properties.description, /Budget: \$5k–\$10k/);

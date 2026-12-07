@@ -50,6 +50,7 @@ test('agency path: complete answers are valid, agency name is required', () => {
     whiteLabel: 'Yes — under our brand',
     name: 'Tom',
     email: 'tom@agency.co.uk',
+    consent: 'yes',
     company: '',
     currentSite: 'north.studio',
   };
@@ -92,6 +93,7 @@ test('a fresh form is invalid at step 0; a complete one is valid', () => {
     timeline: 'Flexible',
     name: 'Ana Petrović',
     email: 'ana@studio.rs',
+    consent: 'yes',
     company: 'Studio Ana',
   });
   assert.equal(firstInvalidStep(inquirySteps, values), -1);

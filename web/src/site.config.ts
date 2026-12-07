@@ -41,11 +41,29 @@ export interface LegalEntity {
   vat: string;
 }
 
+/**
+ * The free-audit campaign (owner decision, 7 Dec 2026): free for two weeks
+ * after launch, then the paid audit. All values are real and edited in one
+ * place (here or Sanity → Site settings) — no fake countdowns.
+ */
+export interface AuditOffer {
+  /** Last day the audit is free (ISO date, inclusive). Empty = no campaign. */
+  freeUntil: string;
+  /** Real number of free slots left. Update it when one is taken. */
+  slotsRemaining: number;
+  /** Price after the campaign. Empty → "Fixed price — quoted within 1 working day". */
+  paidPrice: string;
+}
+
 export interface SiteSettings {
   contactEmail: string;
   /** Cal.com links. Empty = no calendar yet: call buttons become "Send a project brief". */
   bookingUrlIntro: string;
+  /** Cal.com "agency-partner-30". */
   bookingUrlPartner: string;
+  /** Cal.com "audit-review-20" — linked from the audit thank-you state. */
+  bookingUrlAuditReview: string;
+  auditOffer: AuditOffer;
   workingHoursText: string;
   availability: Availability;
   /** Optional banner. Hidden after `expiresAt` (ISO date). */
@@ -73,8 +91,14 @@ export const brand = {
  */
 export const defaultSettings: SiteSettings = {
   contactEmail: 'marko@mkweb-dev.com',
-  bookingUrlIntro: process.env.NEXT_PUBLIC_BOOKING_URL ?? '', // FOUNDER_TODO: Cal.com "20-min intro"
-  bookingUrlPartner: process.env.NEXT_PUBLIC_BOOKING_URL_PARTNER ?? '', // FOUNDER_TODO: Cal.com "20-min partner call"
+  bookingUrlIntro: process.env.NEXT_PUBLIC_BOOKING_URL ?? '', // FOUNDER_TODO: Cal.com "intro-20"
+  bookingUrlPartner: process.env.NEXT_PUBLIC_BOOKING_URL_PARTNER ?? '', // FOUNDER_TODO: Cal.com "agency-partner-30"
+  bookingUrlAuditReview: process.env.NEXT_PUBLIC_BOOKING_URL_AUDIT ?? '', // FOUNDER_TODO: Cal.com "audit-review-20"
+  auditOffer: {
+    freeUntil: '2026-12-21', // FOUNDER_TODO: launch day + 14 days
+    slotsRemaining: 10, // FOUNDER_TODO: lower it as slots are taken
+    paidPrice: '', // FOUNDER_TODO: price after the campaign (empty = quoted per site)
+  },
   workingHoursText: 'Belgrade, CET · overlaps UK/EU all day and US East mornings',
   availability: 'limited',
   availabilityBanner: { text: 'Taking 2 new clients for January', expiresAt: '2027-01-31' },

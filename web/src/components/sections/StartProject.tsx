@@ -3,7 +3,16 @@
 import { useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent } from 'react';
 import { site } from '@/content/site';
 import { tracking } from '@/site.config';
-import { AUDIENCE_VALUE, INQUIRY_FORM_NAME, allInquirySteps, audienceOf, stepsFor, type Segment } from '@/content/inquiry';
+import {
+  AUDIENCE_VALUE,
+  AUDIT_FORM_NAME,
+  INQUIRY_FORM_NAME,
+  allInquirySteps,
+  auditSteps,
+  audienceOf,
+  stepsFor,
+  type Segment,
+} from '@/content/inquiry';
 import { getAttribution, track } from '@/lib/analytics';
 import { startPageTransition } from '@/lib/transition';
 import { CallCta, EmailLink, SocialLink } from '@/components/analytics/TrackedLinks';
@@ -43,7 +52,10 @@ export function StartProject({
   formPath = 'book',
   audience,
   index = 'Project brief',
+  mode = 'brief',
 }: {
+  /** 'audit' = the free audit request (master prompt §3): shorter form, inline thank-you. */
+  mode?: 'brief' | 'audit';
   /** Reported with form events: which page the form sits on. */
   formPath?: string;
   /** Pre-select step 0 (the white-label page uses 'agency'). Otherwise ?type= in the URL is used. */
@@ -52,12 +64,14 @@ export function StartProject({
 } = {}) {
   const settings = useSettings();
   /** research section 54: form_id = brief | agency. */
-  const formIdForEvents = audience === 'agency' ? 'agency' : 'brief';
+  const isAudit = mode === 'audit';
+  const formName = isAudit ? AUDIT_FORM_NAME : INQUIRY_FORM_NAME;
+  const formIdForEvents = isAudit ? 'audit' : audience === 'agency' ? 'agency' : 'brief';
   // false on the server and during hydration, true right after it.
   const enhanced = useSyncExternalStore(noopSubscribe, () => true, () => false);
   const [current, setCurrent] = useState(0);
   const [values, setValues] = useState<InquiryValues>(() => ({
-    ...emptyValues(allInquirySteps),
+    ...emptyValues([...allInquirySteps, ...auditSteps]),
     ...(audience ? { audience: AUDIENCE_VALUE[audience] } : {}),
   }));
   const [token, setToken] = useState<string | null>(null);
@@ -65,16 +79,16 @@ export function StartProject({
   const started = useRef(false);
   // /book/?type=agency pre-selects the path (links from the white-label page).
   useEffect(() => {
-    if (audience) return;
+    if (audience || isAudit) return;
     const type = new URLSearchParams(window.location.search).get('type');
     if (type === 'agency' || type === 'store' || type === 'company') {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setValues((v) => (v.audience ? v : { ...v, audience: AUDIENCE_VALUE[type] }));
     }
-  }, [audience]);
+  }, [audience, isAudit]);
 
   // The path (agency / store / company) decides the steps — derived, never stored.
-  const steps = stepsFor(values);
+  const steps = isAudit ? auditSteps : stepsFor(values);
   const [errors, setErrors] = useState<InquiryErrors>({});
   const [status, setStatus] = useState<Status>('idle');
   const [botField, setBotField] = useState('');
@@ -163,7 +177,7 @@ export function StartProject({
           // Tells the Worker to answer with JSON instead of a redirect.
           Accept: 'application/json',
         },
-        body: encodeInquiry(INQUIRY_FORM_NAME, values, {
+        body: encodeInquiry(formName, values, {
           'bot-field': botField,
           'cf-turnstile-response': token ?? '',
           ...getAttribution(),
@@ -172,7 +186,7 @@ export function StartProject({
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const type = audienceOf(values);
       // Fired only after the Worker confirmed (res.ok) — never on a failed send.
-      track('form_submit', {
+      track(isAudit ? 'audit_request' : 'brief_submit', {
         form_id: formIdForEvents,
         segment: type,
         budget_band: typeof values.budget === 'string' ? values.budget : undefined,
@@ -180,7 +194,8 @@ export function StartProject({
         form_path: formPath,
       });
       setStatus('sent');
-      startPageTransition({ href: `/thank-you/?type=${type}`, label: 'Thank you' });
+      // The audit thanks in place (with a booking link); the brief goes to /thank-you/.
+      if (!isAudit) startPageTransition({ href: `/thank-you/?type=${type}`, label: 'Thank you' });
     } catch (error) {
       console.warn('[inquiry] send failed:', error);
       setStatus('error');
@@ -192,24 +207,32 @@ export function StartProject({
   const mailto = `mailto:${settings.contactEmail}?subject=${encodeURIComponent('Project inquiry')}&body=${encodeURIComponent(
     summarizeInquiry(steps, values),
   )}`;
+  const auditReviewHref = settings.bookingUrlAuditReview ? settings.bookingUrlAuditReview : '/book/#call';
 
   return (
-    <section className={styles.start} id="brief" aria-labelledby="start-h">
+    <section className={styles.start} id={isAudit ? 'audit-form' : 'brief'} aria-labelledby={`${formId}-h`}>
       <SectionHead
         index={index}
-        title="Tell me about the"
-        accent="work"
-        aside="~2 min · fixed quote within 1 working day"
-        id="start-h"
+        title={isAudit ? 'Request the' : 'Tell me about the'}
+        accent={isAudit ? 'audit' : 'work'}
+        aside={isAudit ? '~1 min · written plan in 24–48 hours' : '~2 min · fixed quote within 1 working day'}
+        id={`${formId}-h`}
       />
 
       <div className={`${styles.layout} ${styles.swap}`}>
         {/* ---- Left: progress rail ---------------------------------------- */}
         <aside className={styles.rail} aria-label="Form progress">
+          {isAudit ? (
+            <p className={styles.lead}>
+              Send the URL and the main problem. I review the site and send a written, prioritised plan — what to fix
+              first, what it involves and what can wait.
+            </p>
+          ) : (
           <p className={styles.lead}>
             A short brief instead of a long email. You get a written scope and a fixed price within one working day, or
             questions if something is unclear — no sales sequence.
           </p>
+          )}
           {enhanced && status !== 'sent' && (
             <ol className={styles.steps}>
               {steps.map((s, i) => (
@@ -225,7 +248,22 @@ export function StartProject({
         </aside>
 
         {/* ---- Right: the form -------------------------------------------- */}
-        {status === 'sent' ? (
+        {status === 'sent' && isAudit ? (
+          <div className={styles.done} role="status">
+            <h3 ref={doneHeading} tabIndex={-1}>
+              Got it. <span className="serif">Your plan arrives within 24–48 hours.</span>
+            </h3>
+            <p>
+              Want to talk it through?{' '}
+              <a
+                href={auditReviewHref}
+                onClick={() => track('cta_click', { cta_location: 'audit_thanks', cta_text: 'Book 20 min' })}
+              >
+                Book 20 min →
+              </a>
+            </p>
+          </div>
+        ) : status === 'sent' ? (
           <div className={styles.done} role="status">
             <h3 ref={doneHeading} tabIndex={-1}>
               Thanks{typeof values.name === 'string' && values.name.trim() ? `, ${values.name.trim().split(' ')[0]}` : ''}.{' '}
@@ -235,7 +273,7 @@ export function StartProject({
             <dl className={styles.summary}>
               {steps.flatMap((s) =>
                 s.fields
-                  .filter((f) => f.name !== 'message')
+                  .filter((f) => f.name !== 'message' && f.kind !== 'consent')
                   .map((f) => {
                     const v = values[f.name];
                     const text = Array.isArray(v) ? v.join(', ') : (v ?? '');
@@ -252,14 +290,14 @@ export function StartProject({
         ) : (
           <form
             className={styles.form}
-            name={INQUIRY_FORM_NAME}
+            name={formName}
             method="POST"
             action={site.inquiryEndpoint}
             noValidate={enhanced}
             onSubmit={submit}
             aria-describedby={enhanced ? `${formId}-progress` : undefined}
           >
-            <input type="hidden" name="form-name" value={INQUIRY_FORM_NAME} />
+            <input type="hidden" name="form-name" value={formName} />
             {/* Honeypot: hidden from people, irresistible to bots. */}
             <p className={styles.honey} aria-hidden="true">
               <label>
@@ -330,7 +368,7 @@ export function StartProject({
                 </button>
               ) : (
                 <button key="submit" type="submit" className={styles.primary} disabled={status === 'sending'}>
-                  {status === 'sending' ? 'Sending…' : 'Send the brief'} <span aria-hidden="true">→</span>
+                  {status === 'sending' ? 'Sending…' : isAudit ? 'Request the free audit' : 'Send the brief'} <span aria-hidden="true">→</span>
                 </button>
               )}
             </div>
@@ -341,7 +379,7 @@ export function StartProject({
 
             {status === 'error' && (
               <p className={styles.error} role="alert">
-                The brief didn&apos;t send — my fault, not yours. <a href={mailto}>Send it by email instead</a> (your
+                The {isAudit ? 'request' : 'brief'} didn&apos;t send — my fault, not yours. <a href={mailto}>Send it by email instead</a> (your
                 answers are already filled in).
               </p>
             )}
@@ -439,6 +477,40 @@ function Field({ field, id, value, error, native, onText, onToggle }: FieldProps
           </p>
         )}
       </fieldset>
+    );
+  }
+
+  if (field.kind === 'consent') {
+    return (
+      <div className={styles.consent}>
+        <label className={styles.consentLabel}>
+          <input
+            type="checkbox"
+            name={field.name}
+            value="yes"
+            checked={value === 'yes'}
+            required={native && field.required}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={describedBy}
+            data-field={id}
+            onChange={(e) => onText(e.target.checked ? 'yes' : '')}
+          />
+          <span>
+            {field.label}
+            <RequiredMark required={field.required} />
+          </span>
+        </label>
+        {field.link && (
+          <a className={styles.consentLink} href={field.link.href} target="_blank" rel="noopener">
+            {field.link.text} ↗
+          </a>
+        )}
+        {error && (
+          <p id={errorId} className={styles.fieldError}>
+            {error}
+          </p>
+        )}
+      </div>
     );
   }
 

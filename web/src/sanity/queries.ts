@@ -73,7 +73,8 @@ export const PROJECTS_QUERY = /* groq */ `
  */
 export const SITE_SETTINGS_QUERY = /* groq */ `
   *[_type == "siteSettings" && _id == "siteSettings"][0]{
-    contactEmail, bookingUrlIntro, bookingUrlPartner, workingHoursText, availability,
+    contactEmail, bookingUrlIntro, bookingUrlPartner, bookingUrlAuditReview, workingHoursText, availability,
+    auditOffer{ freeUntil, slotsRemaining, paidPrice },
     availabilityBanner{ text, expiresAt },
     "socialProfiles": socialProfiles[]{ network, url },
     legalEntity{ name, address, registration, vat },

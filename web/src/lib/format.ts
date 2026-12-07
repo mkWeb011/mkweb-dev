@@ -40,3 +40,17 @@ export function readingMinutes(text: string): number {
 export function cx(...names: (string | false | null | undefined)[]): string {
   return names.filter(Boolean).join(' ');
 }
+
+/** Pure: plain text of a Portable Text body (spans only; images and code are skipped). */
+export function portableTextPlain(blocks: unknown[] | undefined): string {
+  const parts: string[] = [];
+  for (const block of blocks ?? []) {
+    const children = (block as { children?: unknown }).children;
+    if (!Array.isArray(children)) continue;
+    for (const child of children) {
+      const t = (child as { text?: unknown }).text;
+      if (typeof t === 'string') parts.push(t);
+    }
+  }
+  return parts.join(' ');
+}

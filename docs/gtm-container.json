@@ -208,7 +208,7 @@
         ]
       },
       {
-        "name": "DLV - location",
+        "name": "DLV - cta_location",
         "type": "v",
         "variableId": "42",
         "parameter": [
@@ -220,7 +220,7 @@
           {
             "type": "TEMPLATE",
             "key": "name",
-            "value": "location"
+            "value": "cta_location"
           }
         ]
       },
@@ -360,7 +360,7 @@
               {
                 "type": "TEMPLATE",
                 "key": "arg1",
-                "value": "^(page_view|service_page_view|case_study_view|article_scroll|article_read|cta_click|contact_email_click|form_start|form_step|form_submit|booking_started|meeting_booked)$"
+                "value": "^(page_view|service_page_view|case_study_view|article_scroll|article_read|cta_click|email_click|linkedin_click|form_start|form_step|brief_submit|audit_request|booking_started|call_booked)$"
               }
             ]
           }
@@ -594,12 +594,12 @@
                   {
                     "type": "TEMPLATE",
                     "key": "parameter",
-                    "value": "location"
+                    "value": "cta_location"
                   },
                   {
                     "type": "TEMPLATE",
                     "key": "parameterValue",
-                    "value": "{{DLV - location}}"
+                    "value": "{{DLV - cta_location}}"
                   }
                 ]
               },

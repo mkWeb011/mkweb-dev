@@ -45,7 +45,7 @@ export function ProjectVisual({ project }: { project: Project }) {
       </div>
       <div className="pv-mark">{project.mark}</div>
       <div className="pv-k">
-        {(project.stack ?? ['Stack TBC']).slice(0, 3).map((s) => (
+        {(project.stack ?? []).slice(0, 3).map((s) => (
           <span key={s} style={{ display: 'block' }}>
             {s}
           </span>

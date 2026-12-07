@@ -1,19 +1,17 @@
 import { homeCaseStudies } from '@/content/work';
-import { coreServices, services } from '@/content/services';
 import { getProjects } from '@/lib/project-repository';
 import { getSiteSettings } from '@/lib/settings-server';
-import { graph } from '@/lib/schema';
+import { faqNode, graph } from '@/lib/schema';
 import { HOME_TITLE, pageMeta } from '@/lib/seo';
-import { getLatestPosts } from '@/sanity/api';
 import { Hero } from '@/components/sections/Hero';
-import { WhoIHelp } from '@/components/home/WhoIHelp';
-import { ServiceCards } from '@/components/services/ServiceCards';
+import { WhoAndServices } from '@/components/home/WhoAndServices';
+import { Faq } from '@/components/home/Faq';
+import { homeFaq } from '@/content/faqs';
 import { SelectedWork } from '@/components/sections/SelectedWork';
 import { ProcessSteps } from '@/components/trust/ProcessSteps';
 import { Promises } from '@/components/trust/Promises';
 import { AboutTeaser } from '@/components/home/AboutTeaser';
 import { Testimonials } from '@/components/home/Testimonials';
-import { Writing } from '@/components/sections/Writing';
 import { FinalCta } from '@/components/home/FinalCta';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { SiteMotion } from '@/components/motion/SiteMotion';
@@ -27,28 +25,28 @@ export const metadata = pageMeta({
 });
 
 /**
- * Home page — research section 38, in this order:
- * hero → who → services → work → process → promises → about → feedback → writing → final CTA.
+ * Home page — master prompt §7 (v1.8), in this order:
+ * hero → selected work → who + services → feedback → how it works + promises
+ * → about → FAQ → final CTA (calendar + brief + email).
  * The full project table lives on /work/, the career timeline on /about/,
  * the brief form on /book/.
  */
 export default async function HomePage() {
-  const [posts, projects, settings] = await Promise.all([getLatestPosts(3), getProjects(), getSiteSettings()]);
+  const [projects, settings] = await Promise.all([getProjects(), getSiteSettings()]);
   const featured = homeCaseStudies.flatMap((slug) => projects.filter((p) => p.slug === slug)).slice(0, 4);
 
   return (
     <>
-      <JsonLd json={graph(settings)} />
+      <JsonLd json={graph(settings, faqNode(homeFaq))} />
       <Hero settings={settings} />
-      <WhoIHelp />
-      <ServiceCards core={coreServices} secondary={services.filter((s) => s.tier === 'secondary' && !s.parent)} />
-      <SelectedWork projects={featured} total={projects.length} />
+      <SelectedWork projects={featured} total={projects.length} index="01 / Selected work" />
+      <WhoAndServices index="02 / Who & what" />
+      <Testimonials index="03 / Feedback" />
       <ProcessSteps steps={settings.processSteps} />
       <Promises promises={settings.promises} />
-      <AboutTeaser settings={settings} />
-      <Testimonials />
-      <Writing posts={posts} />
-      <FinalCta settings={settings} />
+      <AboutTeaser settings={settings} index="06 / About" />
+      <Faq items={homeFaq} index="07 / FAQ" />
+      <FinalCta settings={settings} embed location="home-final" />
       <SiteMotion />
     </>
   );

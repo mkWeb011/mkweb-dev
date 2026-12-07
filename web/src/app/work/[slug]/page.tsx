@@ -2,10 +2,11 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { notFound } from 'next/navigation';
-import { findProject, getNextProject, projectNumber } from '@/lib/projects';
+import { caseCtaKind, findProject, getNextProject, getPreviousProject, projectNumber } from '@/lib/projects';
 import { getProjects } from '@/lib/project-repository';
 import { ProjectVisual } from '@/components/ui/ProjectVisual';
 import { CallCta, Cta } from '@/components/analytics/TrackedLinks';
+import { AuditCta } from '@/components/audit/AuditOffer';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { metaFor } from '@/content/work';
 import { relatedServiceSlug, services } from '@/content/services';
@@ -44,8 +45,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   });
 }
 
-/** The question that matches the kind of project (the button below adapts its own label). */
+/** The question that matches the kind of project (master prompt §8: agency / store / default). */
 function ctaFor(project: Project): string {
+  const kind = caseCtaKind(project.tags, metaFor(project.slug).badge, metaFor(project.slug).buyerType);
+  if (kind === 'agency') return 'Need white-label capacity?';
+  if (kind === 'store') return 'Store with a similar problem? Start with an audit.';
   if (project.tags.includes('Migration')) return 'Planning a migration to WordPress?';
   if (project.tags.includes('WooCommerce')) return 'Store with a similar problem?';
   if (metaFor(project.slug).badge === 'Via agency') return 'Agency with similar work in the queue?';
@@ -69,10 +73,13 @@ export default async function CaseStudyPage({ params }: Props) {
   if (!project) notFound(); // renders app/not-found.tsx
 
   const next = getNextProject(project, all);
+  const prev = getPreviousProject(project, all);
+  const ctaKind = caseCtaKind(project.tags, metaFor(project.slug).badge, metaFor(project.slug).buyerType);
   // Research A-16 / D-11: every case points to the service it proves.
   const service = services.find((s) => s.slug === relatedServiceSlug(project.slug, project.tags));
 
   const path = `/work/${project.slug}/`;
+  // Master prompt §6: CreativeWork + Breadcrumb.
   const creativeWork = {
     '@type': 'CreativeWork',
     name: project.name,
@@ -138,7 +145,8 @@ export default async function CaseStudyPage({ params }: Props) {
         <ProjectVisual project={project} />
       </div>
 
-      <Section label="Overview">
+      {/* Master prompt §8 order: Client & industry · Challenge · What I did · Stack · Results · Live link · CTA */}
+      <Section label="Client & industry">
         <p className="cs-lead">{project.overview}</p>
       </Section>
 
@@ -148,26 +156,25 @@ export default async function CaseStudyPage({ params }: Props) {
         </Section>
       )}
 
-      {project.approach.length > 0 && (
-        <Section label="Approach">
-          <ol className="steps">
-            {project.approach.map((step) => (
-              <li key={step.title}>
-                <h3>{step.title}</h3>
-                <p>{step.description}</p>
-              </li>
-            ))}
-          </ol>
-        </Section>
-      )}
-
-      {project.delivered.length > 0 && (
-        <Section label="What I delivered">
-          <ul className="deliv">
-            {project.delivered.map((item) => (
-              <li key={item}>{item}</li>
-            ))}
-          </ul>
+      {(project.approach.length > 0 || project.delivered.length > 0) && (
+        <Section label="What I did">
+          {project.approach.length > 0 && (
+            <ol className="steps">
+              {project.approach.map((step) => (
+                <li key={step.title}>
+                  <h3>{step.title}</h3>
+                  <p>{step.description}</p>
+                </li>
+              ))}
+            </ol>
+          )}
+          {project.delivered.length > 0 && (
+            <ul className="deliv">
+              {project.delivered.map((item) => (
+                <li key={item}>{item}</li>
+              ))}
+            </ul>
+          )}
         </Section>
       )}
 
@@ -208,9 +215,6 @@ export default async function CaseStudyPage({ params }: Props) {
         ) : (
           <span className="mono muted">Private / not publicly linked</span>
         )}
-        <Link className="pill" href={`/work/${next.slug}/`}>
-          Next: {next.name} →
-        </Link>
       </div>
 
       <div className="case-cta">
@@ -221,14 +225,24 @@ export default async function CaseStudyPage({ params }: Props) {
           </p>
         )}
         <div className="hero-ctas">
-          <CallCta location="case" />
+          {ctaKind === 'store' ? <AuditCta location="case" variant="primary" /> : <CallCta location="case" kind={ctaKind === 'agency' ? 'partner' : 'intro'} />}
           {service && (
             <Cta id="case-related-service" href={`/${service.slug}/`} location="case" variant="ghost">
-              {`About ${service.navLabel.toLowerCase()}`}
+              {/* v1.8: the label keeps its own capitals ("Wix → WordPress", not "wix → wordpress"). */}
+              {`About ${service.navLabel}`}
             </Cta>
           )}
         </div>
       </div>
+
+      <nav className="case-nav" aria-label="More case studies">
+        <Link className="pill" href={`/work/${prev.slug}/`} rel="prev">
+          ← Previous: {prev.name}
+        </Link>
+        <Link className="pill" href={`/work/${next.slug}/`} rel="next">
+          Next: {next.name} →
+        </Link>
+      </nav>
     </article>
   );
 }

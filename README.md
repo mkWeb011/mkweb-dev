@@ -63,6 +63,8 @@ Without a Sanity project ID the site still builds: the blog shows the planned to
 | `npm run seed:projects` | Export `content/projects.ts` → `studio/seed/projects.ndjson` |
 | `npm run cf:dev` | Build, then run site + Worker locally with Wrangler |
 | `npm run cf:deploy` | Manual deploy with Wrangler (normally Workers Builds does this) |
+| `npm run check:links` | After a build: every internal link in `out/` must resolve (also runs in CI) |
+| `npm run og` | Regenerate per-page Open Graph images into `public/og/` (needs Python + Pillow) |
 
 ## Deploy
 
@@ -90,7 +92,35 @@ Then add or edit projects in the Studio: `order` controls position (10, 20, 30 �
 
 ## "Start a project" form
 
-`web/src/content/inquiry.ts` holds the questions. The browser and the Worker (`web/worker/index.ts`) import the same validation from `web/src/lib/inquiry.ts`, so the rules cannot drift apart. The Worker emails each brief via Resend with `Reply-To` set to the client. Without JavaScript the form still posts and the Worker redirects to `/thanks/`. Test locally with `npm run cf:dev` — `next dev` has no Worker.
+`web/src/content/inquiry.ts` holds the questions. The browser and the Worker (`web/worker/index.ts`) import the same validation from `web/src/lib/inquiry.ts`, so the rules cannot drift apart. The Worker emails each brief via Resend with `Reply-To` set to the client. Without JavaScript the form still posts and the Worker redirects to `/thank-you/`.
+The free audit form (`/technical-audit/`, `form-name=audit-request`) uses the same code path with its own steps;
+the Worker tags it `lead_source=free_audit` in HubSpot. Both forms require a GDPR consent tick. Test locally with `npm run cf:dev` — `next dev` has no Worker.
+
+## Free audit campaign (v1.8)
+
+Sanity → Site settings → **Free audit offer**: `freeUntil` (date), `slotsRemaining`, `paidPrice`.
+While today ≤ `freeUntil` and slots > 0, the hero, `/technical-audit/`, the white-label low-risk block,
+service pages and the header banner show the free offer. After that they switch to the paid version on
+their own (checked in the visitor's browser — no rebuild needed). Empty `paidPrice` shows
+"Fixed price — quoted within 1 working day". Lower `slotsRemaining` by hand as audits come in.
+
+## UTM convention
+
+Lowercase, hyphens, no spaces, never personal data. `utm_campaign = <yyyy-mm>-<name>`.
+Build links with `npx tsx web/scripts/utm.ts <url> <source> <medium> <campaign> [content]`.
+
+| Channel | utm_source | utm_medium | utm_campaign (example) | utm_content |
+| --- | --- | --- | --- | --- |
+| LinkedIn post | `linkedin` | `social` | `2026-12-free-audit` | post topic, e.g. `checkout-speed` |
+| LinkedIn DM | `linkedin` | `dm` | `2026-12-agency-outreach` | template, e.g. `v1` |
+| Cold email | `coldemail` | `email` | `2026-12-agency-outreach` | subject variant, e.g. `subject-a` |
+| Upwork proposal | `upwork` | `proposal` | `2026-12-upwork` | job type, e.g. `woo-fix` |
+| Email signature | `signature` | `email` | `2026-12-always-on` | — |
+| Clutch / GoodFirms profile | `clutch` / `goodfirms` | `referral` | `2026-12-profile` | — |
+| Buffer (scheduled posts) | `linkedin` | `social` | `2026-12-<series>` | post slug |
+
+The first touch is stored for the session (always) and for 90 days (only with analytics consent) and sent
+with every brief and audit request; HubSpot gets `utm_source`, `utm_medium`, `utm_campaign`.
 
 ## License
 

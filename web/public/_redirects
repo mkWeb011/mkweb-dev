@@ -1,4 +1,4 @@
-# Cloudflare static assets redirects (v1.7.0). One rule per line: from to status.
+# Cloudflare static assets redirects (v1.7.0, v1.8.0). One rule per line: from to status.
 /for-agencies/ /white-label-wordpress-development/ 301
 /for-agencies /white-label-wordpress-development/ 301
 /woocommerce-health-check/ /technical-audit/ 301
@@ -8,3 +8,9 @@
 /blog/* /writing/:splat 301
 /thanks/ /thank-you/ 301
 /thanks /thank-you/ 301
+/free-audit/ /technical-audit/ 301
+/free-audit /technical-audit/ 301
+/audit/ /technical-audit/ 301
+/audit /technical-audit/ 301
+/work/newtarget/ /about/ 301
+/work/newtarget /about/ 301

@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { formatDate } from '@/lib/format';
+import { formatDate, portableTextPlain, readingMinutes } from '@/lib/format';
+import { getProjects } from '@/lib/project-repository';
+import { RelatedWork } from '@/components/work/RelatedWork';
 import { getPostBySlug, getPostSlugs, PLACEHOLDER_SLUG } from '@/sanity/api';
 import { urlFor } from '@/sanity/image';
 import { PostBody } from '@/components/blog/PostBody';
@@ -67,13 +69,19 @@ export default async function PostPage({ params }: Props) {
     );
   }
 
-  const [post, settings] = await Promise.all([getPostBySlug(slug), getSiteSettings()]);
+  const [post, settings, projects] = await Promise.all([getPostBySlug(slug), getSiteSettings(), getProjects()]);
   if (!post) notFound();
   const related = services.find((s) => s.slug === post.relatedService);
+  // v1.8: reading time + one related case (the first proof of the related service).
+  const minutes = readingMinutes(`${post.answerFirst ?? ''} ${portableTextPlain(post.body as unknown[] | undefined)}`);
+  const relatedCase = related ? related.proof.flatMap((p) => projects.filter((x) => x.slug === p))[0] : undefined;
   const updated = post.updatedAt && post.updatedAt.slice(0, 10) !== post.publishedAt?.slice(0, 10) ? post.updatedAt : null;
 
   const article = {
-    '@type': 'Article',
+    // Master prompt §6: BlogPosting (a more specific Article).
+    '@type': 'BlogPosting',
+    mainEntityOfPage: `${brand.url}/writing/${post.slug}/`,
+    timeRequired: `PT${minutes}M`,
     headline: post.title,
     datePublished: post.publishedAt ?? undefined,
     dateModified: post.updatedAt ?? post.publishedAt ?? undefined,
@@ -107,6 +115,7 @@ export default async function PostPage({ params }: Props) {
             <time dateTime={updated}>{formatDate(updated)}</time>
           </>
         )}
+        {` · ${minutes} min read`}
         {post.categories?.length ? ` · ${post.categories.join(' · ')}` : ''}
       </p>
       <h1>{post.title}</h1>
@@ -134,12 +143,14 @@ export default async function PostPage({ params }: Props) {
           <p>{related.cardLine}</p>
           <div className="hero-ctas">
             <Cta id="article-related-service" href={`/${related.slug}/`} location="article" variant="ghost">
-              {`About ${related.navLabel.toLowerCase()}`}
+              {`About ${related.navLabel}`}
             </Cta>
             <CtaPair location="article" />
           </div>
         </aside>
       )}
+
+      {relatedCase && <RelatedWork projects={[relatedCase]} title="Related case study" />}
 
       <footer className="author-box">
         <Image src="/images/marko-kostic.webp" alt="" width={96} height={120} />

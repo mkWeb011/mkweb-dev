@@ -1,6 +1,7 @@
 import { hero } from '@/content/home';
 import { availabilityText, type SiteSettings } from '@/site.config';
-import { CtaPair } from '@/components/analytics/TrackedLinks';
+import { CallCta } from '@/components/analytics/TrackedLinks';
+import { AuditCta } from '@/components/audit/AuditOffer';
 import { HeroCanvas } from '@/components/motion/HeroCanvas';
 
 /**
@@ -21,8 +22,11 @@ export function Hero({ settings }: { settings: SiteSettings }) {
           </h1>
           <p className="hero-sub">{hero.sub}</p>
           <div className="hero-ctas">
-            <CtaPair location="hero" />
+            {/* Master prompt §7.1: call first, the free audit second (paid wording after the campaign). */}
+            <CallCta location="hero" />
+            <AuditCta location="hero" />
           </div>
+          <p className="hero-trust mono">{hero.trust}</p>
           <p className="hero-proof mono muted">
             <span className="hero-avail">
               <span className="dot" aria-hidden="true" /> {availabilityText[settings.availability]}
@@ -31,7 +35,7 @@ export function Hero({ settings }: { settings: SiteSettings }) {
           </p>
         </div>
       </div>
-      <a className="scroll-cue mono" href="#who" aria-label="Scroll to the next section">
+      <a className="scroll-cue mono" href="#work" aria-label="Scroll to the next section">
         <span className="scroll-cue-label" aria-hidden="true">
           Scroll
         </span>

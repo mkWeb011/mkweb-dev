@@ -21,9 +21,10 @@ test('api returns fallbacks when Sanity is not configured', async () => {
 test('project repository falls back to the local seed without Sanity', async () => {
   const { getProjects } = await import('../src/lib/project-repository');
   const { projects } = await import('../src/content/projects');
+  const { applyDisclosure } = await import('../src/content/work');
   const list = await getProjects();
-  // Same projects as the seed (disclosure rules only drop 'hidden' ones).
-  assert.deepEqual(list.map((p) => p.slug), projects.map((p) => p.slug));
+  // Same projects as the seed minus the 'hidden' ones (e.g. newtarget: experience only).
+  assert.deepEqual(list.map((p) => p.slug), applyDisclosure(projects).map((p) => p.slug));
   assert.equal(await getProjects(), list, 'second call reuses the memoised promise');
 });
 

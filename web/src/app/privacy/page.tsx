@@ -32,9 +32,9 @@ export default async function PrivacyPage() {
         </p>
       </section>
       <section>
-        <h2>The project form</h2>
+        <h2>The project and audit forms</h2>
         <p>
-          When you send a brief, your answers, name, email and company are emailed to me through Resend, an email delivery
+          When you send a brief or request an audit, your answers, website address, name, email and company are emailed to me through Resend, an email delivery
           service. If you are a new contact, they are also stored in my HubSpot CRM so I can keep track of the
           conversation. I use them only to reply to you and, if we work together, for the project. They are deleted when no
           longer needed, at most 24 months after the last contact.
@@ -48,8 +48,9 @@ export default async function PrivacyPage() {
       <section>
         <h2>Booking a call</h2>
         <p>
-          The calendar on the booking page is provided by Cal.com (a US company). If you book, Cal.com processes your
-          name, email and the time you chose, and sends the confirmation and reminders.
+          The calendar on the booking page is provided by Cal.com (a US company). It loads only when you scroll to it. If
+          you book, Cal.com processes your name, email, your answers to the booking questions and the time you chose, and
+          sends the confirmation and reminders. I receive a copy of the booking by email and in HubSpot.
         </p>
       </section>
       <section>
@@ -57,7 +58,9 @@ export default async function PrivacyPage() {
         <p>
           Cloudflare Web Analytics counts visits without cookies. Google Analytics 4 (through Google Tag Manager) and
           Microsoft Clarity, which records anonymised page interactions, load only after you click “Accept analytics”;
-          until then nothing from Google or Microsoft is loaded. No advertising cookies are used. You can change your
+          until then nothing from Google or Microsoft is loaded. If you accept, the page where your first visit started
+          (and its UTM tags) is also remembered in your browser&apos;s local storage for 90 days, so a later brief can be
+          credited to the right channel; rejecting removes it. No advertising cookies are used. You can change your
           choice any time with “Cookie settings” in the footer.
         </p>
       </section>

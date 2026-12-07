@@ -22,12 +22,19 @@
 
   // Non-secret settings. Secrets (dashboard → Variables and Secrets, or
   // `npx wrangler secret put NAME`): RESEND_API_KEY, TURNSTILE_SECRET_KEY,
-  // HUBSPOT_TOKEN (optional, v1.7: creates a contact + deal per brief).
+  // HUBSPOT_TOKEN (optional, v1.7: creates a contact + deal per brief),
+  // CAL_WEBHOOK_SECRET (optional, v1.8: enables /api/cal-booking — see docs/hubspot-cal-setup.md).
+  // Optional vars (dashboard or below): HUBSPOT_DEAL_STAGE, HUBSPOT_STAGE_CALL_BOOKED,
+  // HUBSPOT_CUSTOM_PROPS="off" until the custom properties exist in HubSpot.
   // INQUIRY_TO is internal delivery only — it never appears on the site.
   "vars": {
-    "INQUIRY_TO": "mk011web@gmail.com",
+    "INQUIRY_TO": "marko@mkweb-dev.com",
     "INQUIRY_FROM": "mkweb-dev <inquiry@mkweb-dev.com>"
   },
+
+  // v1.8 (optional): per-IP limit for /api/inquiry — 5 posts per minute.
+  // Uncomment to enable; the WAF rate-limiting rule in docs/hubspot-cal-setup.md §5 is the main guard.
+  // "ratelimits": [{ "name": "RATE_LIMITER", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }],
 
   "observability": { "enabled": true }
 }

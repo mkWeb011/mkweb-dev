@@ -31,9 +31,11 @@ interface CtaProps {
   children: ReactNode;
   /** Text sent as cta_text when children is not plain text. */
   text?: string;
+  /** Event name; cta_click unless it is a LinkedIn link. */
+  event?: 'cta_click' | 'linkedin_click';
 }
 
-export function Cta({ id, href, location, variant = 'primary', className, children, text }: CtaProps) {
+export function Cta({ id, href, location, variant = 'primary', className, children, text, event = 'cta_click' }: CtaProps) {
   const external = /^https?:\/\//.test(href);
   return (
     <a
@@ -41,10 +43,10 @@ export function Cta({ id, href, location, variant = 'primary', className, childr
       href={href}
       {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       onClick={() =>
-        track('cta_click', {
+        track(event, {
           cta_id: id,
           cta_text: text ?? (typeof children === 'string' ? children : undefined),
-          location,
+          cta_location: location,
           target: href,
         })
       }
@@ -102,7 +104,7 @@ export function EmailLink({ location, className, children }: { location: string;
     <a
       className={className}
       href={`mailto:${contactEmail}`}
-      onClick={() => track('contact_email_click', { location })}
+      onClick={() => track('email_click', { cta_location: location })}
     >
       {children ?? contactEmail}
     </a>
@@ -123,7 +125,14 @@ export function SocialLink({
   const href = profileUrl(useSettings(), network);
   if (!href) return null;
   return (
-    <Cta id={`social-${network}`} href={href} location={location} className={className ?? ''} text={network}>
+    <Cta
+      id={`social-${network}`}
+      href={href}
+      location={location}
+      className={className ?? ''}
+      text={network}
+      event={network === 'linkedin' ? 'linkedin_click' : 'cta_click'}
+    >
       {children ?? network}
     </Cta>
   );

@@ -20,6 +20,16 @@ export type InquiryField =
       placeholder?: string;
       required?: boolean;
       autoComplete?: string;
+    }
+  | {
+      name: string;
+      /** A single required checkbox (GDPR consent). Value is 'yes' or ''. */
+      kind: 'consent';
+      label: string;
+      /** Link shown after the label, e.g. the privacy policy. */
+      link?: { href: string; text: string };
+      hint?: string;
+      required?: boolean;
     };
 
 export interface InquiryStep {
@@ -80,6 +90,9 @@ export function validateField(field: InquiryField, value: string | string[] | un
   }
 
   const text = typeof value === 'string' ? value.trim() : '';
+  if (field.kind === 'consent') {
+    return field.required && text !== 'yes' ? 'Please tick the box to continue.' : null;
+  }
   if (!text) {
     if (!field.required) return null;
     return field.kind === 'single' ? 'Pick one option.' : 'This field is required.';
@@ -166,6 +179,8 @@ export function parseInquiry(steps: InquiryStep[], form: FormLike): InquiryValue
         const allowed = new Set(field.options.map((o) => o.value));
         const picked = raw.flatMap((v) => v.split(',').map((part) => part.trim())).filter((v) => allowed.has(v));
         values[field.name] = field.kind === 'multi' ? [...new Set(picked)] : (picked[0] ?? '');
+      } else if (field.kind === 'consent') {
+        values[field.name] = raw.some((v) => v === 'yes' || v === 'on') ? 'yes' : '';
       } else {
         const max = field.kind === 'textarea' ? MAX_LENGTH.message : MAX_LENGTH.short;
         values[field.name] = (raw[0] ?? '').slice(0, max);

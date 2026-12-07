@@ -27,7 +27,8 @@ export const workMeta: Record<string, WorkMeta> = {
   'swan-learning-center': { disclosure: 'public', badge: 'Direct', buyerType: ['business'] },
   osenity: { disclosure: 'public', badge: 'Direct', buyerType: ['woocommerce'] },
   aprico: { disclosure: 'public', buyerType: ['woocommerce'] },
-  newtarget: { disclosure: 'public', badge: 'In-house', buyerType: ['agency'] },
+  // Owner decision 7 Dec 2026: newtarget is an employer (Experience on /about/), not a case study.
+  newtarget: { disclosure: 'hidden' },
   // Removed from the portfolio (Dec 2026).
   'mc-adventure': { disclosure: 'hidden' },
   'diamond-rose-sanctuary': { disclosure: 'hidden' },

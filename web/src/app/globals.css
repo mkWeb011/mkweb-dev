@@ -2725,3 +2725,126 @@ html.intro-on .intro {
     display: none;
   }
 }
+
+/* ==========================================================
+   v1.8 — master prompt: trust line, "what changed", merged
+   who + services, audit promo, final calendar, consent
+   ========================================================== */
+.hero-trust {
+  margin-top: 18px;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  color: var(--ink-2);
+}
+.work-list .changed {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--fs-xs);
+  color: var(--blue-3);
+}
+.who-col h3 a {
+  color: inherit;
+  text-decoration: none;
+}
+.who-col h3 a:hover,
+.who-col h3 a:focus-visible {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.who-services {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 14px 0 0;
+  border-top: 1px solid var(--line);
+  display: grid;
+  gap: 8px;
+}
+.who-services a {
+  color: var(--ink);
+  font-size: var(--fs-s);
+  text-decoration: none;
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+}
+.who-services a:hover,
+.who-services a:focus-visible {
+  color: var(--blue-3);
+}
+.audit-promo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px 32px;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: clamp(40px, 6vw, 80px);
+  padding-block: 28px;
+  border-block: 1px solid var(--line-2);
+}
+.audit-promo-text {
+  font-size: var(--fs-m);
+  max-width: 52ch;
+  margin: 6px 0;
+}
+.audit-offer-line {
+  color: var(--blue-3);
+  margin-top: 14px;
+}
+.final-cal {
+  margin-top: 28px;
+  max-width: 980px;
+}
+.final-alt {
+  margin-top: 18px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+.book-cal-alt {
+  margin-top: 16px;
+}
+#call,
+#brief,
+#audit-form {
+  scroll-margin-top: 96px;
+}
+.case-nav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+.final-cal {
+  justify-self: stretch;
+  width: 100%;
+}
+.cal-wrap {
+  width: 100%;
+}
+.cal-fallback {
+  margin-top: 10px;
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+.cal-fallback a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cal-fallback a:hover,
+.cal-fallback a:focus-visible {
+  color: var(--ink);
+}
+.who-services a {
+  gap: 6px;
+}
+/* Phones: the consent card sits above the bottom call bar, not on top of it. */
+@media (max-width: 560px) {
+  .consent {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
+}

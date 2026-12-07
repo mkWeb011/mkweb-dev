@@ -1,7 +1,31 @@
-# FOUNDER_TODO — odluke i podaci koje samo ti možeš da daš (v1.7.0)
+# FOUNDER_TODO — odluke i podaci koje samo ti možeš da daš (v1.8.0)
 
 Sve ovde je namerno prazno ili ima bezbednu podrazumevanu vrednost. Sajt radi i bez ovoga.
 Oznake P0/P1 su iz research-a (Developer implementation document, sekcija 60).
+
+## v1.8.0 — besplatni audit, Cal.com, HubSpot (master prompt, 7. 12. 2026)
+- [ ] **Datum kraja kampanje**: Sanity → Site settings → Free audit offer → `freeUntil`.
+      Podrazumevano **21. 12. 2026** (danas + 14 dana). Ako lansiraš kasnije, pomeri datum.
+      Posle tog datuma sajt sam prelazi na plaćenu verziju (proverava se u browseru, bez rebuild-a).
+- [ ] **Broj slotova** (`slotsRemaining`, podrazumevano 10): smanjuj ručno kako stižu zahtevi. Na 0 → plaćena verzija.
+- [ ] **Cena audita posle kampanje** (`paidPrice`). Dok je prazno, piše "Fixed price — quoted within 1 working day".
+- [ ] **"Taking 2 new clients for January"** — da li je i dalje tačno? Banner se sada smenjuje sa "Free audits until …" (na 8 s).
+- [ ] **Cal.com**: tri event type-a `intro-20`, `audit-review-20`, `agency-partner-30` — podešavanja u `docs/hubspot-cal-setup.md` §1.
+- [ ] **HubSpot**: custom properties + pipeline (New lead → Qualified → Call booked → Proposal sent → Won/Lost),
+      stage ID-jevi u Worker varijable, webhook secret `CAL_WEBHOOK_SECRET`. Sve u `docs/hubspot-cal-setup.md`.
+- [ ] **WAF rate limit** za `/api/inquiry` (5/min po IP) — `docs/hubspot-cal-setup.md` §5.
+- [ ] **INQUIRY_TO** je sada `marko@mkweb-dev.com` (wrangler.jsonc) — radi tek kad Email Routing prosleđuje na Gmail (već si podesio).
+- [ ] **Mitsubishi Electric**: link `mitsubishielectric.kencar.net` izgleda kao staging/agencijski domen. Sme li da ostane javan?
+- [ ] **Septeni**: link promenjen na `https://blog.septeniglobal.com/` — otvori ga i potvrdi da radi.
+- [ ] **Logotipi klijenata** (Intelsat/SES, Mitsubishi Electric, IDSA) — samo uz tvoju dozvolu, uz oznaku "via agency". Nisu dodati.
+- [ ] **"What changed"** na početnoj koristi prvi `outcome` svake studije (IDSA, Swan, Osenity; Zignify nema). Potvrdi da su tačni.
+- [ ] **Audit isporuka**: servisna strana i dalje pominje "video walkthrough", besplatni audit obećava "written plan".
+      Odluči da li besplatni audit ima i video; ako ne, skini video iz deliverables u Sanity → Service → technical-audit.
+- [ ] **4 nacrta članaka**: `docs/content/README.md` (import u Sanity kao draft; tekst pišeš ti).
+- [ ] **n8n → Buffer**: `docs/n8n-buffer.md` (samo draftovi, bez auto-objave).
+- [ ] **GA4**: označi key events `brief_submit`, `audit_request`, `call_booked`, `email_click`, `linkedin_click`
+      i ponovo importuj `docs/gtm-container.json` (imena event-a su promenjena).
+- [ ] **OG slike**: posle nove studije ili servisa pokreni `npm run og` (u `web/`) i commit-uj PNG-ove.
 
 ## P0 — pre deploy-a
 - [ ] **Email Routing za `marko@mkweb-dev.com`** (Cloudflare → Email → Email Routing, besplatno).
@@ -34,13 +58,13 @@ Oznake P0/P1 su iz research-a (Developer implementation document, sekcija 60).
 - [ ] `/process/`: "Testing and QA", "Security" i "If I am unavailable" — opisuju kako radiš. Pročitaj i ispravi ako nije tačno.
 - [ ] Tekstovi 11 servisnih strana (`web/src/content/services.ts` ili Sanity → Service). Research kaže: copy je smernica, konačna reč je tvoja.
 - [ ] Banner "Taking 2 new clients for January" ističe 31. 1. 2027 (Site settings → Availability banner).
-- [ ] `web/src/content/work.ts`: disclosure i uloga za svih 15 projekata. Intelsat ostaje van početne dok ne potvrdiš detalje.
+- [ ] `web/src/content/work.ts`: disclosure i uloga za svih 14 projekata (newtarget je samo u iskustvu na /about/). Intelsat ostaje van početne dok ne potvrdiš detalje.
 - [ ] Preporuke sa LinkedIn-a (Marko Markovic, Laura Johnson): javi im da su citirane.
 - [ ] Citati klijenata (research A-07): pitaj newtarget, Swan i Zignify za 1–2 rečenice i jedan proverljiv rezultat.
 
 ## Kasnije (P2/P3 iz research-a)
 - [ ] Prepisati 4 izdvojene studije u formatu problem → rizik → odluka → rezultat (sekcija 42).
 - [ ] Prva 4 članka (sekcija 48). Dok nema 2 objavljena, `/writing/` je noindex i nije u sitemap-u.
-- [ ] OG slika po strani (D-21), Looker Studio dashboard (D-26), lead magnet (D-28, posle 16. nedelje).
+- [x] OG slika po strani (D-21, urađeno u v1.8.0). Looker Studio dashboard (D-26), lead magnet (D-28, posle 16. nedelje).
 - [ ] Rate card PDF za agencije (P-10) — deli se tek posle poziva. Cene nisu javne (tvoja odluka).
 - [ ] Pregled cene ($35/h) posle 3–5 preporuka ili 6 meseci.

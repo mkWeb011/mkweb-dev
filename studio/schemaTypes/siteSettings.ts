@@ -18,7 +18,19 @@ export const siteSettings = defineType({
         rule.custom((v) => (!v || /@mkweb-dev\.com$/.test(v) ? true : 'Use an @mkweb-dev.com address (research D-01).')),
     }),
     defineField({ name: 'bookingUrlIntro', title: 'Cal.com link — 20-min intro', type: 'url' }),
-    defineField({ name: 'bookingUrlPartner', title: 'Cal.com link — 20-min partner call', type: 'url' }),
+    defineField({ name: 'bookingUrlPartner', title: 'Cal.com link — agency partner call (30 min)', type: 'url' }),
+    defineField({ name: 'bookingUrlAuditReview', title: 'Cal.com link — walk through my audit plan (20 min)', type: 'url' }),
+    defineField({
+      name: 'auditOffer',
+      title: 'Free audit campaign',
+      type: 'object',
+      description: 'Real values only — the site shows them as they are. After the end date (or at 0 slots) the paid audit is shown automatically.',
+      fields: [
+        defineField({ name: 'freeUntil', title: 'Free until (inclusive)', type: 'date' }),
+        defineField({ name: 'slotsRemaining', title: 'Slots remaining', type: 'number', validation: (r) => r.min(0) }),
+        defineField({ name: 'paidPrice', title: 'Price after the campaign', type: 'string', description: 'Empty = "Fixed price — quoted within 1 working day".' }),
+      ],
+    }),
     defineField({ name: 'workingHoursText', title: 'Working hours line', type: 'string' }),
     defineField({
       name: 'availability',

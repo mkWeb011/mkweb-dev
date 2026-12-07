@@ -7,6 +7,9 @@ import { cx } from '@/lib/format';
 import { isBannerActive } from '@/lib/settings';
 import { CallCta, Cta } from '@/components/analytics/TrackedLinks';
 import { useSettings } from '@/components/providers/SettingsProvider';
+import { useAuditFree } from '@/components/audit/AuditOffer';
+import { formatOfferDate } from '@/lib/settings';
+import { usePathname } from 'next/navigation';
 import { Menu } from './Menu';
 import styles from './Header.module.css';
 
@@ -47,6 +50,23 @@ export function Header() {
   }, [settings.availabilityBanner]);
   const banner = bannerOn && settings.availability !== 'booked' ? settings.availabilityBanner : null;
 
+  // Master prompt §3: while the free audit runs, the status line alternates
+  // between the availability banner and the offer (every 8 s; with reduced
+  // motion it stays on the offer). FOUNDER_TODO: confirm the banner text is true.
+  const auditFree = useAuditFree();
+  const [showAudit, setShowAudit] = useState(false);
+  useEffect(() => {
+    if (!auditFree) return;
+    if (!banner || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setShowAudit(true);
+      return;
+    }
+    const id = window.setInterval(() => setShowAudit((v) => !v), 8000);
+    return () => window.clearInterval(id);
+  }, [auditFree, banner]);
+  const pathname = usePathname();
+
   return (
     <>
       <header
@@ -58,11 +78,18 @@ export function Header() {
         </Link>
 
         <div className={styles.right}>
-          {banner && (
-            <span className={cx(styles.status, 'mono')}>
+          {auditFree && showAudit ? (
+            <Link className={cx(styles.status, 'mono')} href="/technical-audit/">
               <span className="dot" aria-hidden="true" />
-              <span className={styles.long}>{banner.text}</span>
-            </span>
+              <span className={styles.long}>Free audits until {formatOfferDate(settings.auditOffer.freeUntil)} →</span>
+            </Link>
+          ) : (
+            banner && (
+              <span className={cx(styles.status, 'mono')}>
+                <span className="dot" aria-hidden="true" />
+                <span className={styles.long}>{banner.text}</span>
+              </span>
+            )
           )}
 
           <Cta id="header-white-label" href="/white-label-wordpress-development/" location="header" className={styles.wl}>
@@ -91,6 +118,13 @@ export function Header() {
           </button>
         </div>
       </header>
+
+      {/* Phones: the header call button is hidden, so the call lives in a bottom bar (master prompt §7). */}
+      {pathname !== '/book/' && pathname !== '/book' && (
+        <div className={cx(styles.mobileBar, hidden || menuOpen ? styles.mobileBarHidden : undefined)}>
+          <CallCta location="mobile-bar" className={styles.mobileBarCta} />
+        </div>
+      )}
 
       <Menu open={menuOpen} onClose={() => setMenuOpen(false)} returnFocusTo={buttonRef} />
     </>
