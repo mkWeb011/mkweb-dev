@@ -138,6 +138,12 @@ export const tracking = {
   turnstileSiteKey: process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? '1x00000000000000000000AA',
   /** Default true (indexable). Set NEXT_PUBLIC_ALLOW_INDEXING=false on previews. */
   allowIndexing: process.env.NEXT_PUBLIC_ALLOW_INDEXING !== 'false',
+  /**
+   * Optional meta-tag verification (v1.8). Not needed when Search Console is
+   * verified with the DNS TXT record (recommended); Bing can import from GSC.
+   */
+  googleVerification: process.env.NEXT_PUBLIC_GSC_VERIFICATION ?? '',
+  bingVerification: process.env.NEXT_PUBLIC_BING_VERIFICATION ?? '',
 } as const;
 
 export const availabilityText: Record<Availability, string> = {

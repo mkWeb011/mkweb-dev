@@ -21,7 +21,8 @@ const POST_CARD = /* groq */ `
   publishedAt,
   "updatedAt": coalesce(updatedAt, _updatedAt),
   "categories": categories[]->title,
-  mainImage
+  mainImage,
+  relatedService
 `;
 
 export const LATEST_POSTS_QUERY = /* groq */ `
@@ -42,7 +43,9 @@ export const POST_SLUGS_QUERY = /* groq */ `
 // into the string. Same idea as prepared statements against SQL injection.
 export const POST_BY_SLUG_QUERY = /* groq */ `
   *[_type == "post" && slug.current == $slug][0]{
-    ${POST_CARD}, body, answerFirst, cluster,
+    ${POST_CARD}, body, answerFirst, cluster, seoTitle, seoDescription,
+    "faqs": faqs[]{ q, a },
+    "sources": sources[]{ title, url },
     "updatedAt": coalesce(updatedAt, _updatedAt),
     "relatedService": relatedService
   }

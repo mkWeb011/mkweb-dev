@@ -29,6 +29,9 @@ export const workMeta: Record<string, WorkMeta> = {
   aprico: { disclosure: 'public', buyerType: ['woocommerce'] },
   // Owner decision 7 Dec 2026: newtarget is an employer (Experience on /about/), not a case study.
   newtarget: { disclosure: 'hidden' },
+  // Removed from the portfolio (owner decision, 7 Dec 2026): 301 → /work/.
+  'summit-sre': { disclosure: 'hidden' },
+  'cz-finance': { disclosure: 'hidden' },
   // Removed from the portfolio (Dec 2026).
   'mc-adventure': { disclosure: 'hidden' },
   'diamond-rose-sanctuary': { disclosure: 'hidden' },

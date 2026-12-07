@@ -39,6 +39,15 @@ export const metadata: Metadata = {
   openGraph: { type: 'website', siteName: brand.name, images: [{ url: '/og-default.png', width: 1200, height: 630 }] },
   twitter: { card: 'summary_large_image' },
   robots: tracking.allowIndexing ? { index: true, follow: true } : { index: false, follow: true },
+  // Search Console / Bing meta verification — only when the env values are set.
+  ...(tracking.googleVerification || tracking.bingVerification
+    ? {
+        verification: {
+          ...(tracking.googleVerification ? { google: tracking.googleVerification } : {}),
+          ...(tracking.bingVerification ? { other: { 'msvalidate.01': tracking.bingVerification } } : {}),
+        },
+      }
+    : {}),
 };
 
 export const viewport: Viewport = {

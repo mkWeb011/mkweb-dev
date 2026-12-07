@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { brand, tracking } from '@/site.config';
+import { OG_IMAGES } from '@/content/og-images';
 
 /** Title template (owner decision): "Page — mkweb-dev | Marko Kostić". */
 export const TITLE_TEMPLATE = `%s — ${brand.name} | ${brand.person}`;
@@ -45,23 +46,10 @@ export function ogNameFor(path: string): string {
   return name || 'home';
 }
 
-let ogList: Set<string> | null = null;
 function ogImageFor(path: string): string {
-  if (ogList === null) {
-    try {
-      // Server-only (build time). Wrapped so tests and odd runtimes fall back quietly.
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const fs = require('node:fs') as typeof import('node:fs');
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const nodePath = require('node:path') as typeof import('node:path');
-      const dir = nodePath.join(process.cwd(), 'public', 'og');
-      ogList = new Set(fs.existsSync(dir) ? fs.readdirSync(dir) : []);
-    } catch {
-      ogList = new Set();
-    }
-  }
-  const file = `${ogNameFor(path)}.png`;
-  return ogList.has(file) ? `/og/${file}` : '/og-default.png';
+  const name = ogNameFor(path);
+  // OG_IMAGES is generated with the PNGs (scripts/og-images.py) — no file system access at build time.
+  return OG_IMAGES.includes(name) ? `/og/${name}.png` : '/og-default.png';
 }
 
 /**

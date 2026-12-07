@@ -13,6 +13,8 @@ import { FinalCta } from '@/components/home/FinalCta';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { AuditPromo } from '@/components/audit/AuditOffer';
 import { serviceFaqs } from '@/content/faqs';
+import { getAllPosts } from '@/sanity/api';
+import { RelatedPosts } from '@/components/blog/RelatedPosts';
 
 /** Pages with their own route file (more sections than the template). */
 const OWN_ROUTE = new Set(['white-label-wordpress-development', 'technical-audit']);
@@ -39,7 +41,7 @@ export async function generateMetadata({ params }: Props) {
  */
 export default async function ServicePage({ params }: Props) {
   const slug = (await params).service;
-  const [service, all, projects, settings] = await Promise.all([getService(slug), getServices(), getProjects(), getSiteSettings()]);
+  const [service, all, projects, settings, posts] = await Promise.all([getService(slug), getServices(), getProjects(), getSiteSettings(), getAllPosts()]);
   if (!service) notFound();
 
   const parent = service.parent ? all.find((s) => s.slug === service.parent) : undefined;
@@ -85,6 +87,7 @@ export default async function ServicePage({ params }: Props) {
         }
       />
       {service.audience === 'agency' && <Promises promises={settings.promises} index="Promises" />}
+      <RelatedPosts posts={posts.filter((p) => p.relatedService === service.slug)} />
       <NotAFit items={service.notAFit} />
       <Faq items={faqs} index="FAQ" />
       <FinalCta settings={settings} kind={kind} location="service-final" title={`Need help with ${service.navLabel}?`} accent="Tell me about it." />

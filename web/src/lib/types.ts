@@ -109,6 +109,11 @@ export interface Post {
   updatedAt?: string | null;
   cluster?: string | null;
   relatedService?: string | null;
+  /** v1.8 — AEO/GEO fields (optional). */
+  faqs?: { q: string; a: string }[] | null;
+  sources?: { title: string; url: string }[] | null;
+  seoTitle?: string | null;
+  seoDescription?: string | null;
 }
 
 /** Minimal shape of an image field coming from Sanity. */

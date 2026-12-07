@@ -54,6 +54,15 @@ export interface Env {
   HUBSPOT_CUSTOM_PROPS?: string;
   /** Secret: Cal.com webhook signing secret. Unset → /api/cal-booking answers 404. */
   CAL_WEBHOOK_SECRET?: string;
+  /**
+   * v1.8.1 — the simple HubSpot path (no token): a HubSpot form receives every lead.
+   * Portal ID = the number in your HubSpot URL; Form ID = the form's GUID. Not secrets.
+   * Used when HUBSPOT_TOKEN is not set. Creates or updates the contact; deals are made by hand.
+   */
+  HUBSPOT_PORTAL_ID?: string;
+  HUBSPOT_FORM_ID?: string;
+  /** Forms API host. Default api.hsforms.com; EU-hosted accounts may need api-eu1.hsforms.com. */
+  HUBSPOT_FORMS_HOST?: string;
   /** Optional Workers rate-limit binding (wrangler.jsonc "ratelimits"). Unset → no limit (WAF rule still applies). */
   RATE_LIMITER?: { limit(options: { key: string }): Promise<{ success: boolean }> };
 }
@@ -115,7 +124,7 @@ export async function handleInquiry(
   env: Env,
   send: SendEmail = sendWithResend,
   verifyHuman: VerifyHuman = verifyTurnstile,
-  forward: ForwardLead = forwardToHubSpot,
+  forward: ForwardLead = defaultForward,
 ): Promise<Response> {
   const wantsJson = (request.headers.get('Accept') ?? '').includes('application/json');
 
@@ -189,7 +198,7 @@ export async function handleInquiry(
       : html(`The brief could not be sent. Please email ${defaultSettings.contactEmail} instead.`, 502);
   }
 
-  if (env.HUBSPOT_TOKEN) {
+  if (hubspotEnabled(env)) {
     try {
       await forward(
         { kind, values, segment: audienceOf(values), attribution, summary: summarizeInquiry(steps, values) },
@@ -437,7 +446,7 @@ export async function handleCalBooking(
   request: Request,
   env: Env,
   send: SendEmail = sendWithResend,
-  forward: ForwardBooking = forwardBookingToHubSpot,
+  forward: ForwardBooking = defaultBookingForward,
 ): Promise<Response> {
   if (!env.CAL_WEBHOOK_SECRET) return json({ ok: false, error: 'Not found' }, 404);
   if (request.method !== 'POST') return json({ ok: false, error: 'Method not allowed' }, 405, { Allow: 'POST' });
@@ -476,7 +485,7 @@ export async function handleCalBooking(
     console.error('[cal] email failed:', error instanceof Error ? error.message : 'unknown');
   }
 
-  if (env.HUBSPOT_TOKEN) {
+  if (hubspotEnabled(env)) {
     // One retry, then an alert email so a booking is never silently lost.
     let lastError = '';
     for (let attempt = 0; attempt < 2; attempt++) {
@@ -536,3 +545,58 @@ export const forwardBookingToHubSpot: ForwardBooking = async (booking, env) => {
   }
   if (!res.ok) throw new Error(`deal ${res.status}`);
 };
+
+// ---------------------------------------------------------------------------
+// HubSpot without a token (v1.8.1): the Forms API.
+// HubSpot stopped creating new legacy private apps in autumn 2026, and a token
+// now needs a CLI-built app. A HubSpot form needs no token at all, so it is the
+// default way in; set HUBSPOT_TOKEN later to switch to the full CRM API (deals).
+// ---------------------------------------------------------------------------
+
+/** HubSpot is on when there is a token or a form. */
+export function hubspotEnabled(env: Env): boolean {
+  return Boolean(env.HUBSPOT_TOKEN || (env.HUBSPOT_PORTAL_ID && env.HUBSPOT_FORM_ID));
+}
+
+/** Pure: the Forms API body for one lead (tested). Only non-empty fields are sent. */
+export function hubspotFormPayload(lead: Lead) {
+  const { contact } = hubspotPayloads(lead, '');
+  const props: Record<string, string> = { ...(contact.properties as Record<string, string>) };
+  const message = Array.isArray(lead.values.message) ? lead.values.message.join(', ') : (lead.values.message ?? '');
+  if (message.trim()) props.message = message.trim().slice(0, 5000);
+  const page = lead.kind === 'audit' ? 'technical-audit' : 'book';
+  return {
+    fields: Object.entries(props)
+      .filter(([, v]) => typeof v === 'string' && v.trim() !== '')
+      .map(([name, value]) => ({ objectTypeId: '0-1', name, value })),
+    context: { pageUri: `https://mkweb-dev.com/${page}/`, pageName: lead.kind === 'audit' ? 'Free audit' : 'Project brief' },
+  };
+}
+
+async function submitHubSpotForm(env: Env, body: unknown): Promise<void> {
+  const host = env.HUBSPOT_FORMS_HOST || 'api.hsforms.com';
+  const res = await fetch(`https://${host}/submissions/v3/integration/submit/${env.HUBSPOT_PORTAL_ID}/${env.HUBSPOT_FORM_ID}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  if (!res.ok) throw new Error(`form ${res.status}: ${(await res.text()).slice(0, 200)}`);
+}
+
+export const forwardToHubSpotForm: ForwardLead = (lead, env) => submitHubSpotForm(env, hubspotFormPayload(lead));
+
+export const forwardBookingToHubSpotForm: ForwardBooking = (booking, env) => {
+  const [first, ...rest] = booking.name.trim().split(/\s+/);
+  const props: Record<string, string> = { email: booking.email, firstname: first ?? '', lastname: rest.join(' '), lead_source: LEAD_SOURCE.call };
+  return submitHubSpotForm(env, {
+    fields: Object.entries(props)
+      .filter(([, v]) => v)
+      .map(([name, value]) => ({ objectTypeId: '0-1', name, value })),
+    context: { pageUri: 'https://mkweb-dev.com/book/', pageName: `Call booked: ${booking.eventType}` },
+  });
+};
+
+/** Token → CRM API (contact + deal); no token → the form. */
+const defaultForward: ForwardLead = (lead, env) => (env.HUBSPOT_TOKEN ? forwardToHubSpot(lead, env) : forwardToHubSpotForm(lead, env));
+const defaultBookingForward: ForwardBooking = (b, env) =>
+  env.HUBSPOT_TOKEN ? forwardBookingToHubSpot(b, env) : forwardBookingToHubSpotForm(b, env);

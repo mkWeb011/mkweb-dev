@@ -3,6 +3,7 @@ import Image from 'next/image';
 import { hostOf } from '@/lib/format';
 import type { Project } from '@/lib/types';
 import { urlFor } from '@/sanity/image';
+import { screenshots } from '@/content/screenshots';
 
 /**
  * Generated placeholder visual for a project: browser bar + big mark + orb.
@@ -20,6 +21,22 @@ export function ProjectVisual({ project }: { project: Project }) {
           alt={project.cover.alt ?? `${project.name} — website screenshot`}
           width={1600}
           height={1000}
+          sizes="(max-width: 860px) 100vw, 60vw"
+        />
+      </div>
+    );
+  }
+
+  // v1.8: a local screenshot (scripts/capture-screenshots.mjs) is next in line.
+  const shot = screenshots[project.slug];
+  if (shot) {
+    return (
+      <div className="pv pv-photo">
+        <Image
+          src={shot.src}
+          alt={`${project.name} — homepage screenshot (${shot.date})`}
+          width={shot.width}
+          height={shot.height}
           sizes="(max-width: 860px) 100vw, 60vw"
         />
       </div>

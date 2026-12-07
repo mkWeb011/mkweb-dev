@@ -9,7 +9,8 @@ import { getPostBySlug, getPostSlugs, PLACEHOLDER_SLUG } from '@/sanity/api';
 import { urlFor } from '@/sanity/image';
 import { PostBody } from '@/components/blog/PostBody';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { breadcrumbNode, graph, ORG_ID, PERSON_ID } from '@/lib/schema';
+import { breadcrumbNode, faqNode, graph, ORG_ID, PERSON_ID } from '@/lib/schema';
+import { Faq } from '@/components/home/Faq';
 import { getSiteSettings } from '@/lib/settings-server';
 import { services } from '@/content/services';
 import { brand } from '@/site.config';
@@ -33,8 +34,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const post = await getPostBySlug(slug);
   if (!post) return {};
   const meta = pageMeta({
-    title: post.title,
-    description: post.answerFirst ?? post.excerpt ?? post.title,
+    title: post.seoTitle || post.title,
+    description: post.seoDescription || post.answerFirst || post.excerpt || post.title,
     path: `/writing/${post.slug}/`,
     type: 'article',
   });
@@ -82,6 +83,9 @@ export default async function PostPage({ params }: Props) {
     '@type': 'BlogPosting',
     mainEntityOfPage: `${brand.url}/writing/${post.slug}/`,
     timeRequired: `PT${minutes}M`,
+    inLanguage: 'en',
+    ...(post.answerFirst ? { abstract: post.answerFirst } : {}),
+    ...(post.sources?.length ? { citation: post.sources.map((s) => ({ '@type': 'CreativeWork', name: s.title, url: s.url })) } : {}),
     headline: post.title,
     datePublished: post.publishedAt ?? undefined,
     dateModified: post.updatedAt ?? post.publishedAt ?? undefined,
@@ -97,6 +101,7 @@ export default async function PostPage({ params }: Props) {
         json={graph(
           settings,
           article,
+          ...(post.faqs?.length ? [faqNode(post.faqs)] : []),
           breadcrumbNode([
             { name: 'Home', path: '/' },
             { name: 'Writing', path: '/writing/' },
@@ -135,6 +140,26 @@ export default async function PostPage({ params }: Props) {
         />
       )}
       {post.body && <PostBody value={post.body} />}
+
+      {post.faqs && post.faqs.length > 0 && <Faq items={post.faqs} index="FAQ" id="post-faq" />}
+
+      {post.sources && post.sources.length > 0 && (
+        <section className="post-sources" aria-labelledby="sources-h">
+          <h2 id="sources-h" className="mono muted">
+            Sources
+          </h2>
+          <ol>
+            {post.sources.map((src) => (
+              <li key={src.url}>
+                <a href={src.url} target="_blank" rel="noopener noreferrer">
+                  {src.title}
+                </a>
+              </li>
+            ))}
+          </ol>
+          <p className="muted post-note">This article is general information, not legal advice.</p>
+        </section>
+      )}
 
       {related && (
         <aside className="post-cta" aria-label="Related service">

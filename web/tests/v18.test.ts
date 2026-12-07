@@ -207,3 +207,50 @@ test('newtarget is experience only: no case study, still in the career timeline'
   assert.equal(applyDisclosure(projects).some((p) => p.slug === 'newtarget'), false);
   assert.ok(jobs.some((j) => /newtarget/i.test(j.company)));
 });
+
+test('pageMeta uses the per-page OG image when one exists, else the default', async () => {
+  const { pageMeta } = await import('../src/lib/seo');
+  const img = (p: string) => (pageMeta({ title: 'T', description: 'D', path: p }).openGraph as { images: { url: string }[] }).images[0]!.url;
+  assert.equal(img('/'), '/og/home.png');
+  assert.equal(img('/work/idsa/'), '/og/work-idsa.png');
+  assert.equal(img('/writing/european-accessibility-act-woocommerce-2026/'), '/og/writing-european-accessibility-act-woocommerce-2026.png');
+  assert.equal(img('/nothing-here/'), '/og-default.png');
+});
+
+test('removed cases stay hidden (summit-sre, cz-finance, newtarget)', async () => {
+  const { applyDisclosure } = await import('../src/content/work');
+  const { projects } = await import('../src/content/projects');
+  const visible = applyDisclosure(projects).map((p) => p.slug);
+  for (const slug of ['summit-sre', 'cz-finance', 'newtarget']) assert.ok(!visible.includes(slug), slug);
+});
+
+test('HubSpot without a token: the form payload carries contact + custom fields, no empty values', async () => {
+  const { hubspotFormPayload, hubspotEnabled } = await import('../worker/index');
+  const body = hubspotFormPayload({
+    kind: 'audit',
+    values: { name: 'Mia Shop', email: 'mia@shop.example', currentSite: 'shop.example', budget: '', message: 'Slow checkout' },
+    segment: 'store',
+    attribution: { utm_source: 'linkedin', utm_campaign: '2026-12-free-audit' },
+    summary: '',
+  });
+  const names = body.fields.map((f) => f.name);
+  assert.deepEqual(names.sort(), ['client_type', 'email', 'firstname', 'lastname', 'lead_source', 'message', 'utm_campaign', 'utm_source', 'website'].sort());
+  assert.equal(body.fields.find((f) => f.name === 'lead_source')!.value, 'free_audit');
+  assert.equal(body.context.pageUri, 'https://mkweb-dev.com/technical-audit/');
+  assert.equal(hubspotEnabled({ HUBSPOT_PORTAL_ID: '1', HUBSPOT_FORM_ID: 'x' } as never), true);
+  assert.equal(hubspotEnabled({} as never), false);
+});
+
+test('HubSpot form path: inquiry forwards when portal + form are set (no token)', async () => {
+  const { handleInquiry } = await import('../worker/index');
+  const leads: unknown[] = [];
+  const res = await handleInquiry(
+    post(audit),
+    { ...env, HUBSPOT_PORTAL_ID: '123', HUBSPOT_FORM_ID: 'abc' },
+    fakeSend().send,
+    undefined,
+    async (l) => void leads.push(l),
+  );
+  assert.equal(res.status, 200);
+  assert.equal(leads.length, 1);
+});

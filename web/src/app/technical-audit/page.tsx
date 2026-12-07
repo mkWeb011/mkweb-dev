@@ -13,6 +13,8 @@ import { RelatedWork } from '@/components/work/RelatedWork';
 import { StartProject } from '@/components/sections/StartProject';
 import { Faq } from '@/components/home/Faq';
 import { JsonLd } from '@/components/seo/JsonLd';
+import { getAllPosts } from '@/sanity/api';
+import { RelatedPosts } from '@/components/blog/RelatedPosts';
 
 const SLUG = 'technical-audit';
 
@@ -47,7 +49,7 @@ export async function generateMetadata() {
  * date or at 0 slots it switches to the paid version on its own.
  */
 export default async function TechnicalAuditPage() {
-  const [service, projects, settings] = await Promise.all([getService(SLUG), getProjects(), getSiteSettings()]);
+  const [service, projects, settings, posts] = await Promise.all([getService(SLUG), getProjects(), getSiteSettings(), getAllPosts()]);
   if (!service) notFound();
   const proof = service.proof.flatMap((p) => projects.filter((x) => x.slug === p)).slice(0, 3);
   // During the campaign the cost answer names the free round (static: refreshed by the next build).
@@ -92,6 +94,7 @@ export default async function TechnicalAuditPage() {
       </section>
       {proof.length > 0 && <RelatedWork projects={proof} title="Proof from real projects" />}
       <StartProject mode="audit" formPath="technical-audit" index="Free audit" />
+      <RelatedPosts posts={posts.filter((p) => p.relatedService === SLUG)} />
       <NotAFit items={service.notAFit} />
       <Faq items={faqs} index="FAQ" />
     </div>
