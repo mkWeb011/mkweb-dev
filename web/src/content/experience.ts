@@ -3,11 +3,11 @@ import type { Credential, Job } from '@/lib/types';
 /** Work history, newest first. Source: CV (2026). */
 export const jobs: Job[] = [
   {
-    years: '2025–Now',
-    dates: 'May 2025 – Present',
+    years: '2025–26',
+    dates: 'May 2025 – Dec 2026',
     company: 'Zignify',
     role: 'IT Consultant: Web Development, Automation & SEO',
-    kind: 'Contract · Germany, remote',
+    kind: 'Contract (completed) · Germany, remote',
     highlights: [
       'Own the web stack end to end: domains, DNS, server administration and security, plus full-stack WordPress',
       'Built a content engine that turns ClickUp tasks into AI-generated, SEO-ready articles published to WordPress automatically',

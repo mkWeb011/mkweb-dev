@@ -11,7 +11,7 @@ Format of an article file:
         **bold**, `code`, [text](url)
   "## FAQ"     → Q: / A: lines  → post.faqs   (FAQPage schema)
   "## Sources" → "- Title | URL" → post.sources (citations)
-Checks: answerFirst 40–60 words, seoTitle + " | mkweb-dev" ≤ 60, seoDescription ≤ 155, every link https.
+Checks: no em dashes, answerFirst 40–60 words, seoTitle + " | mkweb-dev" ≤ 60, seoDescription ≤ 155, every link https.
 """
 from __future__ import annotations
 
@@ -147,6 +147,9 @@ def check(doc: dict) -> None:
         for d in b["markDefs"]:
             if not d["href"].startswith("https://"):
                 errs.append(f"non-https link {d['href']}")
+    # v1.8.2: no em dashes in published copy (owner rule).
+    if "\u2014" in json.dumps(doc, ensure_ascii=False):
+        errs.append("em dash found; use a comma, colon or a new sentence")
     if errs:
         raise SystemExit(f"{doc['_id']}: " + "; ".join(errs))
 

@@ -40,6 +40,15 @@ export const metadata: Metadata = {
     'Senior WordPress, WooCommerce and headless engineering for agencies and growing businesses: builds, migrations and the pipeline behind them. White-label when you need it.',
   openGraph: { type: 'website', siteName: brand.name, images: [{ url: '/og-default.png', width: 1200, height: 630 }] },
   twitter: { card: 'summary_large_image' },
+  // v1.8.2: brand mark (public/favicon.*, public/brand/). SVG first for modern browsers, ICO as fallback.
+  icons: {
+    icon: [
+      { url: '/favicon.svg', type: 'image/svg+xml' },
+      { url: '/favicon.ico', sizes: '16x16 32x32 48x48' },
+    ],
+    apple: [{ url: '/apple-touch-icon.png', sizes: '180x180' }],
+  },
+  manifest: '/site.webmanifest',
   robots: tracking.allowIndexing ? { index: true, follow: true } : { index: false, follow: true },
   // Search Console / Bing meta verification — only when the env values are set.
   ...(tracking.googleVerification || tracking.bingVerification

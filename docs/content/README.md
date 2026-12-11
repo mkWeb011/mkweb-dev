@@ -1,9 +1,9 @@
-# Articles in Sanity (v1.8.1)
+# Articles in Sanity (v1.8.2: 7 articles)
 
 ## Files
 | File | What it is |
 | --- | --- |
-| `articles/*.md` | The two published articles, written in Markdown (source of truth for this import) |
+| `articles/*.md` | All published articles, written in Markdown (source of truth for this import) |
 | `build-articles.py` | Turns the Markdown into Sanity documents and checks SEO limits |
 | `posts.ndjson` | Output of the script — **this is what you import** |
 | `post-drafts.ndjson` | 4 empty draft templates for later posts (optional, unpublished) |

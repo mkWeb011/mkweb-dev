@@ -106,8 +106,9 @@ export const defaultSettings: SiteSettings = {
     paidPrice: '', // FOUNDER_TODO: price after the campaign (empty = quoted per site)
   },
   workingHoursText: 'Belgrade, CET · overlaps UK/EU all day and US East mornings',
-  availability: 'limited',
-  availabilityBanner: { text: 'Taking 2 new clients for January', expiresAt: '2027-01-31' },
+  availability: 'available',
+  // Owner decision (v1.8.2): no slot-count banner; the header shows the availability status.
+  availabilityBanner: null,
   socialProfiles: [
     { network: 'linkedin', url: 'https://www.linkedin.com/in/mkweb/' },
     { network: 'github', url: 'https://github.com/mkWeb011' },

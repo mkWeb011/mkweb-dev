@@ -53,7 +53,7 @@ export function organizationNode(s: SiteSettings): Node {
     name: brand.name,
     description: `${brand.line}. ${brand.descriptor} for agencies and growing businesses.`,
     url: `${BASE}/`,
-    logo: `${BASE}/og-default.png`,
+    logo: { '@type': 'ImageObject', url: `${BASE}/brand/logo-512.png`, width: 512, height: 512 },
     image: `${BASE}/images/marko-kostic.webp`,
     email: `mailto:${s.contactEmail}`,
     founder: { '@id': PERSON_ID },

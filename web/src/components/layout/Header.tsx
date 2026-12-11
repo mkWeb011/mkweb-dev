@@ -2,9 +2,8 @@
 
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
-import { brand } from '@/site.config';
+import { availabilityText, brand } from '@/site.config';
 import { cx } from '@/lib/format';
-import { isBannerActive } from '@/lib/settings';
 import { CallCta, Cta } from '@/components/analytics/TrackedLinks';
 import { useSettings } from '@/components/providers/SettingsProvider';
 import { useAuditFree } from '@/components/audit/AuditOffer';
@@ -14,7 +13,7 @@ import { Menu } from './Menu';
 import styles from './Header.module.css';
 
 /**
- * Fixed header, identical on every page: brand · availability banner ·
+ * Fixed header, identical on every page: brand · availability status ·
  * White-label · call button · Menu. No horizontal nav (owner decision,
  * 6 Dec 2026): the big Menu button opens the full-screen menu, which holds
  * the research D-13 structure (Services, White-label, Work, Writing, About).
@@ -41,30 +40,25 @@ export function Header({ hasWriting = true }: { hasWriting?: boolean }) {
   }, []);
 
   const settings = useSettings();
-  // Expiry is checked again in the browser: a static page built before the
-  // date must not keep showing an expired banner.
-  const [bannerOn, setBannerOn] = useState(true);
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setBannerOn(isBannerActive(settings.availabilityBanner));
-  }, [settings.availabilityBanner]);
-  const banner = bannerOn && settings.availability !== 'booked' ? settings.availabilityBanner : null;
+  // v1.8.2 (owner decision): the header shows the availability status
+  // ("Available for new work"), never a "taking N clients" banner.
+  const statusText = availabilityText[settings.availability];
 
   // Master prompt §3: while the free audit runs, the status line alternates
   // between the availability banner and the offer (every 8 s; with reduced
-  // motion it stays on the offer). FOUNDER_TODO: confirm the banner text is true.
+  // motion it stays on the offer). 
   const auditFree = useAuditFree();
   const [showAudit, setShowAudit] = useState(false);
   useEffect(() => {
     if (!auditFree) return;
-    if (!banner || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setShowAudit(true);
       return;
     }
     const id = window.setInterval(() => setShowAudit((v) => !v), 8000);
     return () => window.clearInterval(id);
-  }, [auditFree, banner]);
+  }, [auditFree]);
   const pathname = usePathname();
 
   return (
@@ -73,8 +67,12 @@ export function Header({ hasWriting = true }: { hasWriting?: boolean }) {
         className={cx(styles.header, scrolled && styles.scrolled, hidden && !menuOpen && styles.hidden, menuOpen && styles.menuOpen)}
       >
         <Link className={styles.brand} href="/" aria-label={`${brand.name}, home`}>
-          <b>{brand.name}</b>
-          <span className="mono">{brand.person}</span>
+          {/* eslint-disable-next-line @next/next/no-img-element -- tiny static SVG, no optimisation needed */}
+          <img className={styles.mark} src="/brand/mark.svg" alt="" width={34} height={32} />
+          <span className={styles.brandText}>
+            <b>{brand.name}</b>
+            <span className="mono">{brand.person}</span>
+          </span>
         </Link>
 
         <div className={styles.right}>
@@ -84,12 +82,10 @@ export function Header({ hasWriting = true }: { hasWriting?: boolean }) {
               <span className={styles.long}>Free audits until {formatOfferDate(settings.auditOffer.freeUntil)} →</span>
             </Link>
           ) : (
-            banner && (
-              <span className={cx(styles.status, 'mono')}>
-                <span className="dot" aria-hidden="true" />
-                <span className={styles.long}>{banner.text}</span>
-              </span>
-            )
+            <span className={cx(styles.status, 'mono')}>
+              <span className="dot" aria-hidden="true" />
+              <span className={styles.long}>{statusText}</span>
+            </span>
           )}
 
           <Cta id="header-white-label" href="/white-label-wordpress-development/" location="header" className={styles.wl}>

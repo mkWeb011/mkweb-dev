@@ -36,6 +36,11 @@ export const OG_IMAGES: readonly string[] = [
   'work-swan-learning-center',
   'work-zignify',
   'writing',
+  'writing-choose-white-label-wordpress-partner',
+  'writing-custom-wordpress-plugin-or-off-the-shelf',
   'writing-cyber-resilience-act-wordpress-agencies',
   'writing-european-accessibility-act-woocommerce-2026',
+  'writing-ga4-no-data-fix-tag-manager',
+  'writing-hubspot-forms-wordpress-plugin-vs-api',
+  'writing-woocommerce-slow-checkout-what-to-check',
 ];

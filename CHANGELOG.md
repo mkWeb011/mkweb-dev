@@ -23,6 +23,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 - Cookie consent is a centred modal (native `<dialog>`): the visitor chooses "Only necessary" or
   "Accept analytics" (same size and style), Escape does not dismiss it, the page behind is locked,
   nothing loads before "Accept analytics".
+- Brand mark: logo in the header (public/brand/mark.svg), favicon.svg + favicon.ico, apple-touch-icon,
+  192/512 icons and site.webmanifest; Organization schema `logo` uses the mark.
+- Header shows the availability status ("Available for new work") instead of the "Taking 2 new clients"
+  banner; default availability is `available`.
+- Zignify engagement marked completed (May 2025 – Dec 2026) in experience and the case study.
+- Five new articles (docs/content/articles): white-label partner checklist, GA4 no-data fix, HubSpot forms
+  on WordPress, slow WooCommerce checkout, custom vs off-the-shelf plugins; OG images for each. The two
+  existing articles lost their em dashes; build-articles.py now refuses em dashes. Import posts.ndjson.
 - Tests: tests/v182.test.ts (new services, 400+ word case studies, legal without address, form options,
   no em dash in visible copy).
 

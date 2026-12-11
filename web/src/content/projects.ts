@@ -16,7 +16,7 @@ export const projects: Project[] = [
       'End-to-end ownership of the web stack, plus an AI content engine and programmatic SEO pages built on top of WordPress.',
     client: 'Zignify: global product sourcing, quality control and logistics',
     engagement: 'IT Consultant · Contract, Germany (remote)',
-    period: 'May 2025–Present',
+    period: 'May 2025–Dec 2026',
     role: 'Web development, automation & SEO (sole technical owner)',
     overview:
       'Zignify helps companies source products globally, handling quality control, logistics and shipping. I own their web stack end to end: domains, DNS, server administration and security, and full-stack WordPress development. On top of that foundation I build the systems that let a small marketing operation publish and rank at a scale that would normally need a much larger team.',
