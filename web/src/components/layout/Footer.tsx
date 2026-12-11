@@ -23,6 +23,9 @@ export function Footer({ hasWriting = true }: { hasWriting?: boolean }) {
           <SocialLink network="github" location="footer">
             GitHub ↗
           </SocialLink>
+          <SocialLink network="wordpress" location="footer">
+            WordPress.org ↗
+          </SocialLink>
           <SocialLink network="upwork" location="footer">
             Upwork ↗
           </SocialLink>

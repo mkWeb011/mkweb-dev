@@ -11,6 +11,7 @@ import { SettingsProvider } from '@/components/providers/SettingsProvider';
 import { PageTransition } from '@/components/motion/PageTransition';
 import { Header } from '@/components/layout/Header';
 import { Footer } from '@/components/layout/Footer';
+import { SocialRail } from '@/components/layout/SocialRail';
 import { SmoothScroll } from '@/components/motion/SmoothScroll';
 import '@/styles/tokens.css';
 import './globals.css';
@@ -99,6 +100,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <main id="main">{children}</main>
             <Footer hasWriting={hasWriting} />
           </SmoothScroll>
+          <SocialRail />
           <PageTransition />
           <Analytics />
         </SettingsProvider>

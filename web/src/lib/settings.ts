@@ -46,7 +46,8 @@ export function mergeSettings(defaults: SiteSettings, raw: unknown): SiteSetting
       banner && str(banner.text)
         ? { text: str(banner.text)!, expiresAt: str(banner.expiresAt) ?? '' }
         : defaults.availabilityBanner,
-    socialProfiles: social.length ? social : defaults.socialProfiles,
+    // v1.8.2: Sanity entries win per network; defaults fill the networks Sanity does not list.
+    socialProfiles: [...social, ...defaults.socialProfiles.filter((d) => !social.some((p) => p.network === d.network))],
     legalEntity: {
       name: str(legal.name) ?? defaults.legalEntity.name,
       address: str(legal.address) ?? defaults.legalEntity.address,

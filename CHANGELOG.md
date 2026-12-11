@@ -17,6 +17,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 - /legal/: owner, business form, registration date, MB and PIB. JSON-LD on /legal/ and /privacy/;
   `taxID` on the Organization node.
 - "White-label" links from every case study and every non-agency service page.
+- Social rail: LinkedIn, GitHub, WordPress.org and Upwork icons fixed on the right edge, next to the
+  scrollbar (desktop; on phones the footer has the same links). Profiles are also in `sameAs` (schema).
+  Sanity profiles now merge with the defaults per network instead of replacing them.
+- Cookie consent is a centred modal (native `<dialog>`): the visitor chooses "Only necessary" or
+  "Accept analytics" (same size and style), Escape does not dismiss it, the page behind is locked,
+  nothing loads before "Accept analytics".
 - Tests: tests/v182.test.ts (new services, 400+ word case studies, legal without address, form options,
   no em dash in visible copy).
 

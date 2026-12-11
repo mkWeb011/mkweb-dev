@@ -110,7 +110,10 @@ export const defaultSettings: SiteSettings = {
   availabilityBanner: { text: 'Taking 2 new clients for January', expiresAt: '2027-01-31' },
   socialProfiles: [
     { network: 'linkedin', url: 'https://www.linkedin.com/in/mkweb/' },
-    // FOUNDER_TODO: GitHub, Upwork, Clutch, GoodFirms profile URLs
+    { network: 'github', url: 'https://github.com/mkWeb011' },
+    { network: 'wordpress', url: 'https://profiles.wordpress.org/markosticdev/' },
+    { network: 'upwork', url: 'https://www.upwork.com/freelancers/~0124dba1119b46d35c' },
+    // FOUNDER_TODO: Clutch, GoodFirms profile URLs
   ],
   legalEntity: {
     name: 'Marko Kostić',

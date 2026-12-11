@@ -1,15 +1,22 @@
 'use client';
 
 /**
- * A small cookie banner — no CMP library.
- * "Accept analytics" and "Reject" have equal visual weight (a GDPR
- * requirement in practice: rejecting must be as easy as accepting).
+ * Cookie consent as a centred modal dialog (v1.8.2, owner decision): the
+ * visitor makes a choice before using the site. No CMP library.
+ *
+ * Stays legal (GDPR / ePrivacy):
+ *  - "Only necessary" and "Accept analytics" have the same size and style;
+ *    refusing is exactly as easy as accepting. Nothing is pre-selected.
+ *  - No auto-accept on scroll, timeout or close. Escape does not dismiss it.
+ *  - Nothing from Google or Microsoft loads before "Accept analytics" (Analytics.tsx).
+ *  - The privacy policy opens in a new tab so it can be read before choosing.
  * Only analytics_storage can be granted; ad consent stays denied (no ads yet).
- * Nothing from Google or Microsoft loads before "Accept analytics" (Analytics.tsx).
  * The footer's "Cookie settings" button reopens it (event 'mk:cookie-settings').
+ * Uses the native <dialog> + showModal(): focus is trapped, the page behind is
+ * inert, and screen readers announce it as a modal.
  */
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { persistFirstTouch } from '@/lib/analytics';
 
 type Choice = 'granted' | 'denied';
@@ -26,33 +33,47 @@ export function readChoice(): Choice | null {
   }
 }
 
+const lockScroll = (locked: boolean) => {
+  document.documentElement.classList.toggle('consent-open', locked);
+  window.dispatchEvent(new CustomEvent('mk:scroll-lock', { detail: locked }));
+};
+
 export function ConsentBanner() {
   const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDialogElement | null>(null);
 
   useEffect(() => {
-    // v1.8.1: do not cover the hero on arrival. The banner appears after the
-    // first scroll or after 6 s, whichever comes first. Nothing loads before a
-    // choice anyway (Analytics.tsx), so waiting changes no data — it only lets
-    // people see the page before being asked.
     const reopen = () => setOpen(true);
     window.addEventListener('mk:cookie-settings', reopen);
-    if (readChoice() !== null) return () => window.removeEventListener('mk:cookie-settings', reopen);
-
-    let shown = false;
-    const show = () => {
-      if (shown) return;
-      shown = true;
-      setOpen(true);
-      window.removeEventListener('scroll', show);
-    };
-    window.addEventListener('scroll', show, { passive: true, once: true });
-    const timer = window.setTimeout(show, 6000);
+    let timer = 0;
+    if (readChoice() === null) {
+      // Wait for the home intro (850 ms) so the brand animation is not cut off.
+      timer = window.setTimeout(() => setOpen(true), 900);
+    }
     return () => {
       window.clearTimeout(timer);
-      window.removeEventListener('scroll', show);
       window.removeEventListener('mk:cookie-settings', reopen);
     };
   }, []);
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!open || !dialog) return;
+    if (!dialog.open) {
+      if (typeof dialog.showModal === 'function') dialog.showModal();
+      else dialog.setAttribute('open', '');
+    }
+    // Focus the dialog, not a button: neither choice is pre-selected.
+    dialog.focus();
+    lockScroll(true);
+    // Escape must not close it without a choice (no silent "accept" or "reject").
+    const onCancel = (e: Event) => e.preventDefault();
+    dialog.addEventListener('cancel', onCancel);
+    return () => {
+      dialog.removeEventListener('cancel', onCancel);
+      lockScroll(false);
+    };
+  }, [open]);
 
   function choose(choice: Choice) {
     try {
@@ -71,30 +92,35 @@ export function ConsentBanner() {
         // storage blocked
       }
     }
+    ref.current?.close();
     setOpen(false);
   }
 
   if (!open) return null;
 
   return (
-    <div className="consent" role="dialog" aria-labelledby="consent-h" aria-describedby="consent-d" aria-live="polite">
-      {/* Honest ask, equal buttons (EU rule: refusing must be as easy as allowing). */}
-      <p id="consent-h" className="consent-title">
-        Help me make this site better?
-      </p>
+    <dialog ref={ref} className="consent" tabIndex={-1} aria-labelledby="consent-h" aria-describedby="consent-d">
+      <p className="consent-kicker mono">Privacy choice</p>
+      <h2 id="consent-h" className="consent-title">
+        Can I count your visit?
+      </h2>
       <p id="consent-d" className="consent-text">
-        Anonymous stats on which pages are useful (Google Analytics, Microsoft Clarity). No ads, no selling data, nothing
-        loads unless you allow it. <Link href="/privacy/">Details</Link>
+        Anonymous statistics show me which pages are useful (Google Analytics, Microsoft Clarity). No ads and no selling
+        of data. Nothing loads unless you accept, and you can change your mind any time under “Cookie settings” in the
+        footer.{' '}
+        <Link href="/privacy/" target="_blank" rel="noopener">
+          Privacy policy
+        </Link>
       </p>
       <div className="consent-actions">
         <button type="button" className="consent-btn" onClick={() => choose('denied')}>
-          No thanks
+          Only necessary
         </button>
         <button type="button" className="consent-btn" onClick={() => choose('granted')}>
-          Allow
+          Accept analytics
         </button>
       </div>
-    </div>
+    </dialog>
   );
 }
 

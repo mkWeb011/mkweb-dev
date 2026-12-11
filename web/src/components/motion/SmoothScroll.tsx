@@ -79,6 +79,18 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     return () => document.removeEventListener('click', onClick);
   }, [lenis]);
 
+  // 2b) Scroll lock for modal UI outside this provider (the consent dialog):
+  //     'mk:scroll-lock' with detail true/false stops or restarts Lenis.
+  useEffect(() => {
+    const onLock = (e: Event) => {
+      const locked = (e as CustomEvent<boolean>).detail === true;
+      if (locked) lenis?.stop();
+      else lenis?.start();
+    };
+    window.addEventListener('mk:scroll-lock', onLock);
+    return () => window.removeEventListener('mk:scroll-lock', onLock);
+  }, [lenis]);
+
   // 3) After client-side navigation, start at the top (or at the hash).
   useEffect(() => {
     const { hash } = window.location;
