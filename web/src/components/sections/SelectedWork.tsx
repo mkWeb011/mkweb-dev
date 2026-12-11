@@ -70,7 +70,7 @@ export function SelectedWork({ projects, total, index = '03 / Selected work' }: 
         index={index}
         title="Proof that matches"
         accent="the job"
-        aside="Client work · 2017—now"
+        aside="Client work · 2017–now"
         id="work-h"
       />
       <ol className="work-list">

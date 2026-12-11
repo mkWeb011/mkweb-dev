@@ -9,7 +9,7 @@ import { JsonLd } from '@/components/seo/JsonLd';
 export const metadata = pageMeta({
   title: 'Services',
   description:
-    'White-label development for agencies, custom WordPress, WooCommerce and headless builds — plus migrations, technical audits, maintenance, integrations and technical SEO.',
+    'White-label for agencies, custom WordPress, WooCommerce and headless builds, migrations, audits, maintenance, integrations, tracking and AI automation.',
   path: '/services/',
 });
 
@@ -28,7 +28,7 @@ export default async function ServicesHub() {
           Build it, move it, <span className="serif">run it.</span>
         </h1>
         <p className="page-lead answer-first">
-          Four core services — white-label development for agencies, custom WordPress, WooCommerce and headless builds —
+          Four core services (white-label development for agencies, custom WordPress, WooCommerce and headless builds)
           and the work around them: migrations, technical audits, maintenance, integrations and technical SEO. Every
           project gets a fixed, written quote within one working day.
         </p>
@@ -39,7 +39,7 @@ export default async function ServicesHub() {
         <div className="take-grid">
           {secondary.map((s) => (
             <a key={s.slug} className="take-card related-card" href={`/${s.slug}/`}>
-              <span className="mono muted">{s.parent ? 'Migration' : 'Service'}</span>
+              <span className="mono muted">{s.parent ? (all.find((p) => p.slug === s.parent)?.navLabel ?? 'Service') : 'Service'}</span>
               <h3>{s.navLabel}</h3>
               <p>{s.cardLine}</p>
               <span className="mono">Read more →</span>

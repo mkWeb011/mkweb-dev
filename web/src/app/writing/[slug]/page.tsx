@@ -30,7 +30,7 @@ export async function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  if (slug === PLACEHOLDER_SLUG) return pageMeta({ title: 'Writing — coming soon', description: 'Articles are on the way.', path: '/writing/', noindex: true });
+  if (slug === PLACEHOLDER_SLUG) return pageMeta({ title: 'Writing: coming soon', description: 'Articles are on the way.', path: '/writing/', noindex: true });
   const post = await getPostBySlug(slug);
   if (!post) return {};
   const meta = pageMeta({
@@ -181,7 +181,7 @@ export default async function PostPage({ params }: Props) {
         <Image src="/images/marko-kostic.webp" alt="" width={96} height={120} />
         <div>
           <p>
-            <b>{brand.person}</b> — senior WordPress &amp; headless engineer behind {brand.name}. Builds, migrations and
+            <b>{brand.person}</b>, senior WordPress &amp; headless engineer behind {brand.name}. Builds, migrations and
             the pipeline behind them, for agencies and growing businesses.
           </p>
           <Link href="/about/">More about me →</Link>

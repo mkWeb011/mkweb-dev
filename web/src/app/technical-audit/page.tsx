@@ -87,7 +87,7 @@ export default async function TechnicalAuditPage() {
         <ul className="audit-get-list">
           <li>A written, prioritised plan (PDF or doc): what to fix first, what each fix involves, what can wait.</li>
           <li>Effort for each item, so you can plan the work with me or any developer.</li>
-          <li>No obligation — the plan is yours.</li>
+          <li>No obligation: the plan is yours.</li>
         </ul>
         <h3 className="mono muted">Who it’s for</h3>
         <p className="page-text">Agencies (one client site, white-label if needed) and WooCommerce store owners.</p>

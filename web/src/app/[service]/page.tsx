@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getProjects } from '@/lib/project-repository';
 import { getService, getServices } from '@/lib/services';
@@ -75,7 +76,7 @@ export default async function ServicePage({ params }: Props) {
 
       <ProblemList problems={service.problems} />
       <Deliverables items={service.deliverables} />
-      <ChildServices items={children} />
+      <ChildServices items={children} title={service.slug === 'wordpress-migration' ? 'By source platform' : 'Specialist services'} />
       <ProcessList steps={settings.processSteps} />
       {proof.length > 0 && <RelatedWork projects={proof} title="Proof from real projects" />}
       <AuditPromo
@@ -89,6 +90,17 @@ export default async function ServicePage({ params }: Props) {
       {service.audience === 'agency' && <Promises promises={settings.promises} index="Promises" />}
       <RelatedPosts posts={posts.filter((p) => p.relatedService === service.slug)} />
       <NotAFit items={service.notAFit} />
+      {service.audience !== 'agency' && (
+        <section className="page-block wrap" aria-labelledby="agency-h">
+          <p className="mono muted" id="agency-h">
+            For agencies
+          </p>
+          <p>
+            Doing this for a client? I take on the same work{' '}
+            <Link href="/white-label-wordpress-development/">white-label, under your agency&apos;s brand</Link>.
+          </p>
+        </section>
+      )}
       <Faq items={faqs} index="FAQ" />
       <FinalCta settings={settings} kind={kind} location="service-final" title={`Need help with ${service.navLabel}?`} accent="Tell me about it." />
     </div>

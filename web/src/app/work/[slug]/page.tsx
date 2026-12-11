@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = findProject(await getProjects(), slug);
   if (!project) return {};
   return pageMeta({
-    title: `${project.name} — ${project.tags.slice(0, 2).join(' & ')} case study`,
+    title: `${project.name}: ${project.tags.slice(0, 2).join(' & ')} case study`,
     description: project.summary.slice(0, 155),
     path: `/work/${project.slug}/`,
     type: 'article',
@@ -222,6 +222,12 @@ export default async function CaseStudyPage({ params }: Props) {
         {service && (
           <p className="muted">
             Related service: <b>{service.title}</b>
+          </p>
+        )}
+        {service?.slug !== 'white-label-wordpress-development' && (
+          <p className="muted">
+            Agency? I deliver work like this{' '}
+            <Link href="/white-label-wordpress-development/">white-label, under your brand</Link>.
           </p>
         )}
         <div className="hero-ctas">

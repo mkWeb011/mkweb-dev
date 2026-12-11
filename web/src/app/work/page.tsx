@@ -6,7 +6,7 @@ import { ProjectIndex } from '@/components/sections/ProjectIndex';
 import { JsonLd } from '@/components/seo/JsonLd';
 
 export const metadata = pageMeta({
-  title: 'Work — case studies',
+  title: 'Work: case studies',
   description: 'Case studies: WordPress and WooCommerce builds, Drupal and Wix to WordPress migrations, headless Next.js and agency work.',
   path: '/work/',
 });

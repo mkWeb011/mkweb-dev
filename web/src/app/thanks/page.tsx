@@ -7,7 +7,7 @@ import { pageMeta } from '@/lib/seo';
  * canonical points to /thank-you/, never indexed. Safe to delete later.
  */
 export const metadata = pageMeta({
-  title: 'Thanks — brief received',
+  title: 'Thanks, brief received',
   description: 'Your brief has been received.',
   path: '/thank-you/',
   noindex: true,

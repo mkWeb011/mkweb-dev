@@ -37,8 +37,14 @@ export interface LegalEntity {
   /** Legal name of the business, or the person's name while there is no company. */
   name: string;
   address: string;
+  /** Company number (MB in Serbia). */
   registration: string;
+  /** Tax ID (PIB in Serbia). Not a VAT number unless the business is in the VAT system. */
   vat: string;
+  /** Business form shown on /legal/, e.g. "Sole proprietor (preduzetnik), Serbia". */
+  form?: string;
+  /** Registration date shown on /legal/, written out (no address is ever needed here). */
+  registeredOn?: string;
 }
 
 /**
@@ -108,13 +114,16 @@ export const defaultSettings: SiteSettings = {
   ],
   legalEntity: {
     name: 'Marko Kostić',
-    address: '', // FOUNDER_TODO: postal address (GDPR controller identity)
-    registration: '',
-    vat: '',
+    // Owner decision (v1.8.2): the registered address is not shown while the business moves to Belgrade.
+    address: '',
+    registration: '68196981',
+    vat: '115225702',
+    form: 'Sole proprietor (preduzetnik), registered in Serbia',
+    registeredOn: '25 August 2025',
   },
   promises: [
     { id: 'nda', title: 'NDA before details', text: 'I sign your NDA before you share anything about the project or your client.' },
-    { id: 'no-contact', title: 'No contact with your client', text: 'Your client never hears from me unless you ask me to join a call — under your brand.' },
+    { id: 'no-contact', title: 'No contact with your client', text: 'Your client never hears from me unless you ask me to join a call under your brand.' },
     { id: 'ownership', title: 'Code and logins are yours', text: 'Everything I build and every access I get belongs to you or your client. Handed back at the end.' },
     { id: 'staging', title: 'Staging first, in your tools', text: 'I work on staging and in your Git, Slack, Teams or ClickUp. Production only when you approve.' },
     { id: 'quote', title: 'Written quote in 1 working day', text: 'Send a brief and you get a fixed, written scope and price within one working day.' },
@@ -122,7 +131,7 @@ export const defaultSettings: SiteSettings = {
   ],
   processSteps: [
     { title: 'Brief', text: 'You send the brief or we talk for 20 minutes. NDA first if you need one.', responseTime: 'reply within 4 working hours' },
-    { title: 'Written scope and fixed price', text: 'What is in, what is out, deliverables, timeline and price — in writing.', responseTime: 'within 1 working day' },
+    { title: 'Written scope and fixed price', text: 'What is in, what is out, deliverables, timeline and price, all in writing.', responseTime: 'within 1 working day' },
     { title: 'Build on staging', text: 'Work happens in your repository and on staging. Short written updates, in your channel.', responseTime: 'updates at least weekly' },
     { title: 'Review and handover', text: 'You review on staging. Handover notes, credentials list and a short video walkthrough.' },
     { title: 'Warranty, then optional care', text: '30 days of fixes on my code. After that, a monthly capacity block or maintenance if you want one.' },
@@ -149,5 +158,5 @@ export const tracking = {
 export const availabilityText: Record<Availability, string> = {
   available: 'Available for new work',
   limited: 'Limited availability',
-  booked: 'Fully booked — join the waitlist',
+  booked: 'Fully booked: join the waitlist',
 };

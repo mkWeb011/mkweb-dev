@@ -3,9 +3,9 @@ import { brand, tracking } from '@/site.config';
 import { OG_IMAGES } from '@/content/og-images';
 
 /** Title template (owner decision): "Page — mkweb-dev | Marko Kostić". */
-export const TITLE_TEMPLATE = `%s — ${brand.name} | ${brand.person}`;
+export const TITLE_TEMPLATE = `%s | ${brand.name} · ${brand.person}`;
 /** 59 characters (master prompt §6: titles ≤ 60). */
-export const HOME_TITLE = `${brand.name} — WordPress & Headless Engineering | ${brand.person}`;
+export const HOME_TITLE = `${brand.name}: WordPress & Headless Engineering | ${brand.person}`;
 
 export const TITLE_MAX = 60;
 export const DESCRIPTION_MAX = 155;
@@ -33,7 +33,7 @@ function clampWords(text: string, max: number): string {
   if (text.length <= max) return text;
   const cut = text.slice(0, max - 1);
   const space = cut.lastIndexOf(' ');
-  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:—–-]+$/, '')}…`;
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:–-]+$/, '')}…`;
 }
 
 /**
@@ -81,7 +81,7 @@ export function pageMeta(opts: {
       title,
       description,
       url: opts.path,
-      images: [{ url: image, width: 1200, height: 630, alt: `${opts.title} — ${brand.name}` }],
+      images: [{ url: image, width: 1200, height: 630, alt: `${opts.title}, ${brand.name}` }],
     },
     twitter: { card: 'summary_large_image', title, description, images: [image] },
     robots: index ? { index: true, follow: true } : { index: false, follow: true },

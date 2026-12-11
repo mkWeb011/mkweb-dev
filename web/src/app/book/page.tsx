@@ -31,7 +31,7 @@ export default async function BookPage() {
         <p className="mono muted">Book · Brief</p>
         <h1>
           {hasCalendar ? 'Book a 20-minute call' : 'Send a project brief'}{' '}
-          <span className="serif">{hasCalendar ? 'or send a brief.' : '— fixed quote in 1 working day.'}</span>
+          <span className="serif">{hasCalendar ? 'or send a brief.' : 'with a fixed quote in 1 working day.'}</span>
         </h1>
         <p className="page-lead">
           {hasCalendar

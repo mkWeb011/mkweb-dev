@@ -5,7 +5,7 @@ import { EmailLink, SocialLink } from '@/components/analytics/TrackedLinks';
 import { CookieSettingsButton } from '@/components/analytics/ConsentBanner';
 
 /** Same footer on every page: brand line, contact, services, legal links (research D-02). */
-export function Footer() {
+export function Footer({ hasWriting = true }: { hasWriting?: boolean }) {
   // Runs at build time for a static export — the year is "frozen" at build.
   const year = new Date().getFullYear();
 
@@ -13,7 +13,7 @@ export function Footer() {
     <footer className="foot foot-v2 wrap">
       <div className="foot-main">
         <p className="foot-title">
-          {brand.name} — {brand.line}. <span className="serif">{brand.person}.</span>
+          {brand.name}: {brand.line}. <span className="serif">{brand.person}.</span>
         </p>
         <div className="foot-contact mono">
           <EmailLink location="footer" />
@@ -43,7 +43,7 @@ export function Footer() {
         </span>
         <nav aria-label="Footer">
           <Link href="/work/">Work</Link>
-          <Link href="/writing/">Writing</Link>
+          {hasWriting && <Link href="/writing/">Writing</Link>}
           <Link href="/process/">Process</Link>
           <Link href="/legal/">Legal</Link>
           <Link href="/privacy/">Privacy</Link>

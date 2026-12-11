@@ -1,6 +1,6 @@
 # mkweb-dev
 
-> mkweb-dev — senior WordPress & headless engineering. Marko Kostić, an independent senior web engineer
+> mkweb-dev: senior WordPress & headless engineering. Marko Kostić, an independent senior web engineer
 > in Belgrade, Serbia (CET). Builds, migrations and the pipeline behind them for agencies and growing
 > businesses; white-label for agencies. Nine years of WordPress, WooCommerce and custom builds, three
 > of them inside a Washington, DC agency team. No prices are published; projects get a fixed written
@@ -15,6 +15,12 @@
 - [Technical audit: performance, accessibility, code](https://mkweb-dev.com/technical-audit/)
 - [Maintenance & support](https://mkweb-dev.com/maintenance/)
 - [Integrations & automation](https://mkweb-dev.com/integrations-automation/)
+  - [HubSpot & CRM integration for WordPress](https://mkweb-dev.com/hubspot-wordpress-integration/)
+  - [GA4 & Google Tag Manager tracking setup](https://mkweb-dev.com/ga4-gtm-tracking/)
+  - [AI automation for content and operations](https://mkweb-dev.com/ai-automation/)
+- [Custom WordPress & WooCommerce plugin development](https://mkweb-dev.com/wordpress-plugin-development/)
+- [White-label WooCommerce development for agencies](https://mkweb-dev.com/white-label-woocommerce-development/)
+- [SaaS & web app development](https://mkweb-dev.com/saas-web-app-development/)
 - [Technical SEO & AI-search readiness](https://mkweb-dev.com/technical-seo/)
 
 ## About and process

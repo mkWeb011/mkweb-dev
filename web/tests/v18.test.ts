@@ -167,7 +167,7 @@ test('titles ≤ 60 and descriptions ≤ 155 for every service; home title fits'
     assert.ok(fitTitle(s.seo.title).length <= 60, s.slug);
     assert.ok(fitDescription(s.seo.description).length <= 155, s.slug);
   }
-  assert.equal(fitTitle('Book'), 'Book — mkweb-dev | Marko Kostić');
+  assert.equal(fitTitle('Book'), 'Book | mkweb-dev · Marko Kostić');
   assert.ok(fitDescription('word '.repeat(80)).endsWith('…'));
 });
 
@@ -182,7 +182,7 @@ test('service FAQ: 5–7 questions, no duplicate topics; home FAQ has 6', () => 
 });
 
 test('schema areaServed includes Canada and UAE; OG names follow paths', () => {
-  assert.deepEqual(AREA_SERVED, ['US', 'GB', 'EU', 'CA', 'AE']);
+  assert.deepEqual(AREA_SERVED, ['US', 'GB', { '@type': 'Place', name: 'European Union' }, 'CA', 'AE']);
   assert.equal(ogNameFor('/'), 'home');
   assert.equal(ogNameFor('/work/idsa/'), 'work-idsa');
 });

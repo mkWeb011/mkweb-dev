@@ -18,6 +18,8 @@ interface MenuProps {
   onClose: () => void;
   /** Where focus goes back when the menu closes (the menu button). */
   returnFocusTo: RefObject<HTMLButtonElement | null>;
+  /** False while /writing/ has no articles: the entry is left out. */
+  hasWriting?: boolean;
 }
 
 /**
@@ -33,7 +35,7 @@ interface MenuProps {
  * on close we keep the overlay in the DOM until the exit animation ends,
  * then unmount it ("animate out before unmount").
  */
-export function Menu({ open, onClose, returnFocusTo }: MenuProps) {
+export function Menu({ open, onClose, returnFocusTo, hasWriting = true }: MenuProps) {
   const [rendered, setRendered] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const pendingHref = useRef<string | null>(null);
@@ -181,7 +183,7 @@ export function Menu({ open, onClose, returnFocusTo }: MenuProps) {
       <div className={styles.inner}>
         <nav className={styles.nav} aria-label="Sections">
           <ol>
-            {site.menu.map((item: MenuItem, i) => (
+            {(site.menu as readonly MenuItem[]).filter((item) => hasWriting || item.href !== '/writing/').map((item: MenuItem, i) => (
               <li key={item.href} data-kind={item.kind}>
                 <a href={item.href} onClick={(e) => onLinkClick(e, item)}>
                   <span className={`${styles.num} mono`}>{String(i).padStart(2, '0')}</span>
@@ -241,7 +243,7 @@ export function Menu({ open, onClose, returnFocusTo }: MenuProps) {
 
         <div className={`${styles.foot} mono`} data-menu-side>
           <span>
-            {site.name} — {site.line}
+            {site.name}: {site.line}
           </span>
           <span>→ new page · ↓ section</span>
           <span>Esc to close</span>

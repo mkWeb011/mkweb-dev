@@ -9,7 +9,7 @@ export const plannedPosts: PlannedPost[] = [
     related: 'idsa',
     topics: ['Migration', 'ACF'],
     excerpt:
-      'Why the content model comes before the move — and how ACF keeps 100+ migrated pages consistent and editable.',
+      'Why the content model comes before the move, and how ACF keeps 100+ migrated pages consistent and editable.',
   },
   {
     title: 'An SEO-safe Wix to WordPress migration',
@@ -27,7 +27,7 @@ export const plannedPosts: PlannedPost[] = [
     related: 'zignify',
     topics: ['Automation', 'WordPress'],
     excerpt:
-      'Designing a content engine that turns a task into an SEO-ready article — and where humans still need to stay in the loop.',
+      'Designing a content engine that turns a task into an SEO-ready article, and where humans still need to stay in the loop.',
   },
   {
     title: 'Building a booking system on WooCommerce from scratch',
@@ -45,7 +45,7 @@ export const plannedPosts: PlannedPost[] = [
     related: 'lumina-lumiere',
     topics: ['SEO', 'AI search'],
     excerpt:
-      'What changes when answers come from AI engines instead of ten blue links — structure, schema and clarity.',
+      'What changes when answers come from AI engines instead of ten blue links: structure, schema and clarity.',
   },
   {
     title: 'Figma to Webflow handovers clients can run',

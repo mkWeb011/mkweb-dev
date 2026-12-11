@@ -3,6 +3,20 @@
 Sve ovde je namerno prazno ili ima bezbednu podrazumevanu vrednost. Sajt radi i bez ovoga.
 Oznake P0/P1 su iz research-a (Developer implementation document, sekcija 60).
 
+## v1.8.2 — 6 novih servisa, studije, legal (11. 12. 2026)
+- [ ] **Tačan naziv iz APR-a**: na /legal/ piše „Marko Kostić · Sole proprietor (preduzetnik)". Ako u APR-u piše puni naziv
+      (npr. „Marko Kostić PR … mkweb-dev"), pošalji ga da ga upišem tačno.
+- [ ] **Status „u mirovanju"**: nije prikazan na sajtu. Dok je radnja u mirovanju, ne bi trebalo da izdaješ fakture
+      preko nje; proveri sa knjigovođom pre prvog posla.
+- [ ] **Adresa** se ne prikazuje (ni ako je upisana u Sanity). Kad se prebaciš u Beograd, javi da li da je dodamo.
+- [ ] **HubSpot**: u property `client_type` dodaj opciju `saas` (Settings → Properties). Dok je nema, SaaS upiti
+      idu bez custom polja (fallback radi, lead se ne gubi).
+- [ ] **Sanity provera crtica**: ako u Studiju imaš tekst sa „—" (Site settings, Projects, Services, Posts), zameni ga.
+      Kod je očišćen, ali sadržaj iz Sanity-ja ima prednost.
+- [ ] **Pet studija** (Aprico, JDH Capital, Kudanil, Mitsubishi, Septeni): pročitaj nove tekstove. Period, klijentski
+      odnos (direktno / preko agencije) i rezultati su i dalje prazni: pošalji ih ako ih znaš.
+- [ ] **Search Console**: posle deploy-a pošalji sitemap ponovo i zatraži indeksiranje 6 novih URL-ova.
+
 ## v1.8.1 — puštanje uživo (7. 12. 2026)
 - [ ] Ceo redosled je u vodiču „mkweb-dev — puštanje uživo: marketing i integracije korak po korak".
 - [ ] Pročitaj oba članka posle uvoza u Sanity (potpisani su tvojim imenom).

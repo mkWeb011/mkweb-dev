@@ -3,7 +3,7 @@ import { availabilityText, type SiteSettings } from '@/site.config';
 import { Portrait } from '@/components/ui/Portrait';
 
 const FACTS: [string, string][] = [
-  ['Based', 'Belgrade, Serbia — CET'],
+  ['Based', 'Belgrade, Serbia (CET)'],
   ['Experience', '9+ years, since 2017'],
   ['Clients in', 'UK · US · EU · Canada · UAE'],
   ['Languages', 'English · Serbian'],
@@ -14,11 +14,11 @@ const GOOD_AT = [
   'Migrations from Drupal, Wix and Webflow that keep content and URLs',
   'WooCommerce logic, integrations and performance',
   'Next.js + Sanity builds, like this site',
-  'Hosting, DNS, CI/CD — the pipeline behind the site',
+  'Hosting, DNS and CI/CD: the pipeline behind the site',
 ];
 
 const NOT_FOR_ME = [
-  'Brand identity and visual design from scratch — I build from approved designs',
+  'Brand identity and visual design from scratch (I build from approved designs)',
   'Paid ads and content marketing retainers',
   'Shopify development',
 ];
@@ -33,7 +33,7 @@ export function About({ credentials, jobs, settings }: { credentials: Credential
       <div className="about2-grid">
         <div className="about2-bio">
           <p className="about-lead">
-            I&apos;m Marko Kostić, a senior web engineer in Belgrade. mkweb-dev is the name I work under — one engineer,
+            I&apos;m Marko Kostić, a senior web engineer in Belgrade. mkweb-dev is the name I work under: one engineer,
             not an agency. Since 2017 I&apos;ve built, migrated and maintained WordPress, WooCommerce and custom sites for
             agencies and businesses in the UK, US, EU, Canada and the UAE.
           </p>
@@ -78,14 +78,14 @@ export function About({ credentials, jobs, settings }: { credentials: Credential
         </div>
 
         <div className="about2-side">
-          <Portrait className="about-portrait" sizes="(max-width: 860px) 78vw, 340px" />
+          <Portrait className="about-portrait" sizes="(max-width: 860px) 78vw, 340px" priority />
           <h2 className="mono muted">Experience</h2>
           <ol className="timeline">
             {jobs.map((job) => (
               <li key={job.company + job.dates}>
                 <span className="mono muted">{job.years}</span>
                 <span>
-                  <b>{job.company}</b> — {job.role}
+                  <b>{job.company}</b> · {job.role}
                 </span>
                 <span className="mono muted">{job.kind}</span>
               </li>

@@ -3,6 +3,37 @@
 All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](https://semver.org/).
 
+## [1.8.2] — 2026-12-11
+
+### Added
+- Six service pages: HubSpot & CRM integration, GA4 & Google Tag Manager tracking, AI automation
+  (all three under Integrations & automation), WordPress & WooCommerce plugin development,
+  white-label WooCommerce for agencies (under White-label) and SaaS & web app development.
+  Each has answer-first copy, real proof from existing case studies, 5–7 FAQs, Service + FAQ schema,
+  an OG image and an entry in llms.txt and the sitemap.
+- Brief form: a fourth path "A SaaS or startup"; agency type question; more needs (WooCommerce,
+  audit, tracking, HubSpot/CRM, AI automation, custom plugin); budget bands in USD, EUR and GBP
+  (HubSpot and GA4 keep the USD part in `budget_band`).
+- /legal/: owner, business form, registration date, MB and PIB. JSON-LD on /legal/ and /privacy/;
+  `taxID` on the Organization node.
+- "White-label" links from every case study and every non-agency service page.
+- Tests: tests/v182.test.ts (new services, 400+ word case studies, legal without address, form options,
+  no em dash in visible copy).
+
+### Changed
+- Case studies Aprico, JDH Capital, Kudanil, Mitsubishi Electric and Septeni Global rewritten to 400+ words
+  (facts only from the CV and earlier copy; no outcomes or numbers added).
+- Em dashes removed from all visible copy, titles, OG alt text and llms.txt. Title template is now
+  "Page | mkweb-dev · Marko Kostić".
+- Shorter meta descriptions for Home, Services, White-label and Technical audit (no more "…").
+- About title no longer repeats the name; the portrait on /about/ loads eagerly.
+- areaServed: "EU" (not an ISO code) is now a named Place "European Union".
+- Sitemap: lastmod on every URL (`SITE_UPDATED` in app/sitemap.ts for repo-owned pages).
+- Menu and footer hide "Writing" while there are no articles.
+
+### Fixed
+- 301s for /work/mc-adventure/ and /work/diamond-rose-sanctuary/ → /work/.
+
 ## [1.8.1] — 2026-12-07
 
 ### Added

@@ -9,7 +9,7 @@ const noopSubscribe = () => () => {};
 const BUILD_TIME = process.env.NEXT_PUBLIC_BUILD_TIME;
 
 /** Text shown when the free campaign is over and no price is set (master prompt §3). */
-export const PAID_PRICE_FALLBACK = 'Fixed price — quoted within 1 working day';
+export const PAID_PRICE_FALLBACK = 'Fixed price, quoted within 1 working day';
 
 /**
  * Is the free audit campaign running? Static HTML is built once, so:
@@ -54,7 +54,7 @@ export function AuditHeadline({ paidTitle }: { paidTitle: string }) {
   const free = useAuditFree();
   return free ? (
     <h1>
-      Free WordPress &amp; WooCommerce audit <span className="serif">— written plan in 24–48 hours.</span>
+      Free WordPress &amp; WooCommerce audit <span className="serif">with a written plan in 24–48 hours.</span>
     </h1>
   ) : (
     <h1>{paidTitle}</h1>
@@ -67,7 +67,7 @@ export function AuditLead({ paidText }: { paidText: string }) {
   return (
     <p className="page-lead answer-first">
       {free
-        ? 'For a limited round the audit is free. Send your URL and the main problem; within 24–48 hours you get a written, prioritised plan covering performance, accessibility, code and plugin health, security basics and tracking — yours to use with any developer. No obligation.'
+        ? 'For a limited round the audit is free. Send your URL and the main problem; within 24–48 hours you get a written, prioritised plan covering performance, accessibility, code and plugin health, security basics and tracking, yours to use with any developer. No obligation.'
         : paidText}
     </p>
   );

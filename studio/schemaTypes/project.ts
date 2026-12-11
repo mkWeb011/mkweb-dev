@@ -70,7 +70,7 @@ export const project = defineType({
     // ---- Case study --------------------------------------------------------
     defineField({ name: 'client', type: 'string', group: 'case', description: 'Leave empty → "to confirm".' }),
     defineField({ name: 'engagement', type: 'string', group: 'case' }),
-    defineField({ name: 'period', type: 'string', group: 'case', description: 'e.g. "May 2025 — Present".' }),
+    defineField({ name: 'period', type: 'string', group: 'case', description: 'e.g. "May 2025–Present". Avoid em dashes in public copy.' }),
     defineField({ name: 'role', title: 'My role', type: 'string', group: 'case', validation: (r) => r.required() }),
     defineField({
       name: 'overview',

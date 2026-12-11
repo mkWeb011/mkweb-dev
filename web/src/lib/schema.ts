@@ -15,7 +15,14 @@ type Node = Record<string, unknown>;
 
 const BASE = brand.url;
 /** Master prompt §6: where clients are (approved: US, UK, EU, Canada, UAE). */
-export const AREA_SERVED = ['US', 'GB', 'EU', 'CA', 'AE'];
+/** ISO country codes, plus the EU as a named place (EU is not an ISO 3166 code). */
+export const AREA_SERVED: (string | { '@type': 'Place'; name: string })[] = [
+  'US',
+  'GB',
+  { '@type': 'Place', name: 'European Union' },
+  'CA',
+  'AE',
+];
 
 export const PERSON_ID = `${BASE}/#person`;
 export const ORG_ID = `${BASE}/#organization`;
@@ -52,6 +59,7 @@ export function organizationNode(s: SiteSettings): Node {
     founder: { '@id': PERSON_ID },
     address: { '@type': 'PostalAddress', addressLocality: 'Belgrade', addressCountry: 'RS' },
     areaServed: AREA_SERVED,
+    ...(s.legalEntity.vat ? { taxID: s.legalEntity.vat } : {}),
     sameAs: sameAs(s),
   };
 }

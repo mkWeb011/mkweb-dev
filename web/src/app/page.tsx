@@ -20,7 +20,7 @@ export const metadata = pageMeta({
   title: HOME_TITLE,
   absoluteTitle: true,
   description:
-    'Senior WordPress, WooCommerce and headless engineering for agencies and growing businesses — builds, migrations and the pipeline behind them, from one accountable engineer. White-label when you need it.',
+    'Senior WordPress, WooCommerce and headless engineer for agencies and growing businesses: white-label builds, migrations, integrations. Quote in 1 day.',
   path: '/',
 });
 

@@ -13,7 +13,7 @@ import { timeIn } from '@/lib/format';
  * real value after mount (useEffect only runs in the browser).
  */
 export function useLocalTime(timeZone: string): string {
-  const [time, setTime] = useState('—');
+  const [time, setTime] = useState('--:--');
 
   useEffect(() => {
     const tick = () => setTime(timeIn(timeZone));

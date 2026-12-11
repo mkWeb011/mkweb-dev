@@ -37,7 +37,7 @@ Settings → Properties → Contact properties → Create:
 | Internal name | Type | Options |
 | --- | --- | --- |
 | `lead_source` | Dropdown | `brief`, `free_audit`, `cal_booking`, `linkedin`, `upwork`, `referral`, `other` |
-| `client_type` | Dropdown | `agency`, `store`, `company` |
+| `client_type` | Dropdown | `agency`, `store`, `company`, `saas` (added in v1.8.2) |
 | `budget_band` | Single-line text | (the form's band, e.g. "$5k–$10k") |
 | `utm_source` / `utm_medium` / `utm_campaign` | Single-line text | — |
 

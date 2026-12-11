@@ -9,7 +9,7 @@ export const hero = {
   // Research section 38 / D-16 — no Webflow in the H1, title or description.
   title: 'Senior WordPress & headless engineering',
   accent: 'for agencies and growing businesses.',
-  sub: 'Builds, migrations and the pipeline behind them — from one accountable engineer. White-label when you need it.',
+  sub: 'Builds, migrations and the pipeline behind them, from one accountable engineer. White-label when you need it.',
   // Master prompt §7.1 — every part is an approved claim (about copy + promises).
   trust: '9+ years · clients in US, UK, EU, Canada, UAE · NDA first',
 };
@@ -19,14 +19,14 @@ export const buyers = [
   {
     id: 'agencies',
     title: 'Agencies',
-    text: 'White-label builds, overflow and ongoing capacity — NDA first, invisible to your client.',
+    text: 'White-label builds, overflow and ongoing capacity. NDA first, invisible to your client.',
     href: '/white-label-wordpress-development/',
     cta: 'White-label for agencies',
   },
   {
     id: 'stores',
     title: 'WooCommerce stores',
-    text: 'Slow checkout, plugin conflicts, custom features, accessibility — audit first, then a fix sprint.',
+    text: 'Slow checkout, plugin conflicts, custom features, accessibility. Audit first, then a fix sprint.',
     href: '/woocommerce-development/',
     cta: 'WooCommerce development',
   },
@@ -42,7 +42,7 @@ export const buyers = [
 /** The 3-line about on the home page (the full story is on /about/). */
 export const aboutTeaser = [
   'I’m Marko Kostić, a senior web engineer in Belgrade. mkweb-dev is the name I work under.',
-  'Nine years of WordPress, WooCommerce and custom builds — three of them inside a Washington, DC agency team, the rest with agencies and businesses in the UK, US, EU, Canada and the UAE.',
+  'Nine years of WordPress, WooCommerce and custom builds. Three of them inside a Washington, DC agency team, the rest with agencies and businesses in the UK, US, EU, Canada and the UAE.',
   'I build the site, move it when it needs to move, and run the pipeline behind it.',
 ];
 
@@ -106,7 +106,7 @@ export const testimonials: Testimonial[] = [
     source: 'upwork',
     quote: 'Talented and capable WordPress dev!',
     author: 'Upwork client',
-    context: 'Google AdSense Pro — appeal or replace account',
+    context: 'Google AdSense Pro: appeal or replace account',
     date: 'Jun–Jul 2025',
     rating: 5,
   },
@@ -125,5 +125,5 @@ export const upworkContracts = [
   { title: 'Technical Support Specialist', date: 'Oct–Nov 2026' },
   { title: '[Paid trial] WordPress developer and problem solver', date: 'Jan 2026' },
   { title: 'WordPress Designer/Developer', date: 'Jul–Oct 2025' },
-  { title: 'Google AdSense Pro — appeal or replace account', date: 'Jun–Jul 2025' },
+  { title: 'Google AdSense Pro: appeal or replace account', date: 'Jun–Jul 2025' },
 ];

@@ -33,7 +33,7 @@ test('every path asks "How did you find me?" and uses USD budget bands', () => {
     const fields = stepsFor({ audience }).flatMap((s) => s.fields);
     assert.ok(fields.some((f) => f.name === 'howFound'), audience);
     const budget = fields.find((f) => f.name === 'budget');
-    assert.ok(budget && 'options' in budget && budget.options.some((o) => o.value === '$10k+'), audience);
+    assert.ok(budget && 'options' in budget && budget.options.some((o) => o.value.startsWith('$10k+')), audience);
     assert.ok(!fields.some((f) => f.name === 'currency'), 'no currency switch any more');
   }
 });
@@ -47,7 +47,7 @@ test('agency path: complete answers are valid, agency name is required', () => {
     platform: 'WooCommerce',
     budget: 'Monthly capacity',
     timeline: 'ASAP',
-    whiteLabel: 'Yes — under our brand',
+    whiteLabel: 'Yes (under our brand)',
     name: 'Tom',
     email: 'tom@agency.co.uk',
     consent: 'yes',
@@ -89,7 +89,7 @@ test('a fresh form is invalid at step 0; a complete one is valid', () => {
     audience: COMPANY,
     needs: ['Migration'],
     platform: 'Wix',
-    budget: '$1.5k–$5k',
+    budget: '$1.5k–$5k / €1.3k–€4.5k / £1.1k–£4k',
     timeline: 'Flexible',
     name: 'Ana Petrović',
     email: 'ana@studio.rs',

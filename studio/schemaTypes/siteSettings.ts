@@ -28,7 +28,7 @@ export const siteSettings = defineType({
       fields: [
         defineField({ name: 'freeUntil', title: 'Free until (inclusive)', type: 'date' }),
         defineField({ name: 'slotsRemaining', title: 'Slots remaining', type: 'number', validation: (r) => r.min(0) }),
-        defineField({ name: 'paidPrice', title: 'Price after the campaign', type: 'string', description: 'Empty = "Fixed price — quoted within 1 working day".' }),
+        defineField({ name: 'paidPrice', title: 'Price after the campaign', type: 'string', description: 'Empty = "Fixed price, quoted within 1 working day".' }),
       ],
     }),
     defineField({ name: 'workingHoursText', title: 'Working hours line', type: 'string' }),

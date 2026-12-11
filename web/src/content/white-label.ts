@@ -7,13 +7,13 @@ export const lowRiskStarts = [
   {
     title: 'A code audit',
     // v1.8: "paid" removed — the audit is free during the campaign (master prompt §3).
-    text: 'A review of one client site — performance, accessibility, code and plugins — with a prioritised fix list you can use with anyone.',
+    text: 'A review of one client site (performance, accessibility, code and plugins) with a prioritised fix list you can use with anyone.',
     href: '/technical-audit/',
     cta: 'About the audit',
   },
   {
     title: 'One small fixed-price ticket',
-    text: 'Pick a real ticket from your backlog. You get a written quote first, then the work on staging — and see how I communicate before anything bigger.',
+    text: 'Pick a real ticket from your backlog. You get a written quote first, then the work on staging, and you see how I communicate before anything bigger.',
     href: '/book/?type=agency#brief',
     cta: 'Send the ticket',
   },
@@ -21,7 +21,7 @@ export const lowRiskStarts = [
 
 export const engagementModels = [
   { title: 'Fixed project', text: 'A scoped build, migration or feature at a fixed price, paid per milestone.' },
-  { title: 'Monthly capacity block', text: 'Reserved hours every month for tickets and small projects — the same engineer every time.' },
+  { title: 'Monthly capacity block', text: 'Reserved hours every month for tickets and small projects. The same engineer every time.' },
   { title: 'White-label maintenance', text: 'Care for your clients’ sites under your brand: updates on staging, backups, monitoring, small fixes.' },
 ];
 
@@ -29,10 +29,10 @@ export const engagementModels = [
 export const comparison = {
   columns: ['Senior partner (me)', 'In-house hire', 'Marketplace freelancer'],
   rows: [
-    { label: 'Time to start', values: ['Days', 'Months of hiring', 'Days — but vetting every time'] },
-    { label: 'Cost when there is no work', values: ['None — book capacity when you need it', 'Full salary', 'None'] },
+    { label: 'Time to start', values: ['Days', 'Months of hiring', 'Days, but vetting every time'] },
+    { label: 'Cost when there is no work', values: ['None. Book capacity when you need it', 'Full salary', 'None'] },
     { label: 'Same person on the next job', values: ['Yes', 'Yes', 'Not guaranteed'] },
-    { label: 'Visible to your client', values: ['Never — white-label', 'Your team', 'Often, through the platform'] },
+    { label: 'Visible to your client', values: ['Never (white-label)', 'Your team', 'Often, through the platform'] },
     { label: 'DevOps, hosting, CI/CD included', values: ['Yes', 'Depends on the hire', 'Rarely'] },
   ],
 };

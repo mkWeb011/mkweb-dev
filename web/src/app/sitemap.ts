@@ -8,6 +8,12 @@ import { getAllPosts } from '@/sanity/api';
 export const dynamic = 'force-static';
 
 /**
+ * Audit fix (v1.8.2): lastmod for pages whose content lives in this repo.
+ * Update it with each release that changes page copy, so the date stays honest.
+ */
+export const SITE_UPDATED = '2026-12-11';
+
+/**
  * Only indexable URLs: no /thank-you/, no moved pages (/blog/, /for-agencies/…),
  * no hidden projects (content/work.ts), no placeholder post, and /writing/
  * only once it has two articles (before that it is noindex — research A-14).
@@ -17,7 +23,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = site.url.replace(/\/$/, '');
   const [posts, projects, services] = await Promise.all([getAllPosts(), getProjects(), getServices()]);
 
-  return [
+  const entries: MetadataRoute.Sitemap = [
     { url: `${base}/`, changeFrequency: 'monthly', priority: 1 },
     { url: `${base}/services/`, changeFrequency: 'monthly', priority: 0.9 },
     ...services.map((s) => ({
@@ -44,4 +50,5 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     })),
   ];
+  return entries.map((e) => ({ ...e, lastModified: e.lastModified ?? SITE_UPDATED }));
 }

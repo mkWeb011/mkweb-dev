@@ -13,7 +13,7 @@ const valid = {
   audience: 'A company or organisation',
   needs: 'Migration, Integration',
   platform: 'Webflow',
-  budget: '$5k–$10k',
+  budget: '$5k–$10k / €4.5k–€9k / £4k–£8k',
   timeline: 'Flexible',
   name: 'Ana Petrović',
   email: 'ana@studio.rs',
@@ -49,7 +49,7 @@ test('valid brief → email sent, JSON ok', async () => {
   assert.equal(sent[0]!.reply_to, 'ana@studio.rs');
   assert.deepEqual(sent[0]!.to, ['me@example.com']);
   assert.match(sent[0]!.subject, /company brief: Ana Petrović — Migration, Integration/);
-  assert.match(sent[0]!.text, /Budget \(USD\): \$5k–\$10k/);
+  assert.match(sent[0]!.text, /Budget: \$5k–\$10k/);
   assert.match(sent[0]!.text, /How did you find me\?: An AI assistant/);
   assert.match(sent[0]!.text, /Message:\nMove our Webflow site/);
 });
@@ -66,7 +66,7 @@ test('store path: urgency and store URL are required', async () => {
   const store = {
     audience: 'A store owner',
     needs: 'Fix, Accessibility',
-    budget: 'Under $1.5k',
+    budget: 'Under $1.5k / €1.3k / £1.1k',
     urgency: 'This week',
     name: 'Mia',
     email: 'mia@shop.example',
@@ -89,7 +89,7 @@ test('agency path: short brief accepted, agency named in subject', async () => {
       platform: 'WooCommerce',
       budget: 'Monthly capacity',
       timeline: 'ASAP',
-      whiteLabel: 'Yes — under our brand',
+      whiteLabel: 'Yes (under our brand)',
       name: 'Tom Hale',
       email: 'tom@north.studio',
       consent: 'yes',
@@ -185,7 +185,7 @@ test('HubSpot: runs after the email, only with a token, and never fails the lead
 test('hubspotPayloads: standard properties, segment/budget/source in the deal', () => {
   const { contact, contactStandard, deal } = hubspotPayloads(
     {
-      values: { name: 'Ana Maria Petrović', email: 'ana@studio.rs', company: 'Studio Ana', currentSite: 'studio.rs', needs: ['Migration'], budget: '$5k–$10k', howFound: 'LinkedIn' },
+      values: { name: 'Ana Maria Petrović', email: 'ana@studio.rs', company: 'Studio Ana', currentSite: 'studio.rs', needs: ['Migration'], budget: '$5k–$10k / €4.5k–€9k / £4k–£8k', howFound: 'LinkedIn' },
       segment: 'company',
       attribution: { utm_source: 'linkedin' },
       summary: 'What do you need?: Migration',

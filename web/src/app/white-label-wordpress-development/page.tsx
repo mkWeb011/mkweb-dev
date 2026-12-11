@@ -1,13 +1,13 @@
 import Link from 'next/link';
 import { getProjects } from '@/lib/project-repository';
-import { getService } from '@/lib/services';
+import { getService, getServices } from '@/lib/services';
 import { getSiteSettings } from '@/lib/settings-server';
 import { breadcrumbNode, faqNode, graph, serviceItemNode } from '@/lib/schema';
 import { pageMeta } from '@/lib/seo';
 import { agencyStory, comparison, engagementModels, lowRiskStarts } from '@/content/white-label';
 import { services } from '@/content/services';
 import { CtaPair } from '@/components/analytics/TrackedLinks';
-import { Deliverables, NotAFit } from '@/components/services/ServiceBlocks';
+import { ChildServices, Deliverables, NotAFit } from '@/components/services/ServiceBlocks';
 import { ProcessSteps } from '@/components/trust/ProcessSteps';
 import { Promises } from '@/components/trust/Promises';
 import { RelatedWork } from '@/components/work/RelatedWork';
@@ -28,7 +28,8 @@ export const metadata = pageMeta({ title: seed.seo.title, description: seed.seo.
  * Outreach links point here.
  */
 export default async function WhiteLabelPage() {
-  const [service, projects, settings] = await Promise.all([getService(SLUG), getProjects(), getSiteSettings()]);
+  const [service, projects, settings, all] = await Promise.all([getService(SLUG), getProjects(), getSiteSettings(), getServices()]);
+  const children = all.filter((x) => x.parent === SLUG);
   const s = service ?? seed;
   const faqs = serviceFaqs(s);
   const proof = s.proof.flatMap((p) => projects.filter((x) => x.slug === p)).slice(0, 3);
@@ -97,6 +98,7 @@ export default async function WhiteLabelPage() {
           </p>
         ))}
       </section>
+      <ChildServices items={children} title="Specialist white-label work" />
       {proof.length > 0 && <RelatedWork projects={proof} title="Agency work on this site" />}
       <Testimonials index="Feedback" />
 

@@ -2,6 +2,9 @@ import { getSiteSettings } from '@/lib/settings-server';
 import { pageMeta } from '@/lib/seo';
 import { EmailLink } from '@/components/analytics/TrackedLinks';
 import Link from 'next/link';
+import { breadcrumbNode, graph } from '@/lib/schema';
+import { JsonLd } from '@/components/seo/JsonLd';
+import { brand } from '@/site.config';
 
 export const metadata = pageMeta({
   title: 'Privacy',
@@ -9,17 +12,20 @@ export const metadata = pageMeta({
   path: '/privacy/',
 });
 
-const UPDATED = '6 December 2026';
+const UPDATED = '11 December 2026';
 
 /**
  * Plain-language privacy page. The controller line comes from site settings
  * (legalEntity) — no placeholder text is ever rendered (research A-03 / D-02).
  */
 export default async function PrivacyPage() {
-  const { legalEntity } = await getSiteSettings();
-  const controller = [legalEntity.name, legalEntity.address || 'Belgrade, Serbia'].filter(Boolean).join(', ');
+  const settings = await getSiteSettings();
+  const { legalEntity } = settings;
+  // Owner decision (v1.8.2): no postal address in public HTML; the city is enough here.
+  const controller = [legalEntity.name, brand.location].filter(Boolean).join(', ');
   return (
     <article className="post-page legal wrap">
+      <JsonLd json={graph(settings, breadcrumbNode([{ name: 'Home', path: '/' }, { name: 'Privacy', path: '/privacy/' }]))} />
       <p className="mono muted">Updated {UPDATED}</p>
       <h1>
         Privacy, <span className="serif">in plain words.</span>
@@ -67,17 +73,17 @@ export default async function PrivacyPage() {
       <section>
         <h2>Who processes data for me</h2>
         <ul>
-          <li>Cloudflare — hosting, bot protection, cookieless analytics</li>
-          <li>Resend — delivery of form emails</li>
-          <li>HubSpot — CRM for contacts and deals</li>
-          <li>Cal.com — booking calls</li>
-          <li>Google (Analytics, Tag Manager) — only after consent</li>
-          <li>Microsoft Clarity — only after consent</li>
+          <li>Cloudflare: hosting, bot protection, cookieless analytics</li>
+          <li>Resend: delivery of form emails</li>
+          <li>HubSpot: CRM for contacts and deals</li>
+          <li>Cal.com: booking calls</li>
+          <li>Google (Analytics, Tag Manager): only after consent</li>
+          <li>Microsoft Clarity: only after consent</li>
         </ul>
       </section>
       <section>
         <h2>Hosting and fonts</h2>
-        <p>The site is served by Cloudflare. Fonts are hosted on this domain — no request goes to Google Fonts.</p>
+        <p>The site is served by Cloudflare. Fonts are hosted on this domain, so no request goes to Google Fonts.</p>
       </section>
       <section>
         <h2>Your rights</h2>

@@ -7,9 +7,10 @@ import { FinalCta } from '@/components/home/FinalCta';
 import { JsonLd } from '@/components/seo/JsonLd';
 
 export const metadata = pageMeta({
-  title: 'About Marko Kostić',
+  title: 'About Marko Kostić, senior WordPress engineer | mkweb-dev',
+  absoluteTitle: true,
   description:
-    'Marko Kostić — senior WordPress and headless engineer in Belgrade behind mkweb-dev. Nine years of builds and migrations, three inside a US agency team.',
+    'Marko Kostić is the senior WordPress and headless engineer in Belgrade behind mkweb-dev. Nine years of builds and migrations, three inside a US agency team.',
   path: '/about/',
 });
 

@@ -11,14 +11,14 @@ import { JsonLd } from '@/components/seo/JsonLd';
 export const metadata = pageMeta({
   title: 'How working together looks',
   description:
-    'Response times, tools, staging and Git, QA, handover, warranty, availability and security — how a project with mkweb-dev runs from brief to handover.',
+    'Response times, tools, staging and Git, QA, handover, warranty, availability and security: how a project with mkweb-dev runs from brief to handover.',
   path: '/process/',
 });
 
 /** What research section 41 says the process page must answer. */
 const DETAILS: { title: string; text: string }[] = [
   { title: 'Response times', text: 'A reply within 4 working hours (CET). A written scope and fixed price within 1 working day of a complete brief.' },
-  { title: 'Communication', text: 'In your channel — Slack, Teams, ClickUp or email. A short written update at least once a week, more often during a sprint.' },
+  { title: 'Communication', text: 'In your channel: Slack, Teams, ClickUp or email. A short written update at least once a week, more often during a sprint.' },
   { title: 'Staging and Git', text: 'All work in a Git repository and on a staging site. Production changes only after your approval, at an agreed time.' },
   { title: 'Testing and QA', text: 'Checked on current Chrome, Safari and Firefox, on phones and desktops, before you review. Forms and tracking tested end to end.' },
   { title: 'Handover', text: 'Handover notes, a list of every credential (in your password manager), and a short video walkthrough of what changed.' },
@@ -40,7 +40,7 @@ export default async function ProcessPage() {
         <p className="page-lead answer-first">
           You send a brief or we talk for 20 minutes. Within one working day you get a written scope and a fixed price.
           The work happens on staging, in your tools, with weekly written updates. You review, I hand over code, notes and
-          credentials — and fix my own bugs for 30 days.
+          credentials, and fix my own bugs for 30 days.
         </p>
         <p className="mono muted">{settings.workingHoursText}</p>
       </section>

@@ -52,6 +52,8 @@ export function mergeSettings(defaults: SiteSettings, raw: unknown): SiteSetting
       address: str(legal.address) ?? defaults.legalEntity.address,
       registration: str(legal.registration) ?? defaults.legalEntity.registration,
       vat: str(legal.vat) ?? defaults.legalEntity.vat,
+      form: defaults.legalEntity.form,
+      registeredOn: defaults.legalEntity.registeredOn,
     },
     promises: promises.length ? promises.map((p, i) => ({ ...p, id: str(p.id) ?? `promise-${i}` })) : defaults.promises,
     processSteps: steps.length ? steps : defaults.processSteps,

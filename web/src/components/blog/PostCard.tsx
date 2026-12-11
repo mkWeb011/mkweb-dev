@@ -57,7 +57,7 @@ export function PostCard(props: CardProps) {
         <p>{post.excerpt}</p>
         {relatedName && (
           <Link className="rel mono" href={`/work/${post.related}/`}>
-            Related case — {relatedName} <span aria-hidden="true">→</span>
+            Related case: {relatedName} <span aria-hidden="true">→</span>
           </Link>
         )}
       </article>

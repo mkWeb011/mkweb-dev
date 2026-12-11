@@ -6,6 +6,7 @@ import type { InquiryStep, InquiryValues } from '@/lib/inquiry';
  *   agency  → need, platform, budget, timeline, white-label? → contact
  *   store   → need, budget, urgency → contact
  *   company → need, current platform, budget, timeline → contact
+ *   saas    → need, stack, budget, timeline → contact (v1.8.2)
  * Every path ends with "How did you find me?" (attribution the analytics
  * cannot see, e.g. AI assistants).
  * The browser form AND the Cloudflare Worker read this file, so client and
@@ -16,6 +17,7 @@ export const INQUIRY_FORM_NAME = 'project-inquiry';
 export const AGENCY = 'An agency';
 export const STORE = 'A store owner';
 export const COMPANY = 'A company or organisation';
+export const SAAS = 'A SaaS or startup';
 
 /** Research section 57 — one form, the first question routes. */
 export const audienceStep: InquiryStep = {
@@ -33,14 +35,24 @@ export const audienceStep: InquiryStep = {
         { value: AGENCY, note: 'White-label, overflow, ongoing capacity' },
         { value: STORE, note: 'A WooCommerce store of my own' },
         { value: COMPANY, note: 'A new site, a migration or an integration' },
+        { value: SAAS, note: 'A web app, a platform or a first version' },
       ],
     },
   ],
 };
 
-/** Budget bands in USD (research section 43). A range, not a commitment. */
-const BUDGET_BANDS = [{ value: 'Under $1.5k' }, { value: '$1.5k–$5k' }, { value: '$5k–$10k' }, { value: '$10k+' }, { value: 'Not sure' }];
-const BUDGET_HINT = 'A range helps me suggest the right scope — not a commitment.';
+/**
+ * Budget bands (research section 43), in USD with rounded EUR and GBP
+ * equivalents (audit fix, v1.8.2). A range, not a commitment.
+ */
+const BUDGET_BANDS = [
+  { value: 'Under $1.5k / €1.3k / £1.1k' },
+  { value: '$1.5k–$5k / €1.3k–€4.5k / £1.1k–£4k' },
+  { value: '$5k–$10k / €4.5k–€9k / £4k–£8k' },
+  { value: '$10k+ / €9k+ / £8k+' },
+  { value: 'Not sure' },
+];
+const BUDGET_HINT = 'A range helps me suggest the right scope. It is not a commitment. Euro and pound amounts are rounded.';
 
 const HOW_FOUND = {
   name: 'howFound',
@@ -79,7 +91,7 @@ const contactStep = (id: string, company: string, site: string, siteRequired: bo
       name: 'message',
       kind: 'textarea',
       label: 'Details (optional)',
-      placeholder: 'Stack, links, deadlines — anything that helps me quote',
+      placeholder: 'Stack, links, deadlines: anything that helps me quote',
     },
     HOW_FOUND,
     CONSENT_FIELD,
@@ -99,7 +111,20 @@ export const agencySteps: InquiryStep[] = [
         label: 'What do you need?',
         hint: 'Pick everything that applies.',
         required: true,
-        options: [{ value: 'Overflow' }, { value: 'One project' }, { value: 'Ongoing capacity' }, { value: 'Maintenance' }],
+        options: [
+          { value: 'Overflow' },
+          { value: 'One project' },
+          { value: 'Ongoing capacity' },
+          { value: 'Maintenance' },
+          { value: 'WooCommerce work' },
+          { value: 'Audit of a client site' },
+        ],
+      },
+      {
+        name: 'agencyType',
+        kind: 'single',
+        label: 'What kind of agency?',
+        options: [{ value: 'Design or branding' }, { value: 'Marketing or SEO' }, { value: 'Web development' }, { value: 'Other' }],
       },
       {
         name: 'platform',
@@ -111,7 +136,7 @@ export const agencySteps: InquiryStep[] = [
       {
         name: 'budget',
         kind: 'single',
-        label: 'Budget (USD)',
+        label: 'Budget',
         hint: 'Monthly capacity, or a range per project.',
         required: true,
         options: [{ value: 'Monthly capacity' }, ...BUDGET_BANDS],
@@ -128,7 +153,7 @@ export const agencySteps: InquiryStep[] = [
         kind: 'single',
         label: 'White-label needed?',
         required: true,
-        options: [{ value: 'Yes — under our brand' }, { value: 'No' }, { value: 'Not sure' }],
+        options: [{ value: 'Yes (under our brand)' }, { value: 'No' }, { value: 'Not sure' }],
       },
     ],
   },
@@ -154,9 +179,12 @@ export const storeSteps: InquiryStep[] = [
           { value: 'Performance' },
           { value: 'Accessibility' },
           { value: 'Maintenance' },
+          { value: 'Tracking (GA4 / GTM)' },
+          { value: 'Custom plugin' },
+          { value: 'Audit' },
         ],
       },
-      { name: 'budget', kind: 'single', label: 'Budget (USD)', hint: BUDGET_HINT, required: true, options: BUDGET_BANDS },
+      { name: 'budget', kind: 'single', label: 'Budget', hint: BUDGET_HINT, required: true, options: BUDGET_BANDS },
       {
         name: 'urgency',
         kind: 'single',
@@ -182,7 +210,18 @@ export const companySteps: InquiryStep[] = [
         label: 'What do you need?',
         hint: 'Pick everything that applies.',
         required: true,
-        options: [{ value: 'New site' }, { value: 'Migration' }, { value: 'Integration' }, { value: 'Other' }],
+        options: [
+          { value: 'New site' },
+          { value: 'Migration' },
+          { value: 'Integration' },
+          { value: 'WooCommerce store' },
+          { value: 'Maintenance' },
+          { value: 'Tracking (GA4 / GTM)' },
+          { value: 'HubSpot / CRM' },
+          { value: 'AI automation' },
+          { value: 'Audit' },
+          { value: 'Other' },
+        ],
       },
       {
         name: 'platform',
@@ -191,7 +230,7 @@ export const companySteps: InquiryStep[] = [
         required: true,
         options: [{ value: 'WordPress' }, { value: 'Wix' }, { value: 'Drupal' }, { value: 'Webflow' }, { value: 'Other' }, { value: 'None yet' }],
       },
-      { name: 'budget', kind: 'single', label: 'Budget (USD)', hint: BUDGET_HINT, required: true, options: BUDGET_BANDS },
+      { name: 'budget', kind: 'single', label: 'Budget', hint: BUDGET_HINT, required: true, options: BUDGET_BANDS },
       {
         name: 'timeline',
         kind: 'single',
@@ -204,19 +243,62 @@ export const companySteps: InquiryStep[] = [
   contactStep('company-you', 'Company or organisation', 'Current website', false),
 ];
 
-/** Every step of every path — used to create empty values for all fields. */
-export const allInquirySteps: InquiryStep[] = [audienceStep, ...agencySteps, ...storeSteps, ...companySteps];
+export const saasSteps: InquiryStep[] = [
+  {
+    id: 'saas-need',
+    label: 'Need',
+    title: 'What is the',
+    accent: 'product?',
+    fields: [
+      {
+        name: 'needs',
+        kind: 'multi',
+        label: 'What do you need?',
+        hint: 'Pick everything that applies.',
+        required: true,
+        options: [
+          { value: 'A first version (MVP)' },
+          { value: 'New features in an existing app' },
+          { value: 'Marketing site for the product' },
+          { value: 'Integrations' },
+          { value: 'AI automation' },
+          { value: 'Other' },
+        ],
+      },
+      {
+        name: 'platform',
+        kind: 'single',
+        label: 'Current stack',
+        required: true,
+        options: [{ value: 'Next.js / React' }, { value: 'WordPress' }, { value: 'No-code tool' }, { value: 'Other' }, { value: 'None yet' }],
+      },
+      { name: 'budget', kind: 'single', label: 'Budget', hint: BUDGET_HINT, required: true, options: BUDGET_BANDS },
+      {
+        name: 'timeline',
+        kind: 'single',
+        label: 'Timeline',
+        required: true,
+        options: [{ value: 'As soon as possible' }, { value: 'In 1–3 months' }, { value: 'In 3+ months' }, { value: 'Flexible' }],
+      },
+    ],
+  },
+  contactStep('saas-you', 'Company or product name', 'Product website or app', false),
+];
 
-export type Segment = 'agency' | 'store' | 'company';
+/** Every step of every path — used to create empty values for all fields. */
+export const allInquirySteps: InquiryStep[] = [audienceStep, ...agencySteps, ...storeSteps, ...companySteps, ...saasSteps];
+
+export type Segment = 'agency' | 'store' | 'company' | 'saas';
 
 /** The segment from the answer to step 0 (company until chosen). */
 export function audienceOf(values: InquiryValues): Segment {
   if (values.audience === AGENCY) return 'agency';
   if (values.audience === STORE) return 'store';
+  if (values.audience === SAAS) return 'saas';
   return 'company';
 }
 
-const PATHS: Record<Segment, InquiryStep[]> = { agency: agencySteps, store: storeSteps, company: companySteps };
+const PATHS: Record<Segment, InquiryStep[]> = { agency: agencySteps, store: storeSteps, company: companySteps, saas: saasSteps };
 
 /** The steps this visitor walks through, step 0 included. */
 export function stepsFor(values: InquiryValues): InquiryStep[] {
@@ -224,7 +306,7 @@ export function stepsFor(values: InquiryValues): InquiryStep[] {
 }
 
 /** The answer to step 0 for a segment (used to pre-select from ?type=). */
-export const AUDIENCE_VALUE: Record<Segment, string> = { agency: AGENCY, store: STORE, company: COMPANY };
+export const AUDIENCE_VALUE: Record<Segment, string> = { agency: AGENCY, store: STORE, company: COMPANY, saas: SAAS };
 
 /** Back-compat for code that expects one list (no-JS form = company path). */
 export const inquirySteps: InquiryStep[] = stepsFor({});
@@ -288,7 +370,7 @@ export const auditSteps: InquiryStep[] = [
         name: 'revenue',
         kind: 'single',
         label: 'Monthly store revenue (optional)',
-        hint: 'Only for stores — helps me prioritise fixes.',
+        hint: 'Only for stores. Helps me prioritise fixes.',
         options: [{ value: 'Under $10k' }, { value: '$10k–$50k' }, { value: '$50k–$250k' }, { value: '$250k+' }, { value: 'Prefer not to say' }],
       },
       {

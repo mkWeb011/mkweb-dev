@@ -6,7 +6,18 @@ import Image from 'next/image';
  * Used by the home About teaser and the /about/ page. Server Component;
  * the reveal on scroll (if any) is added by the motion layer via data-reveal.
  */
-export function Portrait({ sizes, status, className }: { sizes: string; status?: string; className?: string }) {
+export function Portrait({
+  sizes,
+  status,
+  className,
+  priority = false,
+}: {
+  sizes: string;
+  status?: string;
+  className?: string;
+  /** Above the fold (the /about/ page): load eagerly with high priority. */
+  priority?: boolean;
+}) {
   return (
     <figure className={className ? `portrait ${className}` : 'portrait'} data-reveal="portrait">
       <div className="portrait-frame">
@@ -16,6 +27,7 @@ export function Portrait({ sizes, status, className }: { sizes: string; status?:
           width={720}
           height={900}
           sizes={sizes}
+          priority={priority}
         />
       </div>
       <figcaption className="portrait-cap mono">

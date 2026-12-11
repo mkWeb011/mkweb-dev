@@ -18,7 +18,7 @@ export function ProjectVisual({ project }: { project: Project }) {
       <div className="pv pv-photo">
         <Image
           src={urlFor(project.cover).width(1600).height(1000).fit('crop').url()}
-          alt={project.cover.alt ?? `${project.name} — website screenshot`}
+          alt={project.cover.alt ?? `${project.name}, website screenshot`}
           width={1600}
           height={1000}
           sizes="(max-width: 860px) 100vw, 60vw"
@@ -34,7 +34,7 @@ export function ProjectVisual({ project }: { project: Project }) {
       <div className="pv pv-photo">
         <Image
           src={shot.src}
-          alt={`${project.name} — homepage screenshot (${shot.date})`}
+          alt={`${project.name}, homepage screenshot (${shot.date})`}
           width={shot.width}
           height={shot.height}
           sizes="(max-width: 860px) 100vw, 60vw"
@@ -51,7 +51,7 @@ export function ProjectVisual({ project }: { project: Project }) {
       className="pv"
       style={style}
       role="img"
-      aria-label={`Visual for ${project.name} — placeholder until a screenshot is added`}
+      aria-label={`Visual for ${project.name}, placeholder until a screenshot is added`}
     >
       <div className="pv-orb" />
       <div className="pv-bar">

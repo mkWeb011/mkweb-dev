@@ -293,7 +293,8 @@ export function hubspotPayloads(lead: Lead, stage: string) {
     lead_source: LEAD_SOURCE[lead.kind ?? 'brief'],
     client_type: lead.segment,
   };
-  if (text('budget')) custom.budget_band = text('budget');
+  // v1.8.2: bands show USD / EUR / GBP; the CRM keeps the USD part so reports stay comparable.
+  if (text('budget')) custom.budget_band = text('budget').split(' / ')[0]!;
   for (const key of ['utm_source', 'utm_medium', 'utm_campaign'] as const) {
     if (lead.attribution[key]) custom[key] = lead.attribution[key]!;
   }

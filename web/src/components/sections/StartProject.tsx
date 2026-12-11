@@ -81,7 +81,7 @@ export function StartProject({
   useEffect(() => {
     if (audience || isAudit) return;
     const type = new URLSearchParams(window.location.search).get('type');
-    if (type === 'agency' || type === 'store' || type === 'company') {
+    if (type === 'agency' || type === 'store' || type === 'company' || type === 'saas') {
       // eslint-disable-next-line react-hooks/set-state-in-effect
       setValues((v) => (v.audience ? v : { ...v, audience: AUDIENCE_VALUE[type] }));
     }
@@ -189,7 +189,7 @@ export function StartProject({
       track(isAudit ? 'audit_request' : 'brief_submit', {
         form_id: formIdForEvents,
         segment: type,
-        budget_band: typeof values.budget === 'string' ? values.budget : undefined,
+        budget_band: typeof values.budget === 'string' ? values.budget.split(' / ')[0] : undefined,
         service: Array.isArray(values.needs) ? values.needs[0] : undefined,
         form_path: formPath,
       });
@@ -224,13 +224,13 @@ export function StartProject({
         <aside className={styles.rail} aria-label="Form progress">
           {isAudit ? (
             <p className={styles.lead}>
-              Send the URL and the main problem. I review the site and send a written, prioritised plan — what to fix
+              Send the URL and the main problem. I review the site and send a written, prioritised plan: what to fix
               first, what it involves and what can wait.
             </p>
           ) : (
           <p className={styles.lead}>
             A short brief instead of a long email. You get a written scope and a fixed price within one working day, or
-            questions if something is unclear — no sales sequence.
+            questions if something is unclear. No sales sequence.
           </p>
           )}
           {enhanced && status !== 'sent' && (
@@ -359,7 +359,7 @@ export function StartProject({
               )}
               {/*
                 Different `key`s force React to create a NEW <button> instead of
-                turning the clicked type="button" into type="submit" mid-click —
+                turning the clicked type="button" into type="submit" mid-click;
                 otherwise the browser would submit the form on the last "Next".
               */}
               {enhanced && !isLast ? (
@@ -379,7 +379,7 @@ export function StartProject({
 
             {status === 'error' && (
               <p className={styles.error} role="alert">
-                The {isAudit ? 'request' : 'brief'} didn&apos;t send — my fault, not yours. <a href={mailto}>Send it by email instead</a> (your
+                The {isAudit ? 'request' : 'brief'} didn&apos;t send. My fault, not yours. <a href={mailto}>Send it by email instead</a> (your
                 answers are already filled in).
               </p>
             )}
@@ -413,7 +413,7 @@ function PreferToTalk({ mobile = false }: { mobile?: boolean }) {
 /** " *" for required fields (hidden from screen readers — inputs carry `required`
  *  or the error text), "optional" spelled out for the rest. */
 function RequiredMark({ required }: { required?: boolean }) {
-  return required ? <span aria-hidden="true"> *</span> : <span className={styles.optional}> — optional</span>;
+  return required ? <span aria-hidden="true"> *</span> : <span className={styles.optional}> (optional)</span>;
 }
 
 interface FieldProps {

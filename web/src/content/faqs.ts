@@ -27,7 +27,7 @@ export const SHARED_FAQ = {
   },
   handover: {
     q: 'What do we get at handover?',
-    a: 'The code, the logins and the notes are yours from day one — in your repository and your password manager — so any developer can continue.',
+    a: 'The code, the logins and the notes are yours from day one (in your repository and your password manager), so any developer can continue.',
   },
   warranty: {
     q: 'What if something breaks after launch?',

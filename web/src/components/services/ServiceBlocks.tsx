@@ -79,11 +79,11 @@ export function NotAFit({ items }: { items: string[] }) {
   );
 }
 
-export function ChildServices({ items }: { items: Service[] }) {
+export function ChildServices({ items, title = 'By source platform' }: { items: Service[]; title?: string }) {
   if (items.length === 0) return null;
   return (
     <section className="page-block wrap" aria-labelledby="children-h">
-      <h2 id="children-h">By source platform</h2>
+      <h2 id="children-h">{title}</h2>
       <div className="take-grid">
         {items.map((s) => (
           <Link key={s.slug} className="take-card related-card" href={`/${s.slug}/`}>
