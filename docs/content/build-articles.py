@@ -11,6 +11,7 @@ Format of an article file:
         **bold**, `code`, [text](url)
   "## FAQ"     → Q: / A: lines  → post.faqs   (FAQPage schema)
   "## Sources" → "- Title | URL" → post.sources (citations)
+Links: https URLs or site paths (/blog/...). draft: true → Sanity draft.
 Checks: no em dashes, answerFirst 40–60 words, seoTitle + " | mkweb-dev" ≤ 60, seoDescription ≤ 155, every link https.
 """
 from __future__ import annotations
@@ -25,7 +26,7 @@ HERE = Path(__file__).resolve().parent
 SRC = HERE / "articles"
 OUT = HERE / "posts.ndjson"
 
-INLINE = re.compile(r"\*\*(.+?)\*\*|`(.+?)`|\[(.+?)\]\((https?://[^)]+)\)")
+INLINE = re.compile(r"\*\*(.+?)\*\*|`(.+?)`|\[(.+?)\]\((https?://[^)]+|/[^)\s]*)\)")
 
 
 def key(*parts: str) -> str:
@@ -82,8 +83,24 @@ def parse(path: Path) -> dict:
             blocks.append(block(" ".join(para), "normal", n, slug)); n += 1
             para = []
 
+    table = []
+
+    def flush_table():
+        nonlocal table, n
+        if table:
+            rows = [r for r in table if not re.match(r"^\|[\s\-:|]+\|$", r)]
+            blocks.append({"_type": "table", "_key": key(slug, "t", str(n)), "rows": [
+                {"_type": "row", "_key": key(slug, "t", str(n), str(i)),
+                 "cells": [c.strip().replace("**", "") for c in r.strip().strip("|").split("|")]}
+                for i, r in enumerate(rows)]})
+            n += 1
+            table = []
+
     for line in main.strip().splitlines():
         s = line.strip()
+        if s.startswith("|"):
+            flush(); table.append(s); continue
+        flush_table()
         if not s:
             flush(); continue
         if s.startswith("### "):
@@ -97,6 +114,7 @@ def parse(path: Path) -> dict:
         else:
             para.append(s)
     flush()
+    flush_table()
 
     faqs, q = [], None
     for line in faq_part.strip().splitlines():
@@ -111,8 +129,10 @@ def parse(path: Path) -> dict:
             title, url = line[2:].rsplit(" | ", 1)
             sources.append({"_type": "source", "_key": key(slug, "src", url), "title": title.strip(), "url": url.strip()})
 
+    # draft: true in front matter → imported as a Sanity draft (drafts.post-<slug>), not live until published.
+    draft = meta.get("draft", "").lower() == "true"
     doc = {
-        "_id": f"post-{slug}",
+        "_id": f"drafts.post-{slug}" if draft else f"post-{slug}",
         "_type": "post",
         "title": meta["title"],
         "slug": {"_type": "slug", "current": slug},
@@ -144,8 +164,8 @@ def check(doc: dict) -> None:
     if not 3 <= len(doc["faqs"]) <= 6:
         errs.append("3–6 FAQs expected")
     for b in doc["body"]:
-        for d in b["markDefs"]:
-            if not d["href"].startswith("https://"):
+        for d in b.get("markDefs", []):
+            if not (d["href"].startswith("https://") or d["href"].startswith("/")):
                 errs.append(f"non-https link {d['href']}")
     # v1.8.2: no em dashes in published copy (owner rule).
     if "\u2014" in json.dumps(doc, ensure_ascii=False):
@@ -160,7 +180,8 @@ def main() -> int:
         for d in docs:
             f.write(json.dumps(d, ensure_ascii=False) + "\n")
     for d in docs:
-        words = sum(len(c["text"].split()) for b in d["body"] for c in b["children"])
+        words = sum(len(c["text"].split()) for b in d["body"] for c in b.get("children", []))
+        words += sum(len(" ".join(r["cells"]).split()) for b in d["body"] if b["_type"] == "table" for r in b["rows"])
         print(f"{d['_id']}: {len(d['body'])} blocks, ~{words} words, {len(d['faqs'])} FAQs, {len(d['sources'])} sources")
     print(f"→ {OUT.relative_to(HERE.parent.parent)}")
     return 0

@@ -1,5 +1,5 @@
-import { isBannerActive, type CallKind } from '@/lib/settings';
-import type { SiteSettings } from '@/site.config';
+import { isAuditFree, type CallKind } from '@/lib/settings';
+import { availabilityText, type SiteSettings } from '@/site.config';
 import { CtaPair, Cta, EmailLink } from '@/components/analytics/TrackedLinks';
 import { CalEmbed } from '@/components/booking/CalEmbed';
 
@@ -20,12 +20,20 @@ export function FinalCta({
   kind?: CallKind;
   location?: string;
 }) {
-  const banner = isBannerActive(settings.availabilityBanner) && settings.availability !== 'booked' ? settings.availabilityBanner : null;
+  // v1.8.2 (owner decision): availability status + the free audit, never a "taking N clients" banner.
+  const banner = { text: availabilityText[settings.availability] };
+  const auditFree = settings.availability !== 'booked' && isAuditFree(settings.auditOffer);
   return (
     <section className="final-cta wrap" aria-labelledby={`${location}-h`}>
       {banner && (
         <p className="final-banner mono">
           <span className="dot" aria-hidden="true" /> {banner.text}
+          {auditFree && (
+            <>
+              {' · '}
+              <a href="/technical-audit/">free audits open</a>
+            </>
+          )}
         </p>
       )}
       <h2 id={`${location}-h`}>

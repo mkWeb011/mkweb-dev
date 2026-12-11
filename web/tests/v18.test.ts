@@ -213,7 +213,7 @@ test('pageMeta uses the per-page OG image when one exists, else the default', as
   const img = (p: string) => (pageMeta({ title: 'T', description: 'D', path: p }).openGraph as { images: { url: string }[] }).images[0]!.url;
   assert.equal(img('/'), '/og/home.png');
   assert.equal(img('/work/idsa/'), '/og/work-idsa.png');
-  assert.equal(img('/writing/european-accessibility-act-woocommerce-2026/'), '/og/writing-european-accessibility-act-woocommerce-2026.png');
+  assert.equal(img('/blog/european-accessibility-act-woocommerce-2026/'), '/og/blog-european-accessibility-act-woocommerce-2026.png');
   assert.equal(img('/nothing-here/'), '/og-default.png');
 });
 

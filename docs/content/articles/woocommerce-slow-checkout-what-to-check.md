@@ -86,7 +86,7 @@ Large stores collect expired transients, old sessions, orphaned meta and years o
 
 ## When to get help
 
-If the measurements point to custom code, a plugin conflict or slow order processing, that is development work rather than settings. I audit WooCommerce stores for performance, accessibility and code quality, then fix the checkout on staging so nothing breaks while customers are buying.
+If the measurements point to custom code, a plugin conflict or slow order processing, that is development work rather than settings. I [audit WooCommerce stores](/technical-audit/) for performance, accessibility and code quality, then fix the checkout on staging as part of [WooCommerce development](/woocommerce-development/), so nothing breaks while customers are buying.
 
 ## FAQ
 Q: Can I cache the WooCommerce checkout page?

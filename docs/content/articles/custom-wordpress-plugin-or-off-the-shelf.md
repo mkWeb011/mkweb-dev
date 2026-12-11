@@ -38,7 +38,7 @@ Build a custom plugin when:
 - **Data and privacy matter.** You need to control exactly where personal data is stored, who can see it and when it is deleted.
 - **Business logic lives in the theme.** Code in functions.php disappears when the theme changes. Moving it into a plugin keeps the features when the design is replaced.
 
-For Osenity, an online bookstore, I built a product import add-on and catalogue filtering for WooCommerce, because the import had to follow the store's own data and no existing plugin matched it.
+For [Osenity](/work/osenity/), an online bookstore, I built a product import add-on and catalogue filtering for WooCommerce, because the import had to follow the store's own data and no existing plugin matched it.
 
 ## A quick decision checklist
 
@@ -99,7 +99,7 @@ Most custom plugins stay private, because they solve one business's problem. If 
 
 ## How I can help
 
-I build custom WordPress and WooCommerce plugins for imports, checkout logic, integrations and admin tools, written to WordPress standards, tested on staging and delivered in your repository. If you are not sure whether you need one, I can review your current plugin stack first and tell you honestly if an existing plugin will do.
+I build [custom WordPress and WooCommerce plugins](/wordpress-plugin-development/) for imports, checkout logic, integrations and admin tools, written to WordPress standards, tested on staging and delivered in your repository. If you are not sure whether you need one, I can review your current plugin stack first and tell you honestly if an existing plugin will do.
 
 ## FAQ
 Q: Is a custom WordPress plugin more secure than a popular one?

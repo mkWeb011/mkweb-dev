@@ -42,6 +42,9 @@ export default async function ProcessPage() {
           The work happens on staging, in your tools, with weekly written updates. You review, I hand over code, notes and
           credentials, and fix my own bugs for 30 days.
         </p>
+        <p className="page-text">
+          White-label capacity starts from $900/month. Fixed-price projects and maintenance are quoted after a short call.
+        </p>
         <p className="mono muted">{settings.workingHoursText}</p>
       </section>
       <ProcessList steps={settings.processSteps} showLink={false} />

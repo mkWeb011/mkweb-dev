@@ -19,7 +19,7 @@ export function Writing({ posts, index = '08 / Writing' }: { posts: Post[]; inde
       </div>
       <p className="blog-note mono">
         <span />
-        <Link href="/writing/">All articles →</Link>
+        <Link href="/blog/">All articles →</Link>
       </p>
     </section>
   );

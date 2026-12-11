@@ -69,7 +69,7 @@ export function PostCard(props: CardProps) {
   const hue = HUES[index % HUES.length] ?? 30;
   return (
     <article className="post">
-      <Link href={`/writing/${post.slug}/`} className="post-vis" style={{ '--h': hue } as CSSProperties}>
+      <Link href={`/blog/${post.slug}/`} className="post-vis" style={{ '--h': hue } as CSSProperties}>
         {post.mainImage ? (
           // eslint-disable-next-line @next/next/no-img-element -- static export: Sanity CDN does the optimisation
           <img
@@ -94,7 +94,7 @@ export function PostCard(props: CardProps) {
         <span>{(post.categories ?? []).join(' · ')}</span>
       </div>
       <h3>
-        <Link href={`/writing/${post.slug}/`}>{post.title}</Link>
+        <Link href={`/blog/${post.slug}/`}>{post.title}</Link>
       </h3>
       {post.excerpt && <p>{post.excerpt}</p>}
     </article>

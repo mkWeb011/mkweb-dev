@@ -10,7 +10,7 @@ export function RelatedPosts({ posts, title = 'Related reading' }: { posts: Post
       <ul>
         {posts.slice(0, 3).map((p) => (
           <li key={p._id}>
-            <Link href={`/writing/${p.slug}/`}>
+            <Link href={`/blog/${p.slug}/`}>
               {p.title} <span aria-hidden="true">→</span>
             </Link>
             {p.excerpt && <p className="muted">{p.excerpt}</p>}

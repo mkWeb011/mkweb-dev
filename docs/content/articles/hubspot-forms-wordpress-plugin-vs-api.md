@@ -85,7 +85,7 @@ On this site, briefs are sent from a Cloudflare Worker: the form posts to the si
 2. **One simple HTML contact form and no developer time** → non-HubSpot form capture, tested carefully.
 3. **Custom forms, headless front end, consent records or extra lead context** → Forms API, preferably sent from the server.
 
-For most business sites with a real lead flow, I recommend the Forms API: the form stays fast and on-brand, and every field lands where sales expects it.
+For most business sites with a real lead flow, I recommend the Forms API: the form stays fast and on-brand, and every field lands where sales expects it. I build these connections as part of [HubSpot and CRM integration for WordPress](/hubspot-wordpress-integration/), and usually pair them with [GA4 and Tag Manager tracking](/ga4-gtm-tracking/) so each lead has a source.
 
 ## Common mistakes that lose leads
 

@@ -52,7 +52,7 @@ def pages() -> list[tuple[str, str, str]]:
         ("technical-audit", "Technical audit", "WordPress & WooCommerce audit — a written, prioritised fix plan"),
         ("services", "Services", "Build, migrate and run WordPress & headless sites"),
         ("work", "Work", "Case studies — agency, WooCommerce and migration work"),
-        ("writing", "Writing", "Notes on WordPress, WooCommerce and headless builds"),
+        ("blog", "Blog", "Notes on WordPress, WooCommerce and headless builds"),
         ("about", "About", "Marko Kostić — senior WordPress & headless engineer"),
         ("process", "Process", "How a project runs — from brief to handover"),
     ]
@@ -64,14 +64,14 @@ def pages() -> list[tuple[str, str, str]]:
     for slug, name in re.findall(r"slug: '([a-z0-9-]+)',\s*\n\s*name: '([^']+)'", projects):
         if slug not in HIDDEN:
             out.append((f"work-{slug}", "Case study", name))
-    # Articles written in the repo (docs/content/articles/*.md) → writing-<slug>.png
+    # Articles written in the repo (docs/content/articles/*.md) → blog-<slug>.png
     art = ROOT.parent / "docs" / "content" / "articles"
     for md in sorted(art.glob("*.md")) if art.exists() else []:
         text = md.read_text(encoding="utf-8")
         slug = re.search(r"^slug: (.+)$", text, re.M)
         title = re.search(r"^title: (.+)$", text, re.M)
         if slug and title:
-            out.append((f"writing-{slug.group(1).strip()}", "Writing", title.group(1).strip()))
+            out.append((f"blog-{slug.group(1).strip()}", "Blog", title.group(1).strip()))
     return out
 
 

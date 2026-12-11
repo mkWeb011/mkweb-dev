@@ -7,7 +7,7 @@ import { pageMeta } from '@/lib/seo';
 import { agencyStory, comparison, engagementModels, lowRiskStarts } from '@/content/white-label';
 import { services } from '@/content/services';
 import { CtaPair } from '@/components/analytics/TrackedLinks';
-import { ChildServices, Deliverables, NotAFit } from '@/components/services/ServiceBlocks';
+import { CapacityPlans, ChildServices, Deliverables, NotAFit } from '@/components/services/ServiceBlocks';
 import { ProcessSteps } from '@/components/trust/ProcessSteps';
 import { Promises } from '@/components/trust/Promises';
 import { RelatedWork } from '@/components/work/RelatedWork';
@@ -62,6 +62,9 @@ export default async function WhiteLabelPage() {
         <p className="mono muted">{settings.workingHoursText}</p>
       </section>
 
+      {/* 1b. Monthly capacity (owner decision v1.8.2) */}
+      <CapacityPlans location="wl" />
+
       {/* 2. What you can hand over */}
       <Deliverables items={s.deliverables} title="What you can hand over" />
 
@@ -113,7 +116,7 @@ export default async function WhiteLabelPage() {
             </article>
           ))}
         </div>
-        <p className="mono muted">Fixed quotes per scope. The rate card is shared after a partner call.</p>
+        <p className="mono muted">Capacity from $900/month. Fixed-price projects are quoted per scope after a partner call.</p>
       </section>
 
       {/* 8. Partner vs. hire vs. marketplace */}

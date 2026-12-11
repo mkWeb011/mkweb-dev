@@ -3,9 +3,9 @@
 /for-agencies /white-label-wordpress-development/ 301
 /woocommerce-health-check/ /technical-audit/ 301
 /woocommerce-health-check /technical-audit/ 301
-/blog/ /writing/ 301
-/blog /writing/ 301
-/blog/* /writing/:splat 301
+/writing/ /blog/ 301
+/writing /blog/ 301
+/writing/* /blog/:splat 301
 /thanks/ /thank-you/ 301
 /thanks /thank-you/ 301
 /free-audit/ /technical-audit/ 301

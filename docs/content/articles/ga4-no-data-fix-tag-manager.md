@@ -90,7 +90,7 @@ If you appear in Realtime, collection is working. Wait for processing, then chec
 
 ## When to get help
 
-If you have worked through all six steps and Realtime is still empty, the cause is usually in the theme or a plugin: a script that strips the container, a caching layer serving old HTML, or a consent plugin that never sends the update. That is where a developer who can read the page source and the network requests saves you hours. I set up and repair GA4 and Tag Manager on WordPress, WooCommerce and Next.js sites, including consent mode and conversion events.
+If you have worked through all six steps and Realtime is still empty, the cause is usually in the theme or a plugin: a script that strips the container, a caching layer serving old HTML, or a consent plugin that never sends the update. That is where a developer who can read the page source and the network requests saves you hours. I set up and repair [GA4 and Tag Manager tracking](/ga4-gtm-tracking/) on WordPress, WooCommerce and Next.js sites, including consent mode and conversion events. If you are not sure where the problem is, a [technical audit](/technical-audit/) checks tracking along with speed and accessibility.
 
 ## FAQ
 Q: How long does GA4 take to show data?

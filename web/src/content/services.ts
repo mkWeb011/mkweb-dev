@@ -68,7 +68,7 @@ export const services: Service[] = [
       { q: 'Will you ever contact our client?', a: 'No. I only talk to your client if you ask me to join a call, and then under your brand.' },
       { q: 'Do you sign an NDA?', a: 'Yes, before you share project or client details.' },
       { q: 'Which timezone and tools?', a: 'I am in Belgrade (CET): all day overlap with UK/EU and US East mornings. I work in your Slack, Teams, ClickUp, Jira and Git.' },
-      { q: 'How do you price?', a: 'A fixed price per scope, in writing, within one working day. Monthly capacity blocks are available for ongoing work; the rate card is shared after a partner call.' },
+      { q: 'How do you price?', a: 'A fixed price per scope, in writing, within one working day. Monthly capacity blocks for ongoing work start from $900/month; the rate card is shared after a partner call.' },
       { q: 'What happens after delivery?', a: '30 days of fixes on my code at no cost. After that, maintenance or a monthly capacity block if you want one.' },
       { q: 'Are the projects on this site agency work?', a: 'Some are. Each case study says whether I worked directly with the client or as part of an agency team.' },
     ],
@@ -320,7 +320,7 @@ export const services: Service[] = [
     tier: 'secondary',
     cardLine: 'Updates tested on staging, backups, monitoring and small fixes for you or your agency’s clients.',
     answerFirst:
-      'Maintenance keeps a WordPress or WooCommerce site updated, backed up and monitored, with updates tested on staging before they reach production and a block of small fixes every month. Agencies can offer it to their clients under their own brand.',
+      'Maintenance keeps a WordPress or WooCommerce site updated, backed up and monitored, with updates tested on staging before they reach production and a block of small fixes every month. Agencies can offer it to their clients under their own brand. Maintenance plans for agency clients are quoted per site after a free audit.',
     primaryKeyword: 'wordpress maintenance',
     problems: [
       { title: 'Nobody dares to update', text: 'Updates are skipped because the last one broke something.' },

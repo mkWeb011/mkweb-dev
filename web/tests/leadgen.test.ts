@@ -37,7 +37,7 @@ test('page_view page_type per template (research 54)', () => {
   assert.equal(pageTypeFor('/wordpress-development/', serviceSlugs), 'service');
   assert.equal(pageTypeFor('/services/', serviceSlugs), 'service');
   assert.equal(pageTypeFor('/work/idsa/', serviceSlugs), 'case');
-  assert.equal(pageTypeFor('/writing/some-post/', serviceSlugs), 'article');
+  assert.equal(pageTypeFor('/blog/some-post/', serviceSlugs), 'article');
   assert.equal(pageTypeFor('/work/', serviceSlugs), 'other');
 });
 
@@ -49,7 +49,7 @@ test('page transitions: only real page changes; labels for new pages', () => {
   assert.equal(isPageChange('https://www.linkedin.com/in/mkweb/', '/', origin), false);
   assert.equal(labelForPath('/white-label-wordpress-development/'), 'White-label');
   assert.equal(labelForPath('/work/idsa/'), 'Case study');
-  assert.equal(labelForPath('/writing/x/'), 'Article');
+  assert.equal(labelForPath('/blog/x/'), 'Article');
 });
 
 test('JSON-LD: Person worksFor the mkweb-dev Organization, shared sameAs, no prices, no ratings', () => {
@@ -78,8 +78,9 @@ test('services: unique slugs, 4 core, children point to a parent, proof cases ex
   assert.ok(!serviceSlugs.some((s) => s.includes('webflow')), 'no Webflow service page (research 39)');
 });
 
-test('no public prices anywhere in service, home or FAQ copy', () => {
-  const text = JSON.stringify({ services, generalFaq });
+test('only the agreed public price (capacity from $900/month); no hourly rate', () => {
+  // Owner decision v1.8.2: "from $900/month" and the capacity table are public; nothing else.
+  const text = JSON.stringify({ services, generalFaq }).replaceAll('$900/month', '');
   assert.ok(!/\$\s?\d|€\s?\d|£\s?\d|\/h\b|per hour/.test(text));
 });
 

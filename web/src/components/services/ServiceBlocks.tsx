@@ -96,3 +96,45 @@ export function ChildServices({ items, title = 'By source platform' }: { items: 
     </section>
   );
 }
+
+/** Public capacity plans for agencies (owner decision v1.8.2: only "from $900/month" + this table are public). */
+export const CAPACITY_PLANS = [
+  { name: 'Starter', hours: 20, price: '$900' },
+  { name: 'Growth', hours: 40, price: '$1,700' },
+  { name: 'Scale', hours: 80, price: '$3,200' },
+] as const;
+
+export function CapacityPlans({ location }: { location: string }) {
+  return (
+    <section className="page-block wrap" aria-labelledby={`${location}-capacity-h`}>
+      <h2 id={`${location}-capacity-h`}>Monthly capacity for agencies</h2>
+      <p className="page-text">
+        Reserve a fixed block of senior WordPress and WooCommerce hours each month, under your brand. Plans start from $900/month.
+      </p>
+      <div className="table-scroll">
+        <table className="compare">
+          <thead>
+            <tr>
+              <th scope="col">Plan</th>
+              <th scope="col">Hours / month</th>
+              <th scope="col">Price / month</th>
+            </tr>
+          </thead>
+          <tbody>
+            {CAPACITY_PLANS.map((p) => (
+              <tr key={p.name}>
+                <th scope="row">{p.name}</th>
+                <td>{p.hours}</td>
+                <td>{p.price}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="page-text">
+        Not sure where to start? Request a free audit, then try a small fixed-price first task before committing to a capacity plan.{' '}
+        <a href="/technical-audit/">Request the free audit →</a>
+      </p>
+    </section>
+  );
+}

@@ -18,7 +18,7 @@ import styles from './Header.module.css';
  * 6 Dec 2026): the big Menu button opens the full-screen menu, which holds
  * the research D-13 structure (Services, White-label, Work, Writing, About).
  */
-export function Header({ hasWriting = true }: { hasWriting?: boolean }) {
+export function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
@@ -122,7 +122,7 @@ export function Header({ hasWriting = true }: { hasWriting?: boolean }) {
         </div>
       )}
 
-      <Menu open={menuOpen} onClose={() => setMenuOpen(false)} returnFocusTo={buttonRef} hasWriting={hasWriting} />
+      <Menu open={menuOpen} onClose={() => setMenuOpen(false)} returnFocusTo={buttonRef} />
     </>
   );
 }

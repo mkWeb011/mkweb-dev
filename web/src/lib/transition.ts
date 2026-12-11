@@ -37,7 +37,7 @@ export function labelForPath(pathname: string): string {
     '/': 'Home',
     '/services/': 'Services',
     '/work/': 'Work',
-    '/writing/': 'Writing',
+    '/blog/': 'Blog',
     '/about/': 'About',
     '/process/': 'Process',
     '/book/': 'Book a call',
@@ -50,6 +50,6 @@ export function labelForPath(pathname: string): string {
   const service = services.find((s) => path === `/${s.slug}/`);
   if (service) return service.navLabel;
   if (path.startsWith('/work/')) return 'Case study';
-  if (path.startsWith('/writing/')) return 'Article';
+  if (path.startsWith('/blog/')) return 'Article';
   return 'mkweb-dev';
 }

@@ -51,7 +51,7 @@ export function pageTypeFor(pathname: string, serviceSlugs: readonly string[]): 
   const p = pathname.replace(/\/+$/, '') || '/';
   if (p === '/') return 'home';
   if (p.startsWith('/work/') && p.split('/').length === 3) return 'case';
-  if (p.startsWith('/writing/') && p.split('/').length === 3) return 'article';
+  if (p.startsWith('/blog/') && p.split('/').length === 3) return 'article';
   const first = p.split('/')[1] ?? '';
   if (first === 'services' || serviceSlugs.includes(first)) return 'service';
   return 'other';

@@ -35,7 +35,7 @@ export const site = {
     { href: '/services/', label: 'Services', kind: 'page', note: 'Build · migrate · run' },
     { href: '/white-label-wordpress-development/', label: 'White-', accent: 'label', kind: 'page', note: 'For agencies' },
     { href: '/work/', label: 'Work', kind: 'page', note: 'Case studies' },
-    { href: '/writing/', label: 'Writing', kind: 'page' },
+    { href: '/blog/', label: 'Blog', kind: 'page' },
     { href: '/about/', label: 'About', kind: 'page' },
     { href: '/process/', label: 'Process', kind: 'page', note: 'How we work together' },
   ] satisfies MenuItem[],

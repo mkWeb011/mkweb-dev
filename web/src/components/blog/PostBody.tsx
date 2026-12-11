@@ -35,6 +35,34 @@ const components: PortableTextComponents = {
         {value.alt && <figcaption className="mono muted">{value.alt}</figcaption>}
       </figure>
     ),
+    // v1.8.2: simple data tables in articles. The first row is the header row.
+    table: ({ value }: { value: { rows?: { _key?: string; cells?: string[] }[] } }) => {
+      const rows = (value.rows ?? []).filter((r) => (r.cells ?? []).length > 0);
+      if (rows.length === 0) return null;
+      const [head, ...body] = rows;
+      return (
+        <div className="table-scroll pt-table">
+          <table className="compare">
+            <thead>
+              <tr>
+                {head!.cells!.map((c, i) => (
+                  <th key={i} scope="col">
+                    {c}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {body.map((r, ri) => (
+                <tr key={r._key ?? ri}>
+                  {r.cells!.map((c, i) => (i === 0 ? <th key={i} scope="row">{c}</th> : <td key={i}>{c}</td>))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      );
+    },
     code: ({ value }: { value: { code?: string; language?: string } }) => (
       <pre className="pt-pre" data-language={value.language}>
         <code>{value.code}</code>

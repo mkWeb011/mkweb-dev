@@ -6,7 +6,7 @@ import { getSiteSettings } from '@/lib/settings-server';
 import { breadcrumbNode, faqNode, graph, serviceItemNode } from '@/lib/schema';
 import { pageMeta } from '@/lib/seo';
 import { CtaPair } from '@/components/analytics/TrackedLinks';
-import { ChildServices, Deliverables, NotAFit, ProblemList, ProcessList } from '@/components/services/ServiceBlocks';
+import { ChildServices, Deliverables, NotAFit, ProblemList, ProcessList, CapacityPlans } from '@/components/services/ServiceBlocks';
 import { Promises } from '@/components/trust/Promises';
 import { RelatedWork } from '@/components/work/RelatedWork';
 import { Faq } from '@/components/home/Faq';
@@ -74,6 +74,7 @@ export default async function ServicePage({ params }: Props) {
         <p className="mono muted">{settings.workingHoursText}</p>
       </section>
 
+      {service.slug === 'white-label-woocommerce-development' && <CapacityPlans location="wlwoo" />}
       <ProblemList problems={service.problems} />
       <Deliverables items={service.deliverables} />
       <ChildServices items={children} title={service.slug === 'wordpress-migration' ? 'By source platform' : 'Specialist services'} />

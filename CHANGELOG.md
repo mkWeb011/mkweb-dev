@@ -31,6 +31,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 - Five new articles (docs/content/articles): white-label partner checklist, GA4 no-data fix, HubSpot forms
   on WordPress, slow WooCommerce checkout, custom vs off-the-shelf plugins; OG images for each. The two
   existing articles lost their em dashes; build-articles.py now refuses em dashes. Import posts.ndjson.
+- Blog is back at /blog/ (owner request): menu and footer say "Blog" and always show it; /writing/* → /blog/ 301.
+- Free audits open until 31 Jan 2027; the final CTA shows "Available for new work · free audits open" instead of
+  the old "Taking 2 new clients" banner.
+- Pricing (brief part B): "Monthly capacity for agencies" table (Starter 20 h $900, Growth 40 h $1,700,
+  Scale 80 h $3,200) on both white-label pages; "from $900/month" on /process/, in the pricing FAQs and home FAQ;
+  maintenance "quoted per site after a free audit". No hourly rate, no fixed-price ranges.
+- 10 brief articles as Sanity drafts (internal links only, no unconfirmed claims), tables in articles
+  (schema + PostBody + build script). The earlier "choose a white-label partner" article was dropped in favour
+  of the brief's "How to vet a white label WordPress developer" (same search intent).
 - Tests: tests/v182.test.ts (new services, 400+ word case studies, legal without address, form options,
   no em dash in visible copy).
 

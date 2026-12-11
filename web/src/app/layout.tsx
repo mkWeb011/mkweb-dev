@@ -6,7 +6,6 @@ import { Analytics } from '@/components/analytics/Analytics';
 import { CONSENT_DEFAULTS } from '@/lib/consent';
 import { HOME_TITLE, TITLE_TEMPLATE } from '@/lib/seo';
 import { getSiteSettings } from '@/lib/settings-server';
-import { getAllPosts } from '@/sanity/api';
 import { SettingsProvider } from '@/components/providers/SettingsProvider';
 import { PageTransition } from '@/components/motion/PageTransition';
 import { Header } from '@/components/layout/Header';
@@ -83,9 +82,7 @@ const introScript = `(function(d){try{if(location.pathname!=='/'||matchMedia('(p
 const motionGuard = `(function(d){try{if(!matchMedia('(prefers-reduced-motion: reduce)').matches){d.classList.add('motion-pending');setTimeout(function(){d.classList.remove('motion-pending')},4000)}}catch(e){}})(document.documentElement)`;
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  const [settings, posts] = await Promise.all([getSiteSettings(), getAllPosts()]);
-  // Audit fix (v1.8.2): /writing/ is linked from the menu and footer only once it has an article.
-  const hasWriting = posts.length > 0;
+  const settings = await getSiteSettings();
   return (
     // suppressHydrationWarning: the inline script adds a class to <html>
     // before React hydrates — expected, so we silence that one warning.
@@ -105,9 +102,9 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <span className="intro-word">mkweb-dev</span>
           </div>
           <SmoothScroll>
-            <Header hasWriting={hasWriting} />
+            <Header />
             <main id="main">{children}</main>
-            <Footer hasWriting={hasWriting} />
+            <Footer />
           </SmoothScroll>
           <SocialRail />
           <PageTransition />

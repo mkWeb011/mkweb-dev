@@ -1,9 +1,39 @@
+import Link from 'next/link';
 import { pageMeta } from '@/lib/seo';
-import { Moved } from '@/components/ui/Moved';
+import { getAllPosts } from '@/sanity/api';
+import { PostCard } from '@/components/blog/PostCard';
 
-/** v1.7.0: /blog/ became /writing/ (301 in public/_redirects). */
-export const metadata = pageMeta({ title: 'Moved to Writing', description: 'This page moved to /writing/.', path: '/writing/', noindex: true });
+/** Research D-22 / A-14: the index stays noindex until two articles are live. */
+export async function generateMetadata() {
+  const posts = await getAllPosts();
+  return pageMeta({
+    title: 'Blog',
+    description: 'Notes from real builds: white-label partnerships, migrations, WooCommerce, headless and technical SEO.',
+    path: '/blog/',
+    noindex: posts.length < 2,
+  });
+}
 
-export default function BlogMoved() {
-  return <Moved to="/writing/" label="Writing" />;
+export default async function WritingPage() {
+  const posts = await getAllPosts();
+  return (
+    <section className="blog blog-page wrap" aria-labelledby="blog-title">
+      <p className="mono muted">Blog</p>
+      <h1 id="blog-title">
+        Notes from the <span className="serif">build</span>
+      </h1>
+      {posts.length > 0 ? (
+        <div className="posts">
+          {posts.map((post, i) => (
+            <PostCard key={post._id} kind="post" post={post} index={i} />
+          ))}
+        </div>
+      ) : (
+        <p className="post-lead">
+          Articles from real builds are on the way. Until then, the <Link href="/work/">case studies</Link> show how I
+          work.
+        </p>
+      )}
+    </section>
+  );
 }

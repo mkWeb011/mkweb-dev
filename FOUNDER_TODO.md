@@ -4,6 +4,10 @@ Sve ovde je namerno prazno ili ima bezbednu podrazumevanu vrednost. Sajt radi i 
 Oznake P0/P1 su iz research-a (Developer implementation document, sekcija 60).
 
 ## v1.8.2 — 6 novih servisa, studije, legal (11. 12. 2026)
+- [ ] **Studio deploy:** `cd studio && npm run deploy` (novi tip Table u člancima).
+- [ ] **Uvoz članaka:** `npx sanity dataset import ../docs/content/posts.ndjson production --replace`, pa u Studiju
+      pregledaj 10 nacrta i objavi ih redom (Publish), npr. 2–3 nedeljno.
+- [ ] **Site settings → Free audit campaign:** ako je tamo upisan datum (npr. 21. 12.), promeni ga na 2027-01-31 ili obriši.
 - [ ] **Tačan naziv iz APR-a**: na /legal/ piše „Marko Kostić · Sole proprietor (preduzetnik)". Ako u APR-u piše puni naziv
       (npr. „Marko Kostić PR … mkweb-dev"), pošalji ga da ga upišem tačno.
 - [ ] **Status „u mirovanju"**: nije prikazan na sajtu. Dok je radnja u mirovanju, ne bi trebalo da izdaješ fakture

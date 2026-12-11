@@ -101,7 +101,7 @@ export const defaultSettings: SiteSettings = {
   bookingUrlPartner: process.env.NEXT_PUBLIC_BOOKING_URL_PARTNER ?? '', // FOUNDER_TODO: Cal.com "agency-partner-30"
   bookingUrlAuditReview: process.env.NEXT_PUBLIC_BOOKING_URL_AUDIT ?? '', // FOUNDER_TODO: Cal.com "audit-review-20"
   auditOffer: {
-    freeUntil: '2026-12-21', // FOUNDER_TODO: launch day + 14 days
+    freeUntil: '2027-01-31', // v1.8.2: owner wants free audits open; update or clear in Sanity
     slotsRemaining: 10, // FOUNDER_TODO: lower it as slots are taken
     paidPrice: '', // FOUNDER_TODO: price after the campaign (empty = quoted per site)
   },

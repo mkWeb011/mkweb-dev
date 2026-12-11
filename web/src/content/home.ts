@@ -50,7 +50,7 @@ export const aboutTeaser = [
 export const generalFaq: FaqItem[] = [
   {
     q: 'How do you price work?',
-    a: 'Each project gets a fixed, written price for an agreed scope, within one working day of your brief. Agencies can also book monthly capacity. I do not publish a rate card; I share it after a short call.',
+    a: 'Each project gets a fixed, written price for an agreed scope, within one working day of your brief. Agencies can also book monthly capacity, from $900/month. I do not publish a rate card; I share it after a short call.',
   },
   {
     q: 'What time zone do you work in, and how fast do you reply?',
