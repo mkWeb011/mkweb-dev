@@ -7,7 +7,7 @@ cluster: white-label
 relatedService: maintenance
 publishedAt: 2026-12-12T18:00:00Z
 draft: true
-excerpt: Care plans give agencies recurring revenue between projects, but only if the technical work is done reliably every month. Here is how to resell WordPress and WooCommerce maintenance under your own brand.
+excerpt: Care plans give agencies recurring revenue, but only if the work is done reliably every month. How to resell WordPress and WooCommerce maintenance under your brand.
 answerFirst: White label WordPress maintenance lets an agency sell care plans to its clients under its own brand while a specialist does the technical work: updates, backups, monitoring and small fixes. The agency keeps the monthly relationship and the recurring revenue, and avoids hiring a technical person for routine work.
 ---
 

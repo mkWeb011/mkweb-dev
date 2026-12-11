@@ -40,6 +40,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/), versions: [SemVer](http
 - 10 brief articles as Sanity drafts (internal links only, no unconfirmed claims), tables in articles
   (schema + PostBody + build script). The earlier "choose a white-label partner" article was dropped in favour
   of the brief's "How to vet a white label WordPress developer" (same search intent).
+- Article template redesigned: wide hero with breadcrumb, "Short answer" box, full-width featured image,
+  content column with a sticky "On this page" list and a free-audit card (desktop), h2 anchors.
+- Featured images: generated abstract covers per article (scripts/blog-covers.py → public/blog-covers/,
+  `npm run covers`); a Main image uploaded in Sanity wins. Used on cards, the article page and in BlogPosting schema.
 - Tests: tests/v182.test.ts (new services, 400+ word case studies, legal without address, form options,
   no em dash in visible copy).
 

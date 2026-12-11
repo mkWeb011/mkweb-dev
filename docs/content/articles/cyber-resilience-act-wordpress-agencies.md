@@ -6,7 +6,7 @@ seoDescription: Since 11 September 2026 the EU Cyber Resilience Act requires 24-
 cluster: wordpress
 relatedService: maintenance
 publishedAt: 2026-12-07T10:00:00Z
-excerpt: The first part of the EU Cyber Resilience Act has applied since 11 September 2026. If you sell a WordPress plugin or theme, you now have 24 hours to report an exploited vulnerability. Here is who is covered and what to set up.
+excerpt: Since 11 September 2026, anyone selling a WordPress plugin or theme in the EU has 24 hours to report an exploited vulnerability. Who is covered and what to set up.
 answerFirst: If you sell or distribute a WordPress plugin or theme in the EU under your own name, the Cyber Resilience Act's reporting duty has applied to you since 11 September 2026: an actively exploited vulnerability must be reported within 24 hours. A custom website built for one client is generally not a product. The full rules follow in December 2027.
 ---
 

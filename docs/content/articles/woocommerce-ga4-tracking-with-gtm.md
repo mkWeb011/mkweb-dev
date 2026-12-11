@@ -7,7 +7,7 @@ cluster: integrations
 relatedService: ga4-gtm-tracking
 publishedAt: 2026-12-12T16:00:00Z
 draft: true
-excerpt: GA4 revenue that does not match WooCommerce orders is one of the most common tracking problems. Here is how to set up ecommerce events through Tag Manager, test them, and find out why the numbers differ.
+excerpt: GA4 revenue that does not match WooCommerce orders is a common tracking problem. How to set up ecommerce events through Tag Manager, test them and explain the gap.
 answerFirst: To track WooCommerce in GA4 with Google Tag Manager, push ecommerce events from the store into the data layer, send them to GA4 through Tag Manager, and test every step with Tag Assistant and GA4 DebugView. The key events are view_item, add_to_cart, begin_checkout, add_shipping_info, add_payment_info and purchase.
 ---
 

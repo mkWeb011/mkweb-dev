@@ -159,6 +159,10 @@ def check(doc: dict) -> None:
         errs.append(f"answerFirst has {words} words (40–60)")
     if len(doc["seoTitle"] + " | mkweb-dev") > 60:
         errs.append("seoTitle too long")
+    if len(doc["excerpt"]) > 200:
+        errs.append(f"excerpt {len(doc['excerpt'])} chars (≤200, Studio validation)")
+    if len(doc["title"]) > 90:
+        errs.append(f"title {len(doc['title'])} chars (≤90, Studio validation)")
     if len(doc["seoDescription"]) > 155:
         errs.append(f"seoDescription {len(doc['seoDescription'])} chars (≤155)")
     if not 3 <= len(doc["faqs"]) <= 6:

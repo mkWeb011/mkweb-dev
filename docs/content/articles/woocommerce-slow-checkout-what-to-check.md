@@ -6,7 +6,7 @@ seoDescription: How to diagnose a slow WooCommerce checkout: measure first, then
 cluster: woocommerce
 relatedService: woocommerce-development
 publishedAt: 2026-12-11T12:00:00Z
-excerpt: A slow checkout costs sales on every order. The cause is usually one of a few things, and guessing wastes days. Here is the order I check them in, from measuring the problem to the fixes that usually matter most.
+excerpt: A slow checkout costs sales on every order, and guessing at the cause wastes days. The order I check things in, from measuring the problem to the fixes that matter most.
 answerFirst: To fix a slow WooCommerce checkout, measure first: find whether the delay is the page load, the order submission or a payment step. Then check hosting and PHP, HPOS order storage, cart fragments, payment and shipping plugins, and the database. Fix the measured bottleneck on staging, one change at a time.
 ---
 

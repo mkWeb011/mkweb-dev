@@ -43,6 +43,10 @@ Either edit it in the Studio (then the Markdown here is out of date — fine), o
 run `python3 docs/content/build-articles.py` and import again with `--replace`.
 After a real update, change **Updated at** so Google and AI assistants see a fresh date.
 
+## Featured images
+Every article in `articles/` gets an abstract cover: `cd web && npm run covers` (writes public/blog-covers/<slug>.webp).
+An image uploaded in the Studio (Main image, with alt text) always replaces it.
+
 ## Write the next one
 Copy one of the Markdown files, keep the structure (answer first → question-style H2s → numbered steps → FAQ → Sources),
 run the script — it refuses to build if the answer is not 40–60 words, the title is too long or a FAQ is missing.

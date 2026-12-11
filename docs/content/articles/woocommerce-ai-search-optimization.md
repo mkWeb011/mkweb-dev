@@ -7,7 +7,7 @@ cluster: technical-seo
 relatedService: technical-seo
 publishedAt: 2026-12-12T13:00:00Z
 draft: true
-excerpt: AI assistants now answer shopping questions and quote stores as sources. There is no trick to get cited, but there is a clear list of things that make a WooCommerce store easy to read, trust and quote.
+excerpt: AI assistants now answer shopping questions and quote stores. There is no trick to get cited, but there is a clear list of things that make a store easy to read and trust.
 answerFirst: WooCommerce AI search optimization means making your store easy for AI assistants and AI search to read, trust and quote. The basics are clean product data, structured data that validates, pages AI crawlers can reach, and content that answers real buyer questions. No one can guarantee a citation, so treat it as good technical SEO with clearer answers.
 ---
 

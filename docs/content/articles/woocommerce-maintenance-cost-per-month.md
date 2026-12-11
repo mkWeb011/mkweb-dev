@@ -7,7 +7,7 @@ cluster: woocommerce
 relatedService: maintenance
 publishedAt: 2026-12-12T17:00:00Z
 draft: true
-excerpt: Two WooCommerce maintenance plans with the same monthly price can include very different work. Here is what a plan should cover, what pushes the cost up and the questions that show what you are really paying for.
+excerpt: Two WooCommerce maintenance plans with the same price can include very different work. What a plan should cover, what drives the cost and which questions to ask.
 answerFirst: WooCommerce maintenance cost per month depends on store size, how much custom code it has and how fast you need fixes. A basic plan covers updates, backups and monitoring; a store with custom checkout, integrations or heavy traffic costs more because every update needs testing. Compare plans by what is included, not only by the monthly price.
 ---
 
