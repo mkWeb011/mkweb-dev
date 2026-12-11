@@ -17,7 +17,7 @@ export const post = defineType({
     defineField({
       name: 'slug',
       type: 'slug',
-      description: 'URL part: /writing/<slug>/. Click "Generate" after writing the title.',
+      description: 'URL part: /blog/<slug>/. Click "Generate" after writing the title.',
       options: { source: 'title', maxLength: 80 },
       validation: (rule) => rule.required(),
     }),

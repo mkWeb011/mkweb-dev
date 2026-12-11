@@ -10,7 +10,7 @@ import { schemaTypes } from './schemaTypes';
  */
 export default defineConfig({
   name: 'default',
-  title: 'mkweb-dev — Content',
+  title: 'mkweb-dev · Content',
   projectId: process.env.SANITY_STUDIO_PROJECT_ID ?? '',
   dataset: process.env.SANITY_STUDIO_DATASET ?? 'production',
   plugins: [
