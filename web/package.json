@@ -19,6 +19,7 @@
     "cf:deploy": "npx wrangler deploy",
     "check:links": "node scripts/check-links.mjs out",
     "og": "python3 scripts/og-images.py",
+    "covers": "python3 scripts/blog-covers.py",
     "screenshots": "node scripts/capture-screenshots.mjs"
   },
   "dependencies": {

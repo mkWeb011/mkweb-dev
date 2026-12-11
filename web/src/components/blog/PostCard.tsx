@@ -1,8 +1,8 @@
+import { postCover } from '@/lib/post-cover';
 import Link from 'next/link';
 import type { CSSProperties } from 'react';
 import { formatDate } from '@/lib/format';
 import type { PlannedPost, Post } from '@/lib/types';
-import { urlFor } from '@/sanity/image';
 
 /** Decorative wave lines, deterministic per index (same output on server and client). */
 function WaveArt({ seed, hue }: { seed: number; hue: number }) {
@@ -67,16 +67,17 @@ export function PostCard(props: CardProps) {
   // Published post from Sanity
   const { post } = props;
   const hue = HUES[index % HUES.length] ?? 30;
+  const cover = postCover(post, 900, 506);
   return (
     <article className="post">
       <Link href={`/blog/${post.slug}/`} className="post-vis" style={{ '--h': hue } as CSSProperties}>
-        {post.mainImage ? (
-          // eslint-disable-next-line @next/next/no-img-element -- static export: Sanity CDN does the optimisation
+        {cover ? (
+          // eslint-disable-next-line @next/next/no-img-element -- static export: Sanity CDN / pre-built webp
           <img
-            src={urlFor(post.mainImage).width(900).height(560).url()}
-            alt={post.mainImage.alt ?? ''}
+            src={cover.src}
+            alt={cover.alt}
             width={900}
-            height={560}
+            height={506}
             loading="lazy"
             style={{ width: '100%', height: '100%', objectFit: 'cover' }}
           />

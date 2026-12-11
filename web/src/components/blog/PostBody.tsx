@@ -1,6 +1,7 @@
 import { PortableText, type PortableTextComponents } from '@portabletext/react';
 import type { PortableTextBlock, SanityImage } from '@/lib/types';
 import { urlFor } from '@/sanity/image';
+import { headingId } from '@/lib/post-cover';
 
 /**
  * Renders Sanity's Portable Text (rich text stored as JSON, not HTML).
@@ -10,7 +11,15 @@ import { urlFor } from '@/sanity/image';
  */
 const components: PortableTextComponents = {
   block: {
-    h2: ({ children }) => <h2 className="pt-h2">{children}</h2>,
+    // v1.8.2: ids on h2 so the "On this page" list can link to each section.
+    h2: ({ children, value }) => {
+      const text = ((value as { children?: { text?: string }[] }).children ?? []).map((c) => c.text ?? '').join('');
+      return (
+        <h2 className="pt-h2" id={headingId(text)}>
+          {children}
+        </h2>
+      );
+    },
     h3: ({ children }) => <h3 className="pt-h3">{children}</h3>,
     blockquote: ({ children }) => <blockquote className="pt-quote">{children}</blockquote>,
     normal: ({ children }) => <p>{children}</p>,
